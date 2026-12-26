@@ -14,12 +14,18 @@ Reads keys from environment variables or workspace `.env.llm` / `.env.openai`.
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 ROOT = str(Path(__file__).resolve().parents[2])
+sys.path.insert(0, os.path.join(ROOT, "tools", "grphx_trust"))
+try:
+    import grphx_trust_kernel as trust_kernel
+except Exception:
+    trust_kernel = None
 ENV_FILES = [
     os.path.join(ROOT, ".env.llm"),
     os.path.join(ROOT, ".env.openai"),
@@ -132,6 +138,39 @@ def _mark_daily_exhausted(model_name: str, err_txt: str) -> None:
     _DAILY_EXHAUSTED_UNTIL[model_name] = time.time() + min(cooldown, 1800)
 
 
+def local_ollama_chat(messages, model="qwen2.5-coder:1.5b", max_tokens=250, temperature=0.1, json_format=False, timeout=25):
+    """Direct local Ollama inference (100% on-device, ZERO cloud egress, ZERO cloud fallback on timeout)."""
+    base = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+    payload = {
+        "model": model,
+        "messages": messages,
+        "stream": False,
+        "options": {"temperature": temperature, "num_predict": max_tokens},
+    }
+    if json_format:
+        payload["format"] = "json"
+    req = urllib.request.Request(
+        f"{base}/api/chat",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    t0 = time.time()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        content = ((body.get("message") or {}).get("content") or "").strip()
+        return {
+            "provider": "ollama_local",
+            "model": model,
+            "content": content,
+            "latency_ms": int((time.time() - t0) * 1000),
+            "cloud_egress": False,
+        }, None
+    except Exception as e:
+        return None, f"ollama_local error: {str(e)[:180]}"
+
+
 def chat_completion(
     messages,
     max_tokens=500,
@@ -145,12 +184,37 @@ def chat_completion(
     allow_fallback=True,
     fallback_model=None,
     max_retry_wait=8.0,
+    redact_pii=True,
 ):
     cfg = resolve_cloud_llm()
     if not cfg:
         return None, "No cloud LLM key configured in .env.llm"
 
     primary_model = model or cfg["model"]
+
+    # P0.3 DATA EXIT & PRIVACY GUARD:
+    # 1. If GRPHX_AI_PRIVACY_MODE=LOCAL_ONLY -> hard-block ALL cloud egress (zero auto-fallback!)
+    # 2. Otherwise (HYBRID_REDACTED) -> redact customer phones/emails/PINs + audit every cloud call!
+    privacy_mode = trust_kernel.get_ai_privacy_mode() if trust_kernel else "HYBRID_REDACTED"
+    if privacy_mode == "LOCAL_ONLY":
+        if trust_kernel:
+            trust_kernel.log_cloud_egress(cfg["provider"], primary_model, privacy_mode, 0, False, "BLOCKED_BY_LOCAL_ONLY_MODE")
+        return None, "CLOUD_EGRESS_BLOCKED_LOCAL_ONLY: GRPHX_AI_PRIVACY_MODE=LOCAL_ONLY forbids cloud LLM calls."
+
+    safe_messages = messages
+    total_redacted = 0
+    if redact_pii and trust_kernel and isinstance(messages, list):
+        safe_messages = []
+        for m in messages:
+            if isinstance(m, dict) and isinstance(m.get("content"), str):
+                cleaned, cnt = trust_kernel.redact_pii_for_cloud(m["content"])
+                total_redacted += cnt
+                nm = dict(m)
+                nm["content"] = cleaned
+                safe_messages.append(nm)
+            else:
+                safe_messages.append(m)
+
     fb_model = fallback_model or (GROQ_FALLBACK_MAP.get(primary_model) if (allow_fallback and cfg["provider"] == "groq") else None)
 
     headers = {
@@ -165,7 +229,7 @@ def chat_completion(
     def _build_payload(target_model):
         p = {
             "model": target_model,
-            "messages": messages,
+            "messages": safe_messages,
             "max_tokens": max_tokens,
             "temperature": temperature,
         }
@@ -210,12 +274,15 @@ def chat_completion(
             tool_calls = msg.get("tool_calls") or []
             reasoning = (msg.get("reasoning") or "").strip()
             usage = body.get("usage") or {}
+            if trust_kernel:
+                trust_kernel.log_cloud_egress(cfg["provider"], active_model, privacy_mode, total_redacted, True, "OK")
             return {
                 "provider": cfg["provider"],
                 "model": active_model,
                 "primary_model": primary_model,
                 "fallback_used": fallback_used,
                 "attempted_models": attempted_models,
+                "pii_redacted_count": total_redacted,
                 "content": content,
                 "tool_calls": tool_calls,
                 "reasoning": reasoning,

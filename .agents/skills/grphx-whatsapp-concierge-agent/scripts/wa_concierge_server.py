@@ -16,13 +16,21 @@ import os
 import re
 import sqlite3
 import sys
+import threading
+import time
 import urllib.error
 import urllib.request
 
 ROOT = str(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..")))
 sys.path.insert(0, os.path.join(ROOT, "tools", "grphx_command_center"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "grphx_trust"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "grphx_autopilot"))
 sys.path.insert(0, os.path.join(ROOT, ".agents", "skills", "grphx-ndr-rto-shield-agent", "scripts"))
 sys.path.insert(0, os.path.join(ROOT, ".agents", "skills", "grphx-ig-dm-closer-agent", "scripts"))
+try:
+    import grphx_trust_kernel as trust_kernel
+except Exception:
+    trust_kernel = None
 try:
     from cloud_llm_client import chat_completion, resolve_cloud_llm
 except Exception:
@@ -229,14 +237,26 @@ def route_inbound_message(phone, sender_name, text):
     low = (text or "").strip().lower()
     first = (sender_name or "there").split()[0]
 
-    # 1. Opt-out compliance
+    # Record 24-hour customer-initiated WhatsApp service window in Trust Kernel
+    if trust_kernel and phone:
+        trust_kernel.record_customer_inbound(phone)
+
+    # 1. Opt-out compliance (global STOP suppression across Trust Kernel + all legacy ledgers)
     if re.search(r"\b(stop|unsubscribe|opt out|dont message|don't message)\b", low):
         cnt = mark_opt_out(phone)
+        if trust_kernel and phone:
+            trust_kernel.set_stopped(phone, True)
         return (
             "OPT_OUT",
             "Understood — you have been removed from all automated GRPHX studio updates. Reach us anytime at www.grphx.in.",
-            f"OPTED_OUT ({cnt} ledger rows updated)",
+            f"OPTED_OUT ({cnt} ledger rows updated + global trust suppression)",
         )
+
+    # 1A. Respect Human Takeover state (if studio human took over this thread, suppress automated bot reply)
+    if trust_kernel and phone:
+        gate = trust_kernel.evaluate_whatsapp_send(phone, purpose="SERVICE_REPLY", check_legacy_ledgers=False)
+        if gate["states"].get("human_takeover"):
+            return ("ACK_NO_REPLY", "", "PAUSED_HUMAN_TAKEOVER")
 
     # 1B. Open 1st Delivery Failure (NDR) Verification Loop (Priority check before generic COD YES/NO!)
     pending_ndr = lookup_pending_ndr(phone)
@@ -498,11 +518,23 @@ def process_and_log(phone, sender_name, text, live_reply=False):
     intent, reply, action = route_inbound_message(phone, sender_name, text)
     sent = 0
     if live_reply and reply and intent != "ACK_NO_REPLY":
-        try:
-            send_wa_text(load_env(), normalize_phone(phone), reply)
-            sent = 1
-        except Exception as exc:
-            action = f"{action} | REPLY_ERR: {str(exc)[:80]}"
+        if trust_kernel and trust_kernel.is_kill_switch_active():
+            action = f"{action} | BLOCKED_KILL_SWITCH"
+        else:
+            try:
+                resp = send_wa_text(load_env(), normalize_phone(phone), reply)
+                sent = 1
+                msg_id = ((resp.get("messages") or [{}])[0]).get("id", "")
+                if trust_kernel:
+                    trust_kernel.record_outbound_send(
+                        channel="WHATSAPP",
+                        phone=phone,
+                        purpose="SERVICE_REPLY",
+                        provider_receipt_id=msg_id,
+                        status="SENT_LIVE_WA",
+                    )
+            except Exception as exc:
+                action = f"{action} | REPLY_ERR: {str(exc)[:80]}"
 
     conn = init_inbox_db()
     conn.execute(
@@ -529,7 +561,19 @@ class ConciergeHandler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.startswith("/health"):
-            self._json(200, {"status": "OK", "service": "grphx-whatsapp-concierge", "live_reply": LIVE_REPLY_ENABLED, "time": now_ist()})
+            env_now = load_env()
+            self._json(
+                200,
+                {
+                    "status": "OK",
+                    "service": "grphx-whatsapp-concierge",
+                    "live_reply": LIVE_REPLY_ENABLED,
+                    "hmac_secret_configured": bool((env_now.get("META_APP_SECRET") or "").strip()),
+                    "kill_switch_active": bool(trust_kernel and trust_kernel.is_kill_switch_active()),
+                    "ai_privacy_mode": trust_kernel.get_ai_privacy_mode() if trust_kernel else "HYBRID_REDACTED",
+                    "time": now_ist(),
+                },
+            )
             return
         if self.path.startswith("/api/inbox"):
             conn = init_inbox_db()
@@ -555,13 +599,67 @@ class ConciergeHandler(http.server.BaseHTTPRequestHandler):
         self._json(404, {"error": "Not found"})
 
     def do_POST(self):
-        length = int(self.headers.get("Content-Length", "0"))
-        body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+        # P0.2 WEBHOOK SECURITY: Read raw bytes with strict size cap + verify HMAC + replay check BEFORE JSON parse!
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._json(400, {"error": "Invalid Content-Length"})
+            return
+        max_bytes = trust_kernel.MAX_WEBHOOK_BYTES if trust_kernel else (256 * 1024)
+        if length < 0 or length > max_bytes:
+            self._json(413, {"error": "PAYLOAD_TOO_LARGE", "max_bytes": max_bytes})
+            return
+        raw_body = self.rfile.read(length)
+
+        env_now = load_env()
+        if self.path.startswith("/webhook/instagram"):
+            prov = "instagram"
+            secret = (env_now.get("META_APP_SECRET") or "").strip()
+        elif self.path.startswith("/webhook/delhivery"):
+            prov = "delhivery"
+            secret = (env_now.get("DELHIVERY_WEBHOOK_TOKEN") or "").strip()
+        elif self.path.startswith("/webhook/shopify"):
+            prov = "shopify"
+            secret = (env_now.get("SHOPIFY_WEBHOOK_SECRET") or env_now.get("SHOPIFY_CLIENT_SECRET") or "").strip()
+        elif self.path.startswith("/webhook"):
+            prov = "whatsapp"
+            secret = (env_now.get("META_APP_SECRET") or "").strip()
+        else:
+            self._json(404, {"error": "Not found"})
+            return
+
+        require_hmac = str(env_now.get("WEBHOOK_REQUIRE_HMAC", "")).strip().lower() in ("1", "true", "yes")
+        if trust_kernel:
+            ver = trust_kernel.verify_webhook_request(
+                provider=prov,
+                path=self.path,
+                raw_body=raw_body,
+                headers=dict(self.headers.items()),
+                secret=secret,
+                require_signature=require_hmac or bool(secret),
+                max_bytes=max_bytes,
+            )
+            if ver.get("duplicate_replay"):
+                self._json(200, {"status": "duplicate_ignored", "body_sha256": ver["body_sha256"]})
+                return
+            if not ver.get("ok"):
+                print(f"[{now_ist()}] WEBHOOK_REJECTED provider={prov} err={ver.get('error')}", flush=True)
+                self._json(int(ver.get("http_status", 401)), {"error": ver.get("error", "UNAUTHORIZED")})
+                return
+
+        try:
+            body = json.loads(raw_body.decode("utf-8") or "{}")
+        except Exception:
+            self._json(400, {"error": "INVALID_JSON"})
+            return
 
         # Real-Time Instagram DM & Reel Comment Webhook (POST /webhook/instagram)
         if self.path.startswith("/webhook/instagram"):
             if not ig_dm_agent:
                 self._json(500, {"error": "IG DM Closer module unavailable"})
+                return
+            if trust_kernel and trust_kernel.is_kill_switch_active():
+                self._json(200, {"status": "kill_switch_active", "processed": 0})
                 return
             try:
                 res = ig_dm_agent.ingest_ig_webhook(body, live_reply=LIVE_REPLY_ENABLED)
@@ -630,6 +728,25 @@ def main():
         return
 
     LIVE_REPLY_ENABLED = args.live_reply
+
+    # Optional Cloud Embedded 60-Second IG DM Poller Thread (auto-enabled on Render/Railway or ENABLE_EMBEDDED_IG_POLLER=1)
+    if os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("ENABLE_EMBEDDED_IG_POLLER") == "1":
+        def _cloud_ig_poller_loop():
+            try:
+                import ig_dm_inbox_poller as ig_poller
+            except Exception as exc:
+                print(f"[{now_ist()}] CLOUD_IG_POLLER_IMPORT_ERR: {exc}", flush=True)
+                return
+            print(f"[{now_ist()}] CLOUD_IG_POLLER_STARTED (interval=60s, live={LIVE_REPLY_ENABLED})", flush=True)
+            while True:
+                try:
+                    if not (trust_kernel and trust_kernel.is_kill_switch_active()):
+                        ig_poller.poll_once(live=LIVE_REPLY_ENABLED, max_age_hours=23.5, limit=30)
+                except Exception as exc:
+                    print(f"[{now_ist()}] CLOUD_IG_POLLER_ERR: {exc}", flush=True)
+                time.sleep(60)
+        threading.Thread(target=_cloud_ig_poller_loop, daemon=True).start()
+
     host = os.environ.get("BIND_HOST", "0.0.0.0" if os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT") else "127.0.0.1")
     srv = http.server.ThreadingHTTPServer((host, args.port), ConciergeHandler)
     print(f"GRPHX WhatsApp 2-Way Concierge LIVE on http://{host}:{args.port}/webhook (live_reply={LIVE_REPLY_ENABLED})", flush=True)

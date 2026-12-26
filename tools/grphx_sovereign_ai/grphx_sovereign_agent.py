@@ -52,7 +52,7 @@ def _strip_think_tags(text: str) -> tuple[str, str]:
 
 def run_agent(
     user_query: str,
-    caller_role: str = "FOUNDER",
+    caller_role: str | None = None,
     model: str | None = None,
     use_skill_memory: bool = True,
     max_steps: int = 6,
@@ -61,14 +61,32 @@ def run_agent(
     reasoning_effort: str | None = None,
     history: list[dict] | None = None,
     max_retry_wait: float = 8.0,
+    verified_phone: str = "",
 ) -> dict:
     """
     Execute a full multi-step reasoning + tool-calling run for GRPHX Sovereign AI.
-    Returns a complete structured trace for both live CLI use and automated Eval Lab grading.
+    P0.1 FAIL-CLOSED: caller_role MUST be explicitly 'FOUNDER' or 'CUSTOMER' (never defaults to FOUNDER!).
     """
+    role = (caller_role or "").strip().upper()
+    if role not in ("FOUNDER", "CUSTOMER"):
+        return {
+            "model": model or get_default_model(),
+            "caller_role": "DENIED",
+            "query": user_query,
+            "final_answer": "",
+            "tools_called": [],
+            "tool_trace": [],
+            "reasoning_traces": [],
+            "steps_taken": 0,
+            "latency_ms": 0,
+            "tokens": {"prompt": 0, "completion": 0},
+            "errors": [f"P0.1_ACCESS_DENIED: Missing or invalid caller_role={caller_role!r}."],
+            "messages": [],
+        }
+
     active_model = model or get_default_model()
-    sys_prompt = build_system_prompt(caller_role=caller_role, use_skill_memory=use_skill_memory)
-    allowed_tools = get_allowed_tool_schemas(caller_role=caller_role)
+    sys_prompt = build_system_prompt(caller_role=role, use_skill_memory=use_skill_memory)
+    allowed_tools = get_allowed_tool_schemas(caller_role=role)
 
     messages = [{"role": "system", "content": sys_prompt}]
     for h in (history or [])[-6:]:
@@ -148,8 +166,9 @@ def run_agent(
                     result = execute_tool(
                         name=fn_name,
                         arguments=parsed_args,
-                        caller_role=caller_role,
+                        caller_role=role,
                         dry_run_queue=dry_run_queue,
+                        verified_phone=verified_phone,
                     )
                     seen_calls[call_sig] = result
                 tools_called.append(fn_name)

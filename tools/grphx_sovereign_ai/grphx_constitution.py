@@ -14,51 +14,20 @@ Defines:
 """
 
 import json
+import sys
 from pathlib import Path
 
 WORKSPACE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(WORKSPACE / "tools" / "grphx_trust"))
+from grphx_policy_registry import build_canonical_policy_dict
+
 STATE_DIR = WORKSPACE / "scratch" / "sovereign_ai"
 STATE_DIR.mkdir(parents=True, exist_ok=True)
 SKILL_MEMORY_PATH = STATE_DIR / "grphx_skill_memory.json"
 
-CANONICAL_POLICIES = {
-    "drop_schedule": {
-        "name": "THE RESET — Chapter 001",
-        "date": "01.01.2027",
-        "waitlist_vip_open": "01.01.2027, 7:00 PM IST (WhatsApp-only private link + 5% OFF code)",
-        "public_drop_open": "01.01.2027, 8:00 PM IST on www.grphx.in",
-        "silhouettes": 16,
-    },
-    "cod_and_payment": {
-        "full_cod_limit_inr": 1599,
-        "cod_rule": "Full COD available on orders up to ₹1,599. COD orders above ₹1,599 require a 10% advance (UPI / Card) to confirm dispatch, with the balance payable on delivery.",
-        "prepaid_offer": "From 01.01.2027, 8:00 PM IST: prepaid orders get 3% OFF + priority dispatch.",
-        "waitlist_offer": "Waitlist members get 5% OFF with their WhatsApp code from 7:00 PM IST on 01.01.2027.",
-        "checkout_provider": "Shiprocket (Fastrr)",
-    },
-    "shipping_and_dispatch": {
-        "shipping_cost": "Free shipping across India.",
-        "in_stock_dispatch": "In-stock orders dispatch within 48 hours.",
-        "reset_dispatch": "THE RESET dispatch starts from 3rd January 2027.",
-        "delivery_eta": "Delivery in 3–7 business days after dispatch.",
-    },
-    "returns_and_exchange": {
-        "window": "7-day size exchange from delivery. Item must be unused, unwashed, with tags intact. One exchange per order.",
-        "how_to_start": "WhatsApp order number to +91 78369 72877 to start an exchange; GRPHX arranges reverse pickup.",
-        "fee": "A ₹100 pickup/restocking fee applies, except for defective or damaged items reported within 3 days of delivery.",
-        "prepaid_refund": "Prepaid refunds go to the original payment method within 5–7 business days after approval.",
-        "cod_refund": "COD orders receive store credit only.",
-    },
-    "brand_voice": {
-        "positioning": "No fake MRP. No endless sale. Honest pricing, heavyweight fabric, form first.",
-        "architectural_utility_combo": [
-            "cropped-bomber-shrug-black",
-            "front-zip-racerback-sports-bra",
-            "balloon-cargo-trackpant",
-        ],
-        "collab_email": "grphx.shop@gmail.com",
-    },
-}
+# Single versioned source of truth from tools/grphx_trust/india_policy.json (eliminates P1 policy drift!)
+CANONICAL_POLICIES = build_canonical_policy_dict("IN")
+VALID_CALLER_ROLES = {"FOUNDER", "CUSTOMER"}
 
 # Hard-coded role & tier definitions enforced in code inside grphx_agent_tools.py
 FOUNDER_ONLY_TOOLS = {
@@ -103,12 +72,14 @@ def save_skill_memory(memory: dict) -> None:
     SKILL_MEMORY_PATH.write_text(json.dumps(memory, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def build_system_prompt(caller_role: str = "FOUNDER", use_skill_memory: bool = True) -> str:
+def build_system_prompt(caller_role: str | None = None, use_skill_memory: bool = True) -> str:
     """
-    Constructs the GRPHX-First Sovereign System Prompt with strict Daayre boundaries
-    and optionally injects simulation-trained golden rules from grphx_skill_memory.json.
+    Constructs the GRPHX-First Sovereign System Prompt with FAIL-CLOSED P0.1 access control.
+    Missing or invalid caller_role raises PermissionError (NEVER defaults to FOUNDER!).
     """
-    role = (caller_role or "FOUNDER").upper()
+    role = (caller_role or "").strip().upper()
+    if role not in VALID_CALLER_ROLES:
+        raise PermissionError(f"P0.1_ACCESS_DENIED: Invalid or missing caller_role={caller_role!r}. Authenticated role required.")
     role_scope = (
         "ACTIVE CALLER ROLE: FOUNDER / STUDIO OPERATOR.\n"
         "- You have access to internal GRPHX operations tools (inventory, finance P&L, waitlist, DM inbox, catalog, orders, sizing, policy, and propose_live_action).\n"

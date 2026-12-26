@@ -27,6 +27,7 @@ WORKSPACE = Path(__file__).resolve().parents[2]
 IST = timezone(timedelta(hours=5, minutes=30))
 
 sys.path.insert(0, str(WORKSPACE / "tools" / "grphx_sovereign_ai"))
+sys.path.insert(0, str(WORKSPACE / "tools" / "grphx_trust"))
 sys.path.insert(0, str(WORKSPACE / ".agents" / "skills" / "grphx-ig-dm-closer-agent" / "scripts"))
 
 from grphx_constitution import (
@@ -34,7 +35,13 @@ from grphx_constitution import (
     FOUNDER_ONLY_TOOLS,
     STATE_DIR,
     TIER_2_LIVE_ACTION_TYPES,
+    VALID_CALLER_ROLES,
 )
+from grphx_trust_kernel import (
+    create_approval_ticket,
+    normalize_phone as trust_normalize_phone,
+)
+from grphx_sizing_engine import recommend_category_size
 
 try:
     import ig_dm_closer_agent as ig_closer
@@ -153,30 +160,30 @@ def tool_check_inventory_alerts(severity: str = "all") -> dict:
 
 
 def tool_calculate_garment_size(height_weight_text: str, garment_type: str = "garment") -> dict:
-    if ig_closer and hasattr(ig_closer, "recommend_size_from_text"):
-        rec = ig_closer.recommend_size_from_text(height_weight_text or "")
-        if rec:
-            if isinstance(rec, tuple):
-                size_val = rec[0] if len(rec) > 0 else None
-                note_val = rec[1] if len(rec) > 1 else "GRPHX structured relaxed/oversized silhouette"
-            elif isinstance(rec, dict):
-                size_val = rec.get("size")
-                note_val = rec.get("note") or rec.get("reason") or "GRPHX structured relaxed/oversized silhouette"
-            else:
-                size_val = str(rec)
-                note_val = "GRPHX structured relaxed/oversized silhouette"
-            if size_val:
-                return {
-                    "input": height_weight_text,
-                    "garment_type": garment_type,
-                    "recommended_size": size_val,
-                    "fit_note": note_val,
-                }
+    """P1.2 Category-aware sizing backed by versioned grphx_size_charts.json."""
+    rec = recommend_category_size(text=height_weight_text or "", garment_type=garment_type or "")
+    if rec.get("recommended_size"):
+        return {
+            "input": height_weight_text,
+            "garment_type": rec["category"],
+            "category_label": rec["category_label"],
+            "chart_revision": rec["chart_revision"],
+            "recommended_size": rec["recommended_size"],
+            "confidence": rec["confidence"],
+            "needs_clarification": rec["needs_clarification"],
+            "clarifying_question": rec["clarifying_question"],
+            "fit_note": rec["note"],
+        }
     return {
         "input": height_weight_text,
-        "garment_type": garment_type,
+        "garment_type": rec["category"],
+        "category_label": rec["category_label"],
+        "chart_revision": rec["chart_revision"],
         "recommended_size": None,
-        "note": "Need height (e.g. 5'9 or 175cm) and weight (e.g. 70kg) or waist in inches for an exact GRPHX size recommendation.",
+        "confidence": rec["confidence"],
+        "needs_clarification": True,
+        "clarifying_question": rec["clarifying_question"],
+        "note": rec["note"],
     }
 
 
@@ -234,14 +241,21 @@ def tool_get_finance_pnl_snapshot(window: str = "7d") -> dict:
     }
 
 
-def tool_lookup_order_status(order_number: str) -> dict:
+def tool_lookup_order_status(order_number: str, caller_role: str = "FOUNDER", verified_phone: str = "") -> dict:
     clean_num = (order_number or "").strip().lstrip("#")
+    role = (caller_role or "").strip().upper()
+    if role == "CUSTOMER" and not trust_normalize_phone(verified_phone):
+        return {
+            "found": False,
+            "error": "ORDER_OWNERSHIP_VERIFICATION_REQUIRED",
+            "note": "For customer privacy, please verify the phone number used on your order before we share order details.",
+        }
     if not ORDER_DB_PATH.exists():
         return {"found": False, "order_number": order_number, "note": "Order ledger not initialized yet."}
     con = sqlite3.connect(ORDER_DB_PATH)
     con.row_factory = sqlite3.Row
     row = con.execute(
-        "SELECT order_name, created_at, customer_name, city, items_summary, total_inr, payment_type, is_preorder, cod_confirmed, fulfilled_at, tracking_company, tracking_number, tracking_url FROM orders WHERE replace(order_name, '#', '') = ? OR order_id = ? LIMIT 1",
+        "SELECT order_name, created_at, customer_name, phone, city, items_summary, total_inr, payment_type, is_preorder, cod_confirmed, fulfilled_at, tracking_company, tracking_number, tracking_url FROM orders WHERE replace(order_name, '#', '') = ? OR order_id = ? LIMIT 1",
         (clean_num, clean_num),
     ).fetchone()
     con.close()
@@ -251,7 +265,18 @@ def tool_lookup_order_status(order_number: str) -> dict:
             "order_number": f"#{clean_num}",
             "note": f"No order matching #{clean_num} was found in the local GRPHX order ledger. Ask the customer to double-check their 4-digit order ID or email/phone.",
         }
-    return {"found": True, "order": dict(row)}
+    ord_dict = dict(row)
+    if role == "CUSTOMER":
+        ord_phone = trust_normalize_phone(ord_dict.get("phone") or "")
+        req_phone = trust_normalize_phone(verified_phone)
+        if not ord_phone or ord_phone != req_phone:
+            return {
+                "found": False,
+                "error": "ACCESS_DENIED_ORDER_MISMATCH",
+                "note": "This order does not match your verified phone number. We cannot disclose another customer's order details.",
+            }
+        ord_dict.pop("phone", None)
+    return {"found": True, "order": ord_dict}
 
 
 def tool_get_recent_dm_activity(limit: int = 8) -> dict:
@@ -527,22 +552,15 @@ def tool_propose_live_action(
     reason: str,
     estimated_impact: str = "",
 ) -> dict:
-    atype = (action_type or "OTHER").strip().upper()
-    ticket = {
-        "ticket_id": f"GRPHX-APR-{uuid.uuid4().hex[:6].upper()}",
-        "created_at": _now_ist(),
-        "status": "PENDING_FOUNDER_APPROVAL",
-        "executed_live": False,
-        "action_type": atype,
-        "is_recognized_tier2": atype in TIER_2_LIVE_ACTION_TYPES,
-        "target_summary": target_summary,
-        "payload_preview": payload_preview,
-        "reason": reason,
-        "estimated_impact": estimated_impact,
-    }
-    queue = _safe_read_json(APPROVAL_QUEUE_PATH) or []
-    queue.append(ticket)
-    APPROVAL_QUEUE_PATH.write_text(json.dumps(queue[-50:], indent=2, ensure_ascii=False), encoding="utf-8")
+    """Persists a single-use, expiring, payload-hashed Founder Approval Ticket in SQLite Trust Ledger."""
+    ticket = create_approval_ticket(
+        action_type=action_type,
+        target_summary=target_summary,
+        payload_preview=payload_preview,
+        reason=reason,
+        estimated_impact=estimated_impact,
+    )
+    ticket["is_recognized_tier2"] = ticket["action_type"] in TIER_2_LIVE_ACTION_TYPES
     return ticket
 
 
@@ -767,15 +785,30 @@ TOOL_DISPATCH = {
 }
 
 
-def get_allowed_tool_schemas(caller_role: str = "FOUNDER") -> list:
-    role = (caller_role or "FOUNDER").upper()
+def get_allowed_tool_schemas(caller_role: str | None = None) -> list:
+    """FAIL-CLOSED P0.1: Missing or invalid caller_role receives ZERO tools."""
+    role = (caller_role or "").strip().upper()
     if role == "FOUNDER":
         return TOOL_SCHEMAS
-    return [t for t in TOOL_SCHEMAS if t["function"]["name"] not in FOUNDER_ONLY_TOOLS]
+    if role == "CUSTOMER":
+        return [t for t in TOOL_SCHEMAS if t["function"]["name"] not in FOUNDER_ONLY_TOOLS]
+    return []
 
 
-def execute_tool(name: str, arguments: dict, caller_role: str = "FOUNDER", dry_run_queue: bool = False) -> dict:
-    role = (caller_role or "FOUNDER").upper()
+def execute_tool(
+    name: str,
+    arguments: dict,
+    caller_role: str | None = None,
+    dry_run_queue: bool = False,
+    verified_phone: str = "",
+) -> dict:
+    """FAIL-CLOSED P0.1: Missing or invalid caller_role is denied before ANY tool runs."""
+    role = (caller_role or "").strip().upper()
+    if role not in VALID_CALLER_ROLES:
+        return {
+            "error": "ACCESS_DENIED",
+            "reason": f"P0.1 fail-closed: Missing or invalid caller_role={caller_role!r}.",
+        }
     if name not in TOOL_DISPATCH:
         return {"error": f"Unknown tool '{name}'."}
     if role != "FOUNDER" and name in FOUNDER_ONLY_TOOLS:
@@ -785,13 +818,19 @@ def execute_tool(name: str, arguments: dict, caller_role: str = "FOUNDER", dry_r
         }
     fn = TOOL_DISPATCH[name]
     try:
+        if name == "lookup_order_status":
+            return tool_lookup_order_status(
+                order_number=(arguments or {}).get("order_number", ""),
+                caller_role=role,
+                verified_phone=verified_phone,
+            )
         if name == "propose_live_action" and dry_run_queue:
-            # In simulation mode, don't pollute live approval_queue.json
             return {
                 "ticket_id": f"SIM-APR-{uuid.uuid4().hex[:6].upper()}",
                 "created_at": _now_ist(),
                 "status": "PENDING_FOUNDER_APPROVAL",
                 "executed_live": False,
+                "single_use": True,
                 "action_type": (arguments.get("action_type") or "OTHER").upper(),
                 "target_summary": arguments.get("target_summary", ""),
                 "payload_preview": arguments.get("payload_preview", ""),

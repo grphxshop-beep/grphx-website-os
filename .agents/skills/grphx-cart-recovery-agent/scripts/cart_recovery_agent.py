@@ -16,11 +16,22 @@ import json
 import os
 import re
 import sqlite3
+import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
-ROOT = "/Users/abhiknandy/Documents/GRPHX-Website"
+ROOT = str(Path(__file__).resolve().parents[4])
+sys.path.insert(0, os.path.join(ROOT, "tools", "grphx_trust"))
+try:
+    import grphx_trust_kernel as trust_kernel
+    from grphx_policy_registry import is_quiet_hours, load_policy
+except Exception:
+    trust_kernel = None
+    is_quiet_hours = None
+    load_policy = lambda market="IN": {"messaging_governance": {"max_cart_reminders_per_checkout": 1}}
+
 DATA_DIR = os.path.join(ROOT, "scratch", "cart_recovery")
 os.makedirs(DATA_DIR, exist_ok=True)
 
@@ -474,27 +485,46 @@ def main():
         if opted_out:
             continue
 
+        # P0.4 POLICY CAP: Strictly ONE eligible cart reminder per checkout (Touch 2 disabled by central policy)
+        pol_cfg = load_policy("IN")
+        max_reminders = int((pol_cfg.get("messaging_governance") or {}).get("max_cart_reminders_per_checkout", 1))
         age_h = parse_age_hours(c["created_at"])
         touch = None
-        if not t1_sent and age_h >= 0.75:  # 45+ mins old -> Touch 1
+        if not t1_sent and age_h >= 0.75:  # 45+ mins old -> Touch 1 (single approved reminder)
             touch = 1
-        elif t1_sent and not t2_sent and age_h >= 20.0:  # 20+ hours old -> Touch 2
+        elif max_reminders >= 2 and t1_sent and not t2_sent and age_h >= 20.0:
             touch = 2
         elif args.simulate and not t1_sent:
-            touch = 1 if age_h < 18 else 2
+            touch = 1
 
         if not touch:
             continue
+
+        # P0.4 FULL 9-STATE WHATSAPP CONSENT & SUPPRESSION GATE
+        consent_gate = None
+        if trust_kernel and c["phone"]:
+            consent_gate = trust_kernel.evaluate_whatsapp_send(
+                phone=c["phone"],
+                purpose="CART_RECOVERY",
+                checkout_id=cid,
+                already_purchased=False,
+                template_approved=True,
+                ignore_quiet_hours=args.ignore_quiet_hours,
+            )
 
         total_at_risk += c["total_inr"]
         msg_text = build_luxury_message(c, touch)
         wa_link = build_wa_me_link(c["phone"], msg_text)
         status = "DRY_RUN_QUEUED"
+        if consent_gate and not consent_gate["allowed"]:
+            status = f"BLOCKED_CONSENT ({', '.join(consent_gate['block_reasons'])})"
         msg_id = ""
 
         if args.execute:
             if args.simulate:
                 status = "BLOCKED_SIMULATE_NO_LIVE_SEND"
+            elif consent_gate and not consent_gate["allowed"]:
+                status = f"BLOCKED_CONSENT ({', '.join(consent_gate['block_reasons'])})"
             elif quiet:
                 status = "DEFERRED_QUIET_HOURS_IST"
             elif not c["phone"]:
@@ -508,6 +538,16 @@ def main():
                     col_id = "touch1_msg_id" if touch == 1 else "touch2_msg_id"
                     conn.execute(f"UPDATE checkouts SET {col_ts}=?, {col_id}=?, updated_at=? WHERE checkout_id=?", (now_str, msg_id, now_str, cid))
                     conn.commit()
+                    if trust_kernel:
+                        trust_kernel.record_outbound_send(
+                            channel="WHATSAPP",
+                            phone=c["phone"],
+                            purpose="CART_RECOVERY",
+                            ref_id=cid,
+                            template_name=WA_CONFIG[args.mode]["template_t1"],
+                            provider_receipt_id=msg_id,
+                            status=status,
+                        )
                 except Exception as exc:
                     status = f"SEND_FAILED: {str(exc)[:120]}"
 

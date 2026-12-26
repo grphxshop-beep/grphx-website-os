@@ -1,0 +1,90 @@
+{
+  "chart_revision": "2026.12.26-v1",
+  "note": "Category-specific GRPHX silhouette charts. Measurements in inches unless noted. Height+weight alone is secondary when waist/chest is available.",
+  "categories": {
+    "tshirt": {
+      "label": "Heavyweight Oversized Tee (Signature / Artisan)",
+      "fit_type": "oversized_drop_shoulder",
+      "primary_metric": "chest_in",
+      "gsm": "240-260 GSM",
+      "sizes": {
+        "S":  {"chest_in": [36, 38], "garment_chest_in": 42, "length_in": 27.5, "height_cm": [158, 170], "weight_kg": [50, 62]},
+        "M":  {"chest_in": [38, 40], "garment_chest_in": 44, "length_in": 28.5, "height_cm": [168, 178], "weight_kg": [60, 72]},
+        "L":  {"chest_in": [40, 42], "garment_chest_in": 46, "length_in": 29.5, "height_cm": [175, 184], "weight_kg": [70, 84]},
+        "XL": {"chest_in": [42, 45], "garment_chest_in": 48, "length_in": 30.5, "height_cm": [180, 194], "weight_kg": [80, 98]}
+      }
+    },
+    "utility_shirt": {
+      "label": "4-Pocket Utility Shirt",
+      "fit_type": "boxy_structured",
+      "primary_metric": "chest_in",
+      "gsm": "Heavyweight Cotton Twill",
+      "sizes": {
+        "S":  {"chest_in": [36, 38], "garment_chest_in": 42, "length_in": 27.0, "height_cm": [158, 170], "weight_kg": [52, 63]},
+        "M":  {"chest_in": [38, 40], "garment_chest_in": 44, "length_in": 28.0, "height_cm": [168, 178], "weight_kg": [62, 74]},
+        "L":  {"chest_in": [40, 42], "garment_chest_in": 46, "length_in": 29.0, "height_cm": [175, 184], "weight_kg": [72, 85]},
+        "XL": {"chest_in": [42, 45], "garment_chest_in": 48, "length_in": 30.0, "height_cm": [180, 194], "weight_kg": [82, 98]}
+      }
+    },
+    "bomber_shrug": {
+      "label": "Cropped Bomber Shrug",
+      "fit_type": "architectural_cropped",
+      "primary_metric": "chest_in",
+      "gsm": "Heavy Structured Twill",
+      "sizes": {
+        "XS": {"chest_in": [30, 32], "length_in": 13.5, "height_cm": [150, 163], "weight_kg": [42, 52]},
+        "S":  {"chest_in": [32, 34], "length_in": 14.0, "height_cm": [155, 168], "weight_kg": [48, 58]},
+        "M":  {"chest_in": [34, 36], "length_in": 14.5, "height_cm": [162, 174], "weight_kg": [55, 66]},
+        "L":  {"chest_in": [36, 39], "length_in": 15.0, "height_cm": [168, 182], "weight_kg": [64, 78]}
+      }
+    },
+    "sports_bra": {
+      "label": "Front-Zip Racerback Sports Bra",
+      "fit_type": "sculpted_compression",
+      "primary_metric": "bust_in",
+      "gsm": "Heavy Compression Knit",
+      "sizes": {
+        "XS": {"bust_in": [30, 32], "underbust_in": [25, 27]},
+        "S":  {"bust_in": [32, 34], "underbust_in": [27, 29]},
+        "M":  {"bust_in": [34, 36], "underbust_in": [29, 31]},
+        "L":  {"bust_in": [36, 39], "underbust_in": [31, 34]}
+      }
+    },
+    "trackpant": {
+      "label": "Heavyweight Trackpant (330 GSM Contrast Stitch / Zip-Hem / Sculptural)",
+      "fit_type": "relaxed_wide_drape",
+      "primary_metric": "waist_in",
+      "gsm": "330 GSM French Terry",
+      "sizes": {
+        "S":  {"waist_in": [28, 30], "outseam_in": 40.5, "height_cm": [158, 170], "weight_kg": [50, 63]},
+        "M":  {"waist_in": [30, 32], "outseam_in": 41.5, "height_cm": [168, 178], "weight_kg": [60, 73]},
+        "L":  {"waist_in": [32, 34], "outseam_in": 42.5, "height_cm": [175, 184], "weight_kg": [70, 84]},
+        "XL": {"waist_in": [34, 37], "outseam_in": 43.5, "height_cm": [180, 195], "weight_kg": [80, 98]}
+      }
+    },
+    "balloon_cargo": {
+      "label": "Balloon Cargo Trackpant",
+      "fit_type": "wide_architectural_balloon",
+      "primary_metric": "waist_in",
+      "gsm": "Heavyweight Structured Cotton",
+      "sizes": {
+        "S":  {"waist_in": [28, 30], "outseam_in": 41.0, "height_cm": [158, 170], "weight_kg": [50, 62]},
+        "M":  {"waist_in": [30, 32], "outseam_in": 42.0, "height_cm": [168, 178], "weight_kg": [60, 72]},
+        "L":  {"waist_in": [32, 34], "outseam_in": 43.0, "height_cm": [175, 184], "weight_kg": [70, 84]},
+        "XL": {"waist_in": [34, 37], "outseam_in": 44.0, "height_cm": [180, 195], "weight_kg": [80, 98]}
+      }
+    },
+    "jeans": {
+      "label": "Architectural Denim (Double-Waist Stripe Cutout / Sculptural Barrel)",
+      "fit_type": "architectural_barrel_wide",
+      "primary_metric": "waist_in",
+      "gsm": "13-14 oz Heavyweight Denim",
+      "sizes": {
+        "S":  {"waist_in": [28, 30], "outseam_in": 41.0, "height_cm": [160, 171], "weight_kg": [52, 62]},
+        "M":  {"waist_in": [30, 32], "outseam_in": 42.0, "height_cm": [168, 178], "weight_kg": [60, 72]},
+        "L":  {"waist_in": [32, 34], "outseam_in": 43.0, "height_cm": [175, 183], "weight_kg": [70, 77]},
+        "XL": {"waist_in": [34, 36], "outseam_in": 44.0, "height_cm": [181, 195], "weight_kg": [76, 95]}
+      }
+    }
+  }
+}

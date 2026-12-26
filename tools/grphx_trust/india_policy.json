@@ -1,0 +1,74 @@
+{
+  "policy_version": "2026.12.26-IN-v1",
+  "effective_date": "2026-12-26",
+  "market": "IN",
+  "currency": "INR",
+  "currency_symbol": "₹",
+  "timezone": "Asia/Kolkata",
+  "tax_mode": "GST_INCLUSIVE",
+  "checkout_provider": "Shiprocket (Fastrr)",
+  "brand": {
+    "name": "GRPHX",
+    "domain": "www.grphx.in",
+    "instagram": "@grphx.in",
+    "collab_email": "grphx.shop@gmail.com",
+    "support_whatsapp": "+91 78369 72877",
+    "positioning": "No fake MRP. No endless sale. Honest pricing, heavyweight fabric, form first."
+  },
+  "drop_schedule": {
+    "name": "THE RESET — Chapter 001",
+    "date": "01.01.2027",
+    "silhouettes": 16,
+    "waitlist_vip_open_ist": "01.01.2027, 7:00 PM IST",
+    "public_drop_open_ist": "01.01.2027, 8:00 PM IST",
+    "waitlist_discount_pct": "5",
+    "waitlist_channel": "WhatsApp-only private link + 5% OFF code",
+    "prepaid_discount_pct": "3",
+    "prepaid_discount_start_ist": "01.01.2027, 8:00 PM IST"
+  },
+  "cod_and_payment": {
+    "full_cod_limit_inr": "1599.00",
+    "cod_advance_pct": "10",
+    "cod_advance_methods": ["UPI", "Card"],
+    "rounding_mode": "HALF_UP"
+  },
+  "shipping_and_dispatch": {
+    "free_shipping": true,
+    "shipping_region": "India",
+    "in_stock_dispatch_hours": 48,
+    "reset_dispatch_start_date": "2027-01-03",
+    "reset_dispatch_label": "THE RESET dispatch starts from 3rd January 2027.",
+    "delivery_days_min": 3,
+    "delivery_days_max": 7
+  },
+  "returns_and_exchange": {
+    "exchange_window_days": 7,
+    "max_exchanges_per_order": 1,
+    "condition": "unused, unwashed, with tags intact",
+    "pickup_restocking_fee_inr": "100.00",
+    "defect_free_report_days": 3,
+    "prepaid_refund_business_days": "5-7",
+    "cod_refund_mode": "store_credit_only"
+  },
+  "messaging_governance": {
+    "quiet_hours_ist_start": 22,
+    "quiet_hours_ist_end": 9,
+    "wa_service_window_hours": 24,
+    "max_cart_reminders_per_checkout": 1,
+    "max_proactive_marketing_msgs_per_7d": 2,
+    "consent_text": "Opted in to GRPHX drop & order updates on WhatsApp. Reply STOP anytime to opt out.",
+    "data_processor": "Meta WhatsApp Cloud API / Shopify / Shiprocket"
+  },
+  "catalog_bundles": {
+    "architectural_utility_combo": [
+      "cropped-bomber-shrug-black",
+      "front-zip-racerback-sports-bra",
+      "balloon-cargo-trackpant"
+    ]
+  },
+  "international_switch": {
+    "enabled": false,
+    "supported_markets": ["IN"],
+    "future_overrides_dir": "tools/grphx_trust/markets"
+  }
+}

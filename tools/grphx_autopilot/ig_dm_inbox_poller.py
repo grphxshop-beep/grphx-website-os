@@ -30,8 +30,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".agents" / "skills" / "grphx-ig-dm-closer-agent" / "scripts"))
+sys.path.insert(0, str(ROOT / "tools" / "grphx_trust"))
 
 import ig_dm_closer_agent as ig
+try:
+    import grphx_trust_kernel as trust_kernel
+except Exception:
+    trust_kernel = None
 
 IST = timezone(timedelta(hours=5, minutes=30))
 STATE_PATH = ROOT / "scratch" / "autopilot" / "ig_dm_poller_state.json"
@@ -66,19 +71,36 @@ def _is_mid_processed(mid: str) -> bool:
         con.close()
 
 
-def fetch_recent_conversations(ig_token: str, limit: int = 12) -> list[dict]:
+def fetch_recent_conversations(ig_token: str, limit: int = 30, max_pages: int = 3) -> tuple[list[dict], int]:
+    """P1.3 Cursor-paginated fetch so high-volume drop inboxes never miss older 24h threads."""
     url = (
         f"https://graph.instagram.com/v21.0/me/conversations"
         f"?fields=id,updated_time,participants,messages.limit(5){{id,message,from,created_time,attachments,story}}"
         f"&limit={int(limit)}&access_token={urllib.parse.quote(ig_token)}"
     )
-    req = urllib.request.Request(url, headers={"User-Agent": "GRPHX-IG-Poller/1.0"})
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    return data.get("data") or []
+    all_rows = []
+    pages_fetched = 0
+    seen_ids = set()
+    while url and pages_fetched < max(1, int(max_pages)):
+        req = urllib.request.Request(url, headers={"User-Agent": "GRPHX-IG-Poller/2.0"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        pages_fetched += 1
+        batch = data.get("data") or []
+        for row in batch:
+            cid = row.get("id")
+            if cid and cid not in seen_ids:
+                seen_ids.add(cid)
+                all_rows.append(row)
+        url = (data.get("paging") or {}).get("next") or ""
+        if not batch:
+            break
+    return all_rows, pages_fetched
 
 
-def poll_once(live: bool = False, max_age_hours: float = 23.5, limit: int = 30) -> dict:
+def poll_once(live: bool = False, max_age_hours: float = 23.5, limit: int = 30, max_pages: int = 3) -> dict:
+    if live and trust_kernel and trust_kernel.is_kill_switch_active():
+        return {"last_poll_ist": _now_ist(), "ok": True, "live_mode": live, "blocked_by": "KILL_SWITCH_ACTIVE", "processed_count": 0}
     ig.init_db()
     env = ig.load_env()
     ig_tok = (env.get("IG_ACCESS_TOKEN") or "").strip()
@@ -86,7 +108,13 @@ def poll_once(live: bool = False, max_age_hours: float = 23.5, limit: int = 30) 
     if not ig_tok:
         return {"ok": False, "error": "IG_ACCESS_TOKEN missing in .env.meta"}
 
-    convs = fetch_recent_conversations(ig_tok, limit=limit)
+    try:
+        convs, pages_fetched = fetch_recent_conversations(ig_tok, limit=limit, max_pages=max_pages)
+    except Exception as exc:
+        state = {"last_poll_ist": _now_ist(), "ok": False, "live_mode": live, "error": str(exc)[:200]}
+        STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        STATE_PATH.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+        return state
     now_utc = datetime.now(timezone.utc)
     cutoff = now_utc - timedelta(hours=max_age_hours)
 
@@ -194,8 +222,10 @@ def poll_once(live: bool = False, max_age_hours: float = 23.5, limit: int = 30) 
 
     state = {
         "last_poll_ist": _now_ist(),
+        "last_watermark_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "ok": True,
         "live_mode": live,
+        "pages_fetched": pages_fetched,
         "conversations_checked": checked,
         "unanswered_found": len(unanswered_candidates),
         "processed_count": len(processed),
