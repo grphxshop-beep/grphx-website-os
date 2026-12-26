@@ -78,7 +78,7 @@ def fetch_recent_conversations(ig_token: str, limit: int = 12) -> list[dict]:
     return data.get("data") or []
 
 
-def poll_once(live: bool = False, max_age_hours: float = 12.0, limit: int = 12) -> dict:
+def poll_once(live: bool = False, max_age_hours: float = 23.5, limit: int = 30) -> dict:
     ig.init_db()
     env = ig.load_env()
     ig_tok = (env.get("IG_ACCESS_TOKEN") or "").strip()
@@ -210,8 +210,8 @@ def poll_once(live: bool = False, max_age_hours: float = 12.0, limit: int = 12) 
 def main():
     ap = argparse.ArgumentParser(description="GRPHX™ 24/7 Tunnel-Proof IG DM Inbox Poller")
     ap.add_argument("--live", action="store_true", help="Send live IG DM replies to unanswered recent messages")
-    ap.add_argument("--max-age-hours", type=float, default=12.0, help="Ignore messages older than N hours")
-    ap.add_argument("--limit", type=int, default=12, help="Number of recent conversations to poll")
+    ap.add_argument("--max-age-hours", type=float, default=23.5, help="Ignore messages older than N hours (Meta 24h window)")
+    ap.add_argument("--limit", type=int, default=30, help="Number of recent conversations to poll")
     args = ap.parse_args()
 
     out = poll_once(live=args.live, max_age_hours=args.max_age_hours, limit=args.limit)
