@@ -382,3 +382,213 @@ def build_non_shopping_reply(intent: str, sender_label: str = "", is_followup: b
         }
 
     return {"intent": "", "reply": "", "thread_mode": "", "skip_reply": False}
+
+
+# --- LLM-First Human-Intelligence DM & WhatsApp Reader/Composer ---
+
+NON_SHOPPING_COMPOSER_INTENTS = {
+    "COLLAB_CREATOR",
+    "EVENT_SPONSORSHIP",
+    "SOCIAL_PRODUCTION_B2B",
+    "EXCHANGE_RETURN",
+    "ORDER_TRACKING",
+    "POLICY_QUESTION",
+    "GENERAL_GREETING",
+    "ACK_SILENCE",
+}
+
+ALL_COMPOSER_INTENTS = NON_SHOPPING_COMPOSER_INTENTS | {
+    "GARMENT_SHOPPING",
+    "SIZING_FIT",
+    "WAITLIST_ENROLLMENT",
+}
+
+
+def compose_intelligent_dm_reply(
+    text: str,
+    sender_label: str = "",
+    channel: str = "IG_DM",
+    thread_mode: str = "",
+    recent_history: list[dict] | None = None,
+    catalog_facts: list[dict] | None = None,
+    look_bundle_name: str = "",
+    sizing_fact: str = "",
+    order_fact: str = "",
+    phone_captured: str = "",
+    has_ad_or_post_context: bool = False,
+) -> dict | None:
+    """
+    Human-Intelligence First Reader & Composer for GRPHX Instagram DM & WhatsApp.
+    Reads the ENTIRE message + recent conversation history + verified live GRPHX facts,
+    understands WHO is writing and WHAT they actually asked, and writes a natural,
+    personalized, concise human-like reply — NEVER a robotic copy-paste template!
+
+    Enforces hard code-level post-generation checks so non-shopping intents (Collabs,
+    Event Sponsorships, Social Media / Production / Agency pitches, Exchanges, Tracking)
+    NEVER leak product links, sizing asks, or waitlist pitches.
+
+    Returns dict on success, or None if Cloud LLM is unavailable (caller uses deterministic fallback).
+    """
+    clean = (text or "").strip()
+    if not clean and not has_ad_or_post_context:
+        return {
+            "intent": "ACK_NO_REPLY",
+            "reply": "",
+            "thread_mode": thread_mode,
+            "skip_reply": True,
+            "engine": "DM_BRAIN_FAST_SILENCE",
+        }
+    if clean and ACK_ONLY_RE.match(clean):
+        return {
+            "intent": "ACK_NO_REPLY",
+            "reply": "",
+            "thread_mode": thread_mode,
+            "skip_reply": True,
+            "engine": "DM_BRAIN_FAST_SILENCE",
+        }
+
+    if not (resolve_cloud_llm() and chat_completion):
+        return None
+
+    hist_lines = []
+    for h in (recent_history or [])[-5:]:
+        role = h.get("role", "user")
+        msg = (h.get("text") or "").strip()[:200]
+        if msg:
+            hist_lines.append(f"- {role}: {msg}")
+    hist_block = "\n".join(hist_lines) if hist_lines else "(first message in thread)"
+
+    fact_lines = []
+    if look_bundle_name:
+        fact_lines.append(f"- Matched Combo/Look: {look_bundle_name}")
+    if catalog_facts:
+        for p in catalog_facts[:4]:
+            st = "PRE-ORDER (drops 01.01.2027, dispatch starts 3rd Jan 2027)" if p.get("is_preorder") else "IN-STOCK (dispatches in 48 hrs)"
+            raw_p = p.get("price_inr")
+            try:
+                price_str = f"₹{int(float(raw_p)):,}"
+            except (TypeError, ValueError):
+                price_str = str(raw_p or "Price on site").split("·")[0].strip()
+            fact_lines.append(f"  * {p.get('title')} — {price_str} | {st} | {p.get('url')}")
+    if sizing_fact:
+        fact_lines.append(f"- Exact Calculated Fit: {sizing_fact}")
+    if order_fact:
+        fact_lines.append(f"- Live Order Lookup: {order_fact}")
+    if phone_captured:
+        fact_lines.append(f"- Phone Number Detected in Message: {phone_captured}")
+    if has_ad_or_post_context:
+        fact_lines.append("- Context: Sender clicked/replied directly to a GRPHX Ad or Post.")
+    facts_block = "\n".join(fact_lines) if fact_lines else "(no specific product/order matched)"
+
+    sys_prompt = (
+        "You are GRPHX's human Brand Concierge (@grphx.in | www.grphx.in), representing an Indian architectural monochrome luxury streetwear label.\n"
+        "YOUR JOB: Read the ENTIRE inbound message carefully first — just like an intelligent human studio manager — understand who is writing and what they actually asked, and write a natural, warm, sharp, personalized reply.\n\n"
+        "RETURN STRICT JSON ONLY:\n"
+        '{"intent": "...", "thread_mode": "...", "skip_reply": false, "reply": "..."}\n\n'
+        "Allowed intents:\n"
+        "- GARMENT_SHOPPING: asking about GRPHX garments, prices, links, availability, Architectural Utility combo, or 01.01.2027 drop.\n"
+        "- SIZING_FIT: genuine clothing buyer asking about garment size/fit/height/weight/waist.\n"
+        "- WAITLIST_ENROLLMENT: genuine shopper sharing their phone/WhatsApp number/size to join the 01.01.2027 pre-launch waitlist.\n"
+        "- COLLAB_CREATOR: influencer, model, UGC creator, stylist, photographer pitching a brand collaboration.\n"
+        "- EVENT_SPONSORSHIP: college fest, cultural festival, music event, or campus sponsorship inquiry.\n"
+        "- SOCIAL_PRODUCTION_B2B: social media agency, production house, video editor, web designer/developer, packaging/printing/fabric vendor, or job/internship pitch.\n"
+        "- EXCHANGE_RETURN: asking about size exchange, return, refund, reverse pickup, or defective garment.\n"
+        "- ORDER_TRACKING: asking where an existing order is, AWB, or delivery status.\n"
+        "- POLICY_QUESTION: asking ONLY about COD rules, shipping time, or prepaid discount.\n"
+        "- GENERAL_GREETING: simple hi/hello with no specific request yet.\n"
+        "- ACK_SILENCE: pure thanks/ok/emoji needing no reply (set skip_reply=true, reply='').\n\n"
+        "Allowed thread_mode values: SHOPPING, COLLAB_PARTNERSHIP, B2B_VENDOR_PITCH, SUPPORT_EXCHANGE, SUPPORT_ORDER, OPEN.\n\n"
+        "HOW TO WRITE LIKE AN INTELLIGENT HUMAN (NOT A ROBOTIC TEMPLATE BOT):\n"
+        "1. PERSONALIZE TO WHAT THEY ACTUALLY WROTE: If they gave their real first name (e.g. 'Zayleen', 'Manan', 'Rohan'), address them by name! Reference their specific context (e.g. 'Blithchron 27 at IIT Gandhinagar' for a fest, 'UGC reels' for a creator, 'production/social media' for an agency). NEVER send a generic copy-paste wall of bullets.\n"
+        "2. STRICT TOPIC ISOLATION (CRITICAL):\n"
+        "   - For COLLAB_CREATOR: Warmly acknowledge their work/niche and invite them to email their portfolio/media kit/rates to grphx.shop@gmail.com for our partnerships team. ZERO product links, ZERO sizing asks, ZERO waitlist pitches!\n"
+        "   - For EVENT_SPONSORSHIP: Acknowledge their specific fest/college by name (NEVER call a fest a 'shoot'!) and ask them to email the sponsorship deck to grphx.shop@gmail.com. ZERO product links, ZERO waitlist pitches!\n"
+        "   - For SOCIAL_PRODUCTION_B2B: Acknowledge specifically what they offered (social media, production, website, packaging, etc.), politely note that we handle it in-house right now (or aren't onboarding external vendors currently), and say they can drop a deck to grphx.shop@gmail.com for future reference. ZERO product links, ZERO sizing asks, ZERO waitlist pitches!\n"
+        "   - Sticky thread rule: If current thread_mode is ALREADY COLLAB_PARTNERSHIP or B2B_VENDOR_PITCH and they send a follow-up (email, portfolio link, phone number), keep them in THAT lane — NEVER pitch garments or waitlist!\n"
+        "3. FOR GENUINE SHOPPERS (GARMENT_SHOPPING / SIZING_FIT / WAITLIST_ENROLLMENT):\n"
+        "   - Use ONLY the exact INR prices, URLs, and calculated size from the VERIFIED LIVE FACTS below (NEVER invent prices or links!).\n"
+        "   - If Architectural Utility combo (DM02) is in Verified Live Facts, include all 3 pieces with their exact prices and links.\n"
+        "   - Naturally add one crisp sentence inviting them to share their WhatsApp number + usual size if they want the 01.01.2027 7pm IST VIP early access link + 5% OFF code (unless they already gave their phone number, in which case confirm they're locked on the waitlist!).\n"
+        "4. CANONICAL GRPHX POLICY TRUTH (cite ONLY when relevant to their question):\n"
+        "   - THE RESET drop: 01.01.2027 (16 silhouettes). Waitlist gets private link + 5% OFF code on WhatsApp at 7pm IST; Public drop 8pm IST.\n"
+        "   - Prepaid: From 01.01.2027 8pm IST, prepaid orders get 3% OFF + priority dispatch.\n"
+        "   - COD: Full COD up to ₹1,599. Above ₹1,599 requires 10% advance (UPI/Card) to confirm dispatch; balance on delivery.\n"
+        "   - Shipping: Free shipping across India. In-stock orders dispatch within 48 hours; THE RESET dispatch starts from 3rd January 2027. Delivery 3-7 business days.\n"
+        "   - Exchange/Returns: 7-day size exchange (unused, unwashed, tags intact; 1 exchange/order). WhatsApp order # to +91 78369 72877 for reverse pickup. ₹100 pickup/restocking fee (waived for defective/damaged items reported within 3 days). Prepaid refunds in 5-7 business days; COD gets store credit only.\n"
+        "5. STYLE: Crisp, human, understated luxury (2-5 short lines max, match English or Hinglish naturally, zero emoji spam, zero fake hype)."
+    )
+
+    user_prompt = (
+        f"Channel: {channel}\n"
+        f"Sender handle/name: {sender_label or 'unknown'}\n"
+        f"Current thread_mode: {thread_mode or 'NEW'}\n"
+        f"Recent conversation history:\n{hist_block}\n\n"
+        f"VERIFIED LIVE FACTS (use ONLY these if relevant to their question):\n{facts_block}\n\n"
+        f"INBOUND MESSAGE TO READ CAREFULLY:\n{clean}"
+    )
+
+    res, err = chat_completion(
+        [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_prompt}],
+        max_tokens=550,
+        temperature=0.25,
+        json_mode=True,
+        timeout=18,
+    )
+    if err or not res or not res.get("content"):
+        return None
+
+    obj = extract_json_object(res["content"])
+    if not isinstance(obj, dict):
+        return None
+
+    intent = str(obj.get("intent") or "").strip().upper()
+    if intent not in ALL_COMPOSER_INTENTS:
+        return None
+
+    skip_reply = bool(obj.get("skip_reply")) or intent == "ACK_SILENCE"
+    reply = str(obj.get("reply") or "").strip()
+    new_mode = str(obj.get("thread_mode") or "").strip().upper()
+    if new_mode not in ("SHOPPING", "COLLAB_PARTNERSHIP", "B2B_VENDOR_PITCH", "SUPPORT_EXCHANGE", "SUPPORT_ORDER", "OPEN"):
+        new_mode = thread_mode
+
+    # HARD POST-GENERATION BOUNDARY GUARD:
+    # Non-shopping replies MUST NEVER leak product URLs, waitlist pitches, or sizing asks!
+    if intent in NON_SHOPPING_COMPOSER_INTENTS and not skip_reply:
+        low_r = reply.lower()
+        leaked = (
+            "grphx.in/products/" in low_r
+            or "grphx.in/collections/" in low_r
+            or ("waitlist" in low_r and intent != "POLICY_QUESTION")
+            or ("height" in low_r and "weight" in low_r)
+        )
+        if leaked or not reply:
+            # Map cleanly to safe non-shopping deterministic fallback
+            map_fb = {
+                "COLLAB_CREATOR": "COLLAB_INFLUENCER",
+                "EVENT_SPONSORSHIP": "COLLAB_INFLUENCER",
+                "SOCIAL_PRODUCTION_B2B": "B2B_VENDOR_PITCH",
+                "EXCHANGE_RETURN": "EXCHANGE_RETURN",
+                "ORDER_TRACKING": "ORDER_TRACKING",
+                "POLICY_QUESTION": "PAYMENT_SHIPPING_POLICY",
+                "GENERAL_GREETING": "GENERAL_GREETING",
+            }
+            fb = build_non_shopping_reply(map_fb.get(intent, "GENERAL_GREETING"), sender_label=sender_label, channel=channel)
+            return {
+                "intent": fb["intent"],
+                "reply": fb["reply"],
+                "thread_mode": fb.get("thread_mode") or new_mode,
+                "skip_reply": bool(fb.get("skip_reply")),
+                "engine": f"DM_BRAIN_GUARDED_FALLBACK ({res['model']})",
+            }
+
+    if not skip_reply and not reply:
+        return None
+
+    return {
+        "intent": "ACK_NO_REPLY" if skip_reply else intent,
+        "reply": "" if skip_reply else reply,
+        "thread_mode": "" if new_mode == "OPEN" else new_mode,
+        "skip_reply": skip_reply,
+        "engine": f"HUMAN_CONCIERGE ({res['provider']}/{res['model']})",
+    }
+

@@ -1285,7 +1285,88 @@ def generate_ig_closer_reply(
         or ctx.get("has_unresolved_attachment")
     )
 
-    # 0. Semantic Intent & Thread Classification (DM channel)
+    # 0. HUMAN-INTELLIGENCE FIRST: Read the ENTIRE actual message & compose reply directly to their actual question!
+    # Zero keyword-triggered templates — gathers live Shopify/Sizing facts silently as reference only.
+    if channel == "DM" and dm_brain and hasattr(dm_brain, "compose_intelligent_dm_reply"):
+        # Gather live reference facts silently (ONLY used if the actual question is about garments/sizing!)
+        ctx_look = match_look_bundle(
+            text=f"{ctx.get('context_title', '')} {ctx.get('context_text', '')}".strip(),
+            ad_id=ctx.get("ad_id", ""),
+            media_id=ctx.get("media_id", ""),
+            story_id=ctx.get("story_id", ""),
+        ) if not text_look else None
+        active_look = text_look or ctx_look
+        dyn_map = {p.get("handle"): p for p in (dyn or []) if isinstance(p, dict)}
+        fact_skus = []
+        if active_look:
+            for h_key in (active_look.get("handles") or []):
+                sku_obj = dyn_map.get(h_key) or next((s for s in CATALOG_SKUS if s["handle"] == h_key), None)
+                if sku_obj:
+                    fact_skus.append(sku_obj)
+        elif text_skus:
+            fact_skus = text_skus[:3]
+        elif ctx.get("matched_handles"):
+            for h_key in (ctx.get("matched_handles") or [])[:3]:
+                sku_obj = dyn_map.get(h_key) or next((s for s in CATALOG_SKUS if s["handle"] == h_key), None)
+                if sku_obj:
+                    fact_skus.append(sku_obj)
+
+        catalog_facts = [
+            {
+                "title": s.get("title") or s.get("handle"),
+                "handle": s.get("handle"),
+                "price_inr": s.get("price") or s.get("mrp") or 0,
+                "is_preorder": bool(s.get("preorder") or s.get("is_preorder")),
+                "url": s.get("url") or f"https://www.grphx.in/products/{s.get('handle')}",
+            }
+            for s in fact_skus
+        ]
+        rec_sz_live, size_line_live = recommend_size_from_text(clean)
+        sizing_fact = f"Recommended Size {rec_sz_live} ({size_line_live})" if rec_sz_live else ""
+
+        composed = dm_brain.compose_intelligent_dm_reply(
+            text=clean,
+            sender_label=sender_label,
+            channel="IG_DM",
+            thread_mode=thread_mode,
+            recent_history=recent_history,
+            catalog_facts=catalog_facts,
+            look_bundle_name=(active_look or {}).get("title") or (active_look or {}).get("key") or "",
+            sizing_fact=sizing_fact,
+            phone_captured=phone or "",
+            has_ad_or_post_context=has_ad_or_post_ctx,
+        )
+        if composed:
+            c_int = composed.get("intent", "")
+            c_mode = composed.get("thread_mode") or thread_mode
+            is_shopping_intent = c_int in ("GARMENT_SHOPPING", "SIZING_FIT", "WAITLIST_ENROLLMENT")
+            primary_sku_name = (catalog_facts[0]["title"] if (is_shopping_intent and catalog_facts) else c_int)
+            primary_url = (catalog_facts[0]["url"] if (is_shopping_intent and catalog_facts) else "")
+            if phone and is_shopping_intent:
+                exp_sz_live = extract_explicit_size(clean) or rec_sz_live or ""
+                try:
+                    record_ig_waitlist_lead(
+                        handle=handle,
+                        sender_id=str(ctx.get("sender_id") or ""),
+                        phone=phone,
+                        size=exp_sz_live,
+                        interest=primary_sku_name or "THE RESET 01.01.2027",
+                        source_note=clean[:180],
+                    )
+                except Exception:
+                    pass
+            return {
+                "intent": "WAITLIST_CAPTURED" if (phone and is_shopping_intent) else c_int,
+                "matched_sku": primary_sku_name,
+                "recommended_size": rec_sz_live if is_shopping_intent else "",
+                "checkout_link": primary_url,
+                "reply": composed.get("reply", ""),
+                "engine": composed.get("engine", "HUMAN_CONCIERGE"),
+                "thread_mode": c_mode,
+                "skip_reply": bool(composed.get("skip_reply")),
+            }
+
+    # 0B. Offline/Quota Fallback if Cloud LLM unreachable — deterministic topic isolation
     if channel == "DM" and dm_brain:
         cls = dm_brain.classify_message_intent(
             clean,
@@ -1295,7 +1376,7 @@ def generate_ig_closer_reply(
             has_product_mention=has_product_mention,
             has_ad_or_post_context=has_ad_or_post_ctx,
             has_phone=bool(phone),
-            use_llm=True,
+            use_llm=False,
         )
         c_intent = cls.get("intent", "")
         if c_intent in (

@@ -287,10 +287,73 @@ def route_inbound_message(phone, sender_name, text):
                 "NO_PENDING_COD_IN_LEDGER",
             )
 
-    # 2B. Semantic Intent & Thread-Mode Classification via Shared GRPHX DM Brain
-    # Guarantees Collab/B2B/Vendor/Exchange/Tracking/Policy/Greeting/Ack NEVER receive unrelated product links!
+    # 2B. HUMAN-INTELLIGENCE FIRST via Shared GRPHX DM Brain:
+    # Reads the ENTIRE actual message + history + live Shopify/Order/Sizing facts silently and composes
+    # a natural, personalized reply based strictly on the ACTUAL QUESTION — zero keyword-triggered templates!
     thread_mode = load_wa_thread_mode(phone)
-    recent_hist = load_recent_wa_history(phone, limit=4)
+    recent_hist = load_recent_wa_history(phone, limit=5)
+
+    if dm_brain and hasattr(dm_brain, "compose_intelligent_dm_reply"):
+        fact_skus = []
+        look_name = ""
+        sizing_fact = ""
+        order_fact = ""
+        if ig_dm_agent:
+            dyn = ig_dm_agent.load_dynamic_shopify_catalog()
+            dyn_map = {p.get("handle"): p for p in (dyn or []) if isinstance(p, dict)}
+            look = ig_dm_agent.match_look_bundle(text=text)
+            if look:
+                look_name = look.get("title") or look.get("key") or ""
+                for h_key in (look.get("handles") or []):
+                    sku_obj = dyn_map.get(h_key) or next((s for s in ig_dm_agent.CATALOG_SKUS if s["handle"] == h_key), None)
+                    if sku_obj:
+                        fact_skus.append(sku_obj)
+            else:
+                fact_skus = ig_dm_agent.match_catalog_skus(text)[:3]
+            rec_sz, size_line = ig_dm_agent.recommend_size_from_text(text)
+            if rec_sz:
+                sizing_fact = f"Recommended Size {rec_sz} ({size_line})"
+
+        latest_ord = lookup_latest_order(phone)
+        if latest_ord:
+            tr_str = (
+                f"Dispatched via {latest_ord.get('tracking_company') or 'Courier'}, AWB {latest_ord.get('tracking_number')}, track: {latest_ord.get('tracking_url') or 'https://www.grphx.in/pages/track-order'}"
+                if latest_ord.get("tracking_number")
+                else "In studio prep (in-stock dispatches within 48h)"
+            )
+            order_fact = f"Order {latest_ord.get('order_name')} ({latest_ord.get('items_summary')}) — {tr_str}"
+
+        catalog_facts = [
+            {
+                "title": s.get("title") or s.get("handle"),
+                "handle": s.get("handle"),
+                "price_inr": s.get("price") or s.get("mrp") or 0,
+                "is_preorder": bool(s.get("preorder") or s.get("is_preorder")),
+                "url": s.get("url") or f"https://www.grphx.in/products/{s.get('handle')}",
+            }
+            for s in fact_skus
+        ]
+
+        composed = dm_brain.compose_intelligent_dm_reply(
+            text=text,
+            sender_label=first,
+            channel="WHATSAPP",
+            thread_mode=thread_mode,
+            recent_history=recent_hist,
+            catalog_facts=catalog_facts,
+            look_bundle_name=look_name,
+            sizing_fact=sizing_fact,
+            order_fact=order_fact,
+            has_ad_or_post_context=False,
+        )
+        if composed:
+            if composed.get("thread_mode"):
+                save_wa_thread_mode(phone, composed["thread_mode"])
+            if composed.get("skip_reply"):
+                return ("ACK_NO_REPLY", "", f"SKIPPED_NOISE ({composed.get('engine', 'BRAIN')})")
+            return (composed.get("intent", "HUMAN_CONCIERGE"), composed.get("reply", ""), composed.get("engine", "HUMAN_CONCIERGE"))
+
+    # 2C. Offline/Quota Fallback if Cloud LLM unreachable — deterministic topic isolation
     has_sku = bool(ig_dm_agent and (ig_dm_agent.match_catalog_skus(text) or ig_dm_agent.match_look_bundle(text=text)))
 
     if dm_brain:
@@ -302,7 +365,7 @@ def route_inbound_message(phone, sender_name, text):
             has_product_mention=has_sku,
             has_ad_or_post_context=False,
             has_phone=False,
-            use_llm=True,
+            use_llm=False,
         )
         c_intent = cls.get("intent", "")
 
