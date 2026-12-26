@@ -1,0 +1,18 @@
+name: GRPHX 24/7 Render Cloud Keep-Alive & Health Monitor
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping Permanent GRPHX Render Webhook /health
+        run: |
+          RESP=$(curl -fsSL --max-time 25 https://grphx-wa-delhivery-webhook.onrender.com/health)
+          echo "LIVE_CLOUD_HEALTH: $RESP"
+          echo "$RESP" | grep -q '"status": "OK"'
+          echo "$RESP" | grep -q '"hmac_secret_configured": true'
