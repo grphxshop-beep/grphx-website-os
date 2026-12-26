@@ -281,15 +281,19 @@ def verify_webhook_request(
             return {"ok": False, "http_status": 413, "error": "PAYLOAD_TOO_LARGE", "body_sha256": body_sha}
 
         # 2. Provider HMAC / Token verification on RAW bytes
-        sec = (secret or "").strip()
+        # Supports single secret string OR comma-separated secrets (e.g. META_APP_SECRET + IG_APP_SECRET)
+        sec_list = [s.strip() for s in str(secret or "").split(",") if s.strip()]
         if prov in ("meta", "whatsapp", "instagram"):
             sig_hdr = hdrs.get("x-hub-signature-256", "").strip()
-            if sec:
+            if sec_list:
                 if not sig_hdr.startswith("sha256="):
                     _record("MISSING_SIGNATURE", 0, "X-Hub-Signature-256 missing")
                     return {"ok": False, "http_status": 401, "error": "MISSING_SIGNATURE", "body_sha256": body_sha}
-                expected = "sha256=" + hmac.new(sec.encode("utf-8"), raw, hashlib.sha256).hexdigest()
-                if not hmac.compare_digest(sig_hdr, expected):
+                matched = any(
+                    hmac.compare_digest(sig_hdr, "sha256=" + hmac.new(s.encode("utf-8"), raw, hashlib.sha256).hexdigest())
+                    for s in sec_list
+                )
+                if not matched:
                     _record("INVALID_HMAC", 0, "Meta X-Hub-Signature-256 mismatch")
                     return {"ok": False, "http_status": 401, "error": "INVALID_SIGNATURE", "body_sha256": body_sha}
                 sig_status = "HMAC_VERIFIED"
@@ -301,12 +305,15 @@ def verify_webhook_request(
 
         elif prov == "shopify":
             sig_hdr = hdrs.get("x-shopify-hmac-sha256", "").strip()
-            if sec:
+            if sec_list:
                 if not sig_hdr:
                     _record("MISSING_SIGNATURE", 0, "X-Shopify-Hmac-Sha256 missing")
                     return {"ok": False, "http_status": 401, "error": "MISSING_SIGNATURE", "body_sha256": body_sha}
-                expected = base64.b64encode(hmac.new(sec.encode("utf-8"), raw, hashlib.sha256).digest()).decode("utf-8")
-                if not hmac.compare_digest(sig_hdr, expected):
+                matched = any(
+                    hmac.compare_digest(sig_hdr, base64.b64encode(hmac.new(s.encode("utf-8"), raw, hashlib.sha256).digest()).decode("utf-8"))
+                    for s in sec_list
+                )
+                if not matched:
                     _record("INVALID_HMAC", 0, "Shopify X-Shopify-Hmac-Sha256 mismatch")
                     return {"ok": False, "http_status": 401, "error": "INVALID_SIGNATURE", "body_sha256": body_sha}
                 sig_status = "HMAC_VERIFIED"
@@ -318,8 +325,9 @@ def verify_webhook_request(
 
         elif prov == "delhivery":
             tok_hdr = hdrs.get("x-delhivery-token", "").strip() or hdrs.get("authorization", "").strip()
-            if sec:
-                if not tok_hdr or not hmac.compare_digest(tok_hdr.replace("Bearer ", "").strip(), sec):
+            if sec_list:
+                tok_val = tok_hdr.replace("Bearer ", "").strip()
+                if not tok_val or not any(hmac.compare_digest(tok_val, s) for s in sec_list):
                     _record("INVALID_TOKEN", 0, "Delhivery webhook token mismatch")
                     return {"ok": False, "http_status": 401, "error": "INVALID_SIGNATURE", "body_sha256": body_sha}
                 sig_status = "TOKEN_VERIFIED"

@@ -612,23 +612,30 @@ class ConciergeHandler(http.server.BaseHTTPRequestHandler):
         raw_body = self.rfile.read(length)
 
         env_now = load_env()
+        meta_secrets = ",".join(
+            s for s in ((env_now.get("META_APP_SECRET") or "").strip(), (env_now.get("IG_APP_SECRET") or "").strip()) if s
+        )
         if self.path.startswith("/webhook/instagram"):
             prov = "instagram"
-            secret = (env_now.get("META_APP_SECRET") or "").strip()
+            secret = meta_secrets
+            require_sig = bool(secret) or str(env_now.get("WEBHOOK_REQUIRE_HMAC", "")).strip().lower() in ("1", "true", "yes")
         elif self.path.startswith("/webhook/delhivery"):
             prov = "delhivery"
             secret = (env_now.get("DELHIVERY_WEBHOOK_TOKEN") or "").strip()
+            # Pragmatic: enforce Delhivery token ONLY when configured (don't drop live NDR events!)
+            require_sig = bool(secret)
         elif self.path.startswith("/webhook/shopify"):
             prov = "shopify"
             secret = (env_now.get("SHOPIFY_WEBHOOK_SECRET") or env_now.get("SHOPIFY_CLIENT_SECRET") or "").strip()
+            require_sig = bool(secret)
         elif self.path.startswith("/webhook"):
             prov = "whatsapp"
             secret = (env_now.get("META_APP_SECRET") or "").strip()
+            require_sig = bool(secret) or str(env_now.get("WEBHOOK_REQUIRE_HMAC", "")).strip().lower() in ("1", "true", "yes")
         else:
             self._json(404, {"error": "Not found"})
             return
 
-        require_hmac = str(env_now.get("WEBHOOK_REQUIRE_HMAC", "")).strip().lower() in ("1", "true", "yes")
         if trust_kernel:
             ver = trust_kernel.verify_webhook_request(
                 provider=prov,
@@ -636,7 +643,7 @@ class ConciergeHandler(http.server.BaseHTTPRequestHandler):
                 raw_body=raw_body,
                 headers=dict(self.headers.items()),
                 secret=secret,
-                require_signature=require_hmac or bool(secret),
+                require_signature=require_sig,
                 max_bytes=max_bytes,
             )
             if ver.get("duplicate_replay"):
