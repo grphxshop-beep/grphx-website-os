@@ -118,6 +118,19 @@ GROQ_FALLBACK_MAP = {
     "openai/gpt-oss-20b": "qwen/qwen3.8-27b",
 }
 
+# In-process circuit breaker for daily-exhausted (RPD/TPD) models so retries never stall on dead buckets
+_DAILY_EXHAUSTED_UNTIL = {}
+
+
+def _is_daily_exhausted(model_name: str) -> bool:
+    return time.time() < _DAILY_EXHAUSTED_UNTIL.get(model_name, 0.0)
+
+
+def _mark_daily_exhausted(model_name: str, err_txt: str) -> None:
+    m_min = re.search(r"try again in\s+(\d+)m", err_txt, re.I)
+    cooldown = (int(m_min.group(1)) * 60) if m_min else 600
+    _DAILY_EXHAUSTED_UNTIL[model_name] = time.time() + min(cooldown, 1800)
+
 
 def chat_completion(
     messages,
@@ -131,6 +144,7 @@ def chat_completion(
     reasoning_effort=None,
     allow_fallback=True,
     fallback_model=None,
+    max_retry_wait=8.0,
 ):
     cfg = resolve_cloud_llm()
     if not cfg:
@@ -174,6 +188,9 @@ def chat_completion(
     active_model = primary_model
     fallback_used = False
     attempted_models = []
+    if fb_model and _is_daily_exhausted(primary_model) and not _is_daily_exhausted(fb_model):
+        active_model = fb_model
+        fallback_used = True
 
     for attempt in range(4):
         attempted_models.append(active_model)
@@ -208,16 +225,29 @@ def chat_completion(
             }, None
         except urllib.error.HTTPError as e:
             err_txt = e.read().decode("utf-8", errors="replace")[:360]
-            if e.code == 429 and attempt < 3:
-                # Zero-sleep instant failover to secondary Groq TPM bucket before sleeping!
-                if fb_model and not fallback_used and fb_model != active_model:
-                    active_model = fb_model
-                    fallback_used = True
+            if e.code == 429:
+                is_daily = bool(re.search(r"requests per day|\(RPD\)|tokens per day|\(TPD\)", err_txt, re.I))
+                if is_daily:
+                    _mark_daily_exhausted(active_model, err_txt)
+                    # Try alternate model immediately if it is NOT daily-exhausted
+                    alt = fb_model if active_model == primary_model else primary_model
+                    if alt and alt != active_model and not _is_daily_exhausted(alt) and attempt < 3:
+                        active_model = alt
+                        fallback_used = True
+                        continue
+                    return None, f"{cfg['provider']} HTTP 429 (DAILY_RPD_EXHAUSTED): {err_txt}"
+                if attempt < 3:
+                    # Per-minute TPM burst -> zero-sleep failover to non-exhausted secondary bucket
+                    alt = fb_model if active_model == primary_model else None
+                    if alt and not fallback_used and not _is_daily_exhausted(alt) and alt != active_model:
+                        active_model = alt
+                        fallback_used = True
+                        continue
+                    m_wait = re.search(r"try again in\s+([0-9.]+)\s*s", err_txt, re.I)
+                    wait_s = min(float(max_retry_wait), (float(m_wait.group(1)) + 1.0) if m_wait else (2.5 * (attempt + 1)))
+                    if wait_s > 0:
+                        time.sleep(wait_s)
                     continue
-                m_wait = re.search(r"try again in\s+([0-9.]+)\s*s", err_txt, re.I)
-                wait_s = min(8.0, (float(m_wait.group(1)) + 0.5) if m_wait else (2.5 * (attempt + 1)))
-                time.sleep(wait_s)
-                continue
             return None, f"{cfg['provider']} HTTP {e.code}: {err_txt}"
         except Exception as e:
             return None, f"{cfg['provider']} error: {str(e)[:220]}"

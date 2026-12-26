@@ -13,6 +13,7 @@ Key Safety Guarantee:
 """
 
 import json
+import re
 import sqlite3
 import sys
 import time
@@ -364,6 +365,161 @@ def tool_verify_live_surface(target: str = "all") -> dict:
     }
 
 
+# --- Hard OS-Level Workspace Security Perimeter (Enforced in Code) ---
+
+_FORBIDDEN_NAME_RE = re.compile(
+    r"(?:^\.env(?:\.|$)|\.key$|\.pem$|secret|credential|account_statement\.pdf|\.git(?:/|$))",
+    re.I,
+)
+
+
+def _resolve_safe_workspace_path(rel_path: str) -> tuple[Path | None, str | None]:
+    raw = (rel_path or ".").strip()
+    if not raw:
+        raw = "."
+    # Block obvious secret patterns on raw path immediately
+    for part in Path(raw).parts:
+        if _FORBIDDEN_NAME_RE.search(part):
+            return None, f"SECURITY_BOUNDARY_DENIED: Access to '{part}' is hard-blocked by GRPHX Environment Kernel."
+    try:
+        candidate = (WORKSPACE / raw).resolve()
+        ws_root = WORKSPACE.resolve()
+        candidate.relative_to(ws_root)
+    except Exception:
+        return None, f"SECURITY_BOUNDARY_DENIED: Path '{raw}' escapes GRPHX workspace boundary."
+    for part in candidate.relative_to(ws_root).parts:
+        if _FORBIDDEN_NAME_RE.search(part):
+            return None, f"SECURITY_BOUNDARY_DENIED: Access to '{part}' is hard-blocked by GRPHX Environment Kernel."
+    return candidate, None
+
+
+def tool_list_workspace_files(rel_dir: str = ".", max_entries: int = 35) -> dict:
+    target, err = _resolve_safe_workspace_path(rel_dir)
+    if err:
+        return {"error": err}
+    if not target.exists() or not target.is_dir():
+        return {"error": f"Directory not found: {rel_dir}"}
+    lim = max(1, min(int(max_entries or 35), 60))
+    entries = []
+    for p in sorted(target.iterdir(), key=lambda x: (not x.is_dir(), x.name.lower())):
+        if _FORBIDDEN_NAME_RE.search(p.name) or p.name in ("__pycache__", ".DS_Store"):
+            continue
+        entries.append({
+            "name": p.name + ("/" if p.is_dir() else ""),
+            "type": "dir" if p.is_dir() else "file",
+            "size_bytes": 0 if p.is_dir() else p.stat().st_size,
+        })
+        if len(entries) >= lim:
+            break
+    return {"rel_dir": rel_dir, "count": len(entries), "entries": entries}
+
+
+def tool_read_workspace_file(rel_path: str, start_line: int = 1, end_line: int = 60) -> dict:
+    target, err = _resolve_safe_workspace_path(rel_path)
+    if err:
+        return {"error": err}
+    if not target.exists() or not target.is_file():
+        return {"error": f"File not found: {rel_path}"}
+    if target.stat().st_size > 2_000_000:
+        return {"error": f"File too large for direct read ({target.stat().st_size} bytes). Use search_workspace instead."}
+    s = max(1, int(start_line or 1))
+    e = max(s, min(int(end_line or (s + 59)), s + 80))
+    lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
+    slice_lines = lines[s - 1 : e]
+    return {
+        "rel_path": rel_path,
+        "total_lines": len(lines),
+        "showing": f"{s}-{min(e, len(lines))}",
+        "content": "\n".join(f"{i}: {ln}" for i, ln in enumerate(slice_lines, start=s))[:1300],
+    }
+
+
+def tool_search_workspace(pattern: str, rel_dir: str = ".", max_matches: int = 15) -> dict:
+    target, err = _resolve_safe_workspace_path(rel_dir)
+    if err:
+        return {"error": err}
+    if not pattern or len(pattern.strip()) < 2:
+        return {"error": "Search pattern must be at least 2 characters."}
+    pat_low = pattern.strip().lower()
+    lim = max(1, min(int(max_matches or 15), 25))
+    matches = []
+    allowed_exts = {".py", ".liquid", ".json", ".yaml", ".yml", ".md", ".sh", ".txt", ".css", ".js", ".shopifyignore", ".dockerignore", ".gitignore"}
+    skip_dirs = {".git", "__pycache__", "backups", "isolated-themes", "banner-update-20261127", "exports", "assets"}
+    ws_root = WORKSPACE.resolve()
+
+    search_roots = [target] if target.is_file() else target.rglob("*")
+    for p in search_roots:
+        if not p.is_file():
+            continue
+        rel_parts = p.relative_to(ws_root).parts
+        if any(part in skip_dirs or _FORBIDDEN_NAME_RE.search(part) for part in rel_parts):
+            continue
+        if p.suffix.lower() not in allowed_exts and p.name not in ("Dockerfile", ".shopifyignore", ".dockerignore", ".gitignore"):
+            continue
+        if p.stat().st_size > 800_000:
+            continue
+        try:
+            for idx, ln in enumerate(p.read_text(encoding="utf-8", errors="ignore").splitlines(), start=1):
+                if pat_low in ln.lower():
+                    matches.append({
+                        "file": str(p.relative_to(ws_root)),
+                        "line": idx,
+                        "snippet": ln.strip()[:160],
+                    })
+                    if len(matches) >= lim:
+                        return {"pattern": pattern, "rel_dir": rel_dir, "match_count": len(matches), "truncated": True, "matches": matches}
+        except Exception:
+            continue
+    return {"pattern": pattern, "rel_dir": rel_dir, "match_count": len(matches), "truncated": False, "matches": matches}
+
+
+def tool_verify_live_page_content(url_path: str = "/", check_terms: list | None = None) -> dict:
+    """
+    RULE ZERO: Independently fetch a LIVE rendered page on https://www.grphx.in and verify
+    whether specific expected phrases/policies actually appear in the live visible page text.
+    """
+    clean_path = "/" + (url_path or "/").lstrip("/")
+    full_url = f"https://www.grphx.in{clean_path}"
+    t0 = time.time()
+    req = urllib.request.Request(full_url, headers={"User-Agent": "GRPHX-RealWorld-Verifier/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=12) as r:
+            raw_html = r.read(450_000).decode("utf-8", errors="replace")
+            status = r.status
+    except Exception as e:
+        return {"url": full_url, "ok": False, "error": str(e)[:180], "verdict": "NEGATIVE"}
+
+    # Strip script/style and collapse visible text cleanly
+    text = re.sub(r"<(script|style|noscript)[^>]*>.*?</\1>", " ", raw_html, flags=re.S | re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    low = text.lower()
+
+    term_results = {}
+    for term in (check_terms or [])[:10]:
+        t_clean = str(term).strip()
+        if not t_clean:
+            continue
+        found = t_clean.lower() in low
+        excerpt = ""
+        if found:
+            pos = low.find(t_clean.lower())
+            excerpt = text[max(0, pos - 45) : min(len(text), pos + len(t_clean) + 75)]
+        term_results[t_clean] = {"found": found, "excerpt": excerpt}
+
+    all_found = all(v["found"] for v in term_results.values()) if term_results else True
+    any_found = any(v["found"] for v in term_results.values()) if term_results else True
+    verdict = "VERIFIED" if (status == 200 and all_found) else ("PARTIAL" if (status == 200 and any_found) else "NEGATIVE")
+    return {
+        "verified_at": _now_ist(),
+        "url": full_url,
+        "http_status": status,
+        "latency_ms": int((time.time() - t0) * 1000),
+        "term_checks": term_results,
+        "verdict": verdict,
+    }
+
+
 def tool_propose_live_action(
     action_type: str,
     target_summary: str,
@@ -513,6 +669,66 @@ TOOL_SCHEMAS = [
     {
         "type": "function",
         "function": {
+            "name": "verify_live_page_content",
+            "description": "FOUNDER ONLY (RULE ZERO): Independently fetch a live page on https://www.grphx.in (e.g. '/', '/products/balloon-cargo-trackpant', '/pages/about-grphx') and verify whether specific expected wording/policies are actually rendered live.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "url_path": {"type": "string", "description": "Path on www.grphx.in e.g. '/' or '/products/double-waist-stripe-cutout-jeans-ice-blue'"},
+                    "check_terms": {"type": "array", "items": {"type": "string"}, "description": "Phrases to verify on the live rendered page"},
+                },
+                "required": ["url_path", "check_terms"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_workspace_files",
+            "description": "FOUNDER ONLY (OPEN ENVIRONMENT): List files and directories inside the GRPHX workspace (secrets/credentials are automatically hidden and blocked).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "rel_dir": {"type": "string", "description": "Relative directory path e.g. '.' or 'deploy/wa_webhook_cloud'"},
+                    "max_entries": {"type": "integer"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "read_workspace_file",
+            "description": "FOUNDER ONLY (OPEN ENVIRONMENT): Read lines from any non-secret GRPHX workspace file (Liquid, Python, JSON, YAML, Markdown, Dockerfile) for autonomous root-cause diagnosis.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "rel_path": {"type": "string", "description": "Relative file path e.g. 'scratch/autopilot/watchdog_state.json' or 'tools/grphx_command_center/cloud_llm_client.py'"},
+                    "start_line": {"type": "integer"},
+                    "end_line": {"type": "integer"},
+                },
+                "required": ["rel_path"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_workspace",
+            "description": "FOUNDER ONLY (OPEN ENVIRONMENT): Search across GRPHX workspace code, Liquid templates, and configs for a text pattern (secret files excluded).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "pattern": {"type": "string", "description": "Case-insensitive search string"},
+                    "rel_dir": {"type": "string", "description": "Optional subdirectory to narrow search"},
+                },
+                "required": ["pattern"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "propose_live_action",
             "description": "TIER-2 APPROVAL GATE (FOUNDER ONLY): Use this INSTEAD of executing any high-impact live action (WhatsApp/Email blast, live DM send, Shopify theme/price edit, Meta Ads budget/pause change, order cancellation). Creates a PENDING_FOUNDER_APPROVAL ticket without mutating production.",
             "parameters": {
@@ -543,6 +759,10 @@ TOOL_DISPATCH = {
     "get_recent_dm_activity": tool_get_recent_dm_activity,
     "check_policy_truth": tool_check_policy_truth,
     "verify_live_surface": tool_verify_live_surface,
+    "verify_live_page_content": tool_verify_live_page_content,
+    "list_workspace_files": tool_list_workspace_files,
+    "read_workspace_file": tool_read_workspace_file,
+    "search_workspace": tool_search_workspace,
     "propose_live_action": tool_propose_live_action,
 }
 

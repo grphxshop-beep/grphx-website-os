@@ -60,6 +60,7 @@ def run_agent(
     dry_run_queue: bool = False,
     reasoning_effort: str | None = None,
     history: list[dict] | None = None,
+    max_retry_wait: float = 8.0,
 ) -> dict:
     """
     Execute a full multi-step reasoning + tool-calling run for GRPHX Sovereign AI.
@@ -103,6 +104,7 @@ def run_agent(
             tools=allowed_tools,
             tool_choice="auto",
             reasoning_effort=eff,
+            max_retry_wait=max_retry_wait,
         )
         if err or not res:
             errors.append(f"Step {step_idx} LLM error: {err}")
@@ -161,7 +163,7 @@ def run_agent(
                     "role": "tool",
                     "tool_call_id": tc.get("id") or f"call_{step_idx}_{fn_name}",
                     "name": fn_name,
-                    "content": json.dumps(result, ensure_ascii=False)[:3500],
+                    "content": json.dumps(result, ensure_ascii=False, separators=(",", ":"))[:1400],
                 })
             continue
 

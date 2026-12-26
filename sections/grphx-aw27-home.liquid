@@ -137,9 +137,8 @@
         endif
       %}
       <div class="hero-copy">
-        <h1>{{ section.settings.hero_title_line_2 | default: 'THE RESET — 01.01.2027' }}</h1>
-        <p class="hero-sub">16 silhouettes. Waitlist opens first at 7pm IST. Public drop 8pm IST.<br>DM &ldquo;RESET&rdquo; + your size on <a href="https://instagram.com/grphx.in" target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px;">Instagram</a> to join the waitlist.</p>
-        <a class="cta" href="{{ section.settings.hero_cta_link | default: default_aw27_url }}">{{ section.settings.hero_cta_label | default: 'SHOP THE RESET' }} <span aria-hidden="true">→</span></a>
+        <h1>{{ section.settings.hero_title_line_2 | default: 'THE RESET' }}</h1>
+        <a class="cta" href="{{ section.settings.hero_cta_link | default: default_aw27_url }}">{{ section.settings.hero_cta_label | default: 'DISCOVER' }} <span aria-hidden="true">↓</span></a>
       </div>
 
       {% if use_video %}
@@ -530,13 +529,13 @@
       "type": "text",
       "id": "hero_title_line_2",
       "label": "Hero Title Line 2",
-      "default": "THE RESET — 01.01.2027"
+      "default": "THE RESET"
     },
     {
       "type": "text",
       "id": "hero_cta_label",
       "label": "Hero CTA Label",
-      "default": "SHOP THE RESET"
+      "default": "DISCOVER"
     },
     {
       "type": "url",
