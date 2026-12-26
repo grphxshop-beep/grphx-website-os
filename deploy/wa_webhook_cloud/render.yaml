@@ -8,6 +8,14 @@ services:
     envVars:
       - key: WHATSAPP_VERIFY_TOKEN
         value: grphx_wa_concierge_2027
+      - key: META_APP_SECRET
+        sync: false
+      - key: WEBHOOK_REQUIRE_HMAC
+        value: "1"
+      - key: ENABLE_EMBEDDED_IG_POLLER
+        value: "1"
+      - key: GRPHX_AI_PRIVACY_MODE
+        value: HYBRID_REDACTED
       - key: META_ACCESS_TOKEN
         sync: false
       - key: IG_ACCESS_TOKEN
@@ -23,6 +31,8 @@ services:
       - key: WHATSAPP_WABA_ID
         value: "1359544169389342"
       - key: GROQ_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
         sync: false
       - key: DELHIVERY_API_TOKEN
         sync: false
