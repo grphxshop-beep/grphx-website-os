@@ -78,6 +78,11 @@ def read_active_tunnel_url(env: dict) -> str:
     perm = env.get("GRPHX_PERMANENT_WEBHOOK_URL", "").strip().rstrip("/")
     if perm:
         return perm
+    perm_file = ROOT / "scratch" / "wa_concierge" / "permanent_webhook_url.txt"
+    if perm_file.exists():
+        pf_val = perm_file.read_text(encoding="utf-8", errors="ignore").strip().rstrip("/")
+        if pf_val.startswith("https://") and "trycloudflare.com" not in pf_val:
+            return pf_val
     if TUNNEL_LOG.exists():
         txt = TUNNEL_LOG.read_text(encoding="utf-8", errors="ignore")
         matches = re.findall(r"https://[a-z0-9-]+\.trycloudflare\.com", txt)
