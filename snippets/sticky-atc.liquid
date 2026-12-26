@@ -1,0 +1,148 @@
+{% if product %}{% unless product.tags contains 'coming-soon' %}
+{% assign gx_sticky_is_preorder = false %}
+{% if product.tags contains 'pre-order' %}{% assign gx_sticky_is_preorder = true %}{% endif %}
+{% assign gx_sticky_price = product.selected_or_first_available_variant.price | default: 0 %}
+<div id="gx-sticky-atc" class="gx-sticky-atc" hidden>
+  <div class="gx-sticky-atc__meta">
+    <span class="gx-sticky-atc__title">{{ product.title | escape }}</span>
+    <span class="gx-sticky-atc__price">
+      {% if gx_sticky_is_preorder %}
+        {{ gx_sticky_price | money }} <span class="gx-sticky-atc__sub">· LAUNCHES 01.01 · 8PM IST</span>
+      {% else %}
+        {{ gx_sticky_price | money }} <span class="gx-sticky-atc__sub">· 48H DISPATCH</span>
+      {% endif %}
+    </span>
+  </div>
+  <button
+    type="button"
+    class="gx-sticky-atc__btn"
+    data-gx-sticky-atc
+    data-gx-sticky-preorder="{{ gx_sticky_is_preorder }}"
+  >
+    {% if gx_sticky_is_preorder %}JOIN 01.01 WAITLIST{% else %}ADD TO BAG{% endif %}
+  </button>
+</div>
+
+<style>
+.gx-sticky-atc {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: #111;
+  color: #fff;
+  border-top: 1px solid rgba(255,255,255,.14);
+}
+.gx-sticky-atc__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gx-sticky-atc__title {
+  font-size: 11px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  opacity: .75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 52vw;
+}
+.gx-sticky-atc__price { font-weight: 600; font-size: 13px; }
+.gx-sticky-atc__sub { font-size: 10px; font-weight: 500; opacity: .78; letter-spacing: .06em; }
+.gx-sticky-atc__btn {
+  border: 0;
+  background: #fff;
+  color: #111;
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.gx-sticky-atc[hidden] { display: none !important; }
+@media (max-width: 749px) {
+  .grphx-aw27-product-page .footer { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 750px) {
+  .gx-sticky-atc { display: none !important; }
+}
+/* One mobile bar only — hide the older PDP pin. */
+#gx-bar.gx-pdp__bar { display: none !important; }
+</style>
+
+<script>
+(function () {
+  const bar = document.getElementById('gx-sticky-atc');
+  const btn = bar && bar.querySelector('[data-gx-sticky-atc]');
+  if (!bar || !btn) return;
+
+  const isPreorder = btn.getAttribute('data-gx-sticky-preorder') === 'true';
+  const preorderCard = document.querySelector('.gx-drop-waitlist-card');
+  const form =
+    document.querySelector('form[action*="/cart/add"]') ||
+    document.querySelector('form[action*="cart/add"]') ||
+    document.querySelector('form[id*="product-form"]') ||
+    document.getElementById('gx-form');
+
+  const nativeAtc =
+    form && (
+      form.querySelector('#addBtn') ||
+      form.querySelector('#gx-atc') ||
+      form.querySelector('[name="add"]') ||
+      form.querySelector('.product-form__submit') ||
+      form.querySelector('button[type="submit"]')
+    );
+
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (isPreorder) {
+      const target = document.getElementById('gxWaDropNotifyBtn') || preorderCard || form;
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const emailInput = document.getElementById('gx-preorder-notify-email');
+      if (emailInput) setTimeout(function () { emailInput.focus({ preventScroll: true }); }, 420);
+      return;
+    }
+    if (!form) return;
+    const sizeRow = document.getElementById('sizes');
+    const activeSize = sizeRow && sizeRow.querySelector('.size.active, .size.selected, .size[aria-pressed="true"]');
+    if (sizeRow && !activeSize && sizeRow.querySelector('.size:not([disabled])')) {
+      sizeRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (nativeAtc && !nativeAtc.disabled) {
+      nativeAtc.click();
+      return;
+    }
+    if (form && form.id === 'gx-form') {
+      document.dispatchEvent(new CustomEvent('gx:atc'));
+      return;
+    }
+    if (typeof form.requestSubmit === 'function') form.requestSubmit();
+    else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+
+  const observed = isPreorder ? (preorderCard || form) : (nativeAtc || form);
+  if (!observed) return;
+  let ctaVisible = false;
+  function syncStickyBar() {
+    const pastHero = window.scrollY > 260;
+    bar.hidden = ctaVisible || !pastHero;
+  }
+  const io = new IntersectionObserver(function (entries) {
+    ctaVisible = entries[0].isIntersecting;
+    syncStickyBar();
+  }, { threshold: 0 });
+  io.observe(observed);
+  window.addEventListener('scroll', syncStickyBar, { passive: true });
+  syncStickyBar();
+})();
+</script>
+{% endunless %}{% endif %}

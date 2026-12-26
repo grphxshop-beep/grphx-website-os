@@ -1,0 +1,619 @@
+{%- liquid
+  assign tee_coll = section.settings.tee_collection
+  if tee_coll == blank
+    assign tee_coll = collections['t-shirts']
+  endif
+  assign bottom_coll = section.settings.bottom_collection
+  if bottom_coll == blank
+    assign bottom_coll = collections['bottoms']
+  endif
+  assign bundle_pct = 0
+-%}
+<section class="byf" id="build-your-fit" data-bundle-off="{{ bundle_pct }}">
+  <div class="byf-hero">
+    <div class="byf-eyebrow">GRPHX / THE RESET</div>
+    <h1>BUILD YOUR FIT</h1>
+    <p>{{ section.settings.intro }}</p>
+    <div class="byf-price-row">
+      <span class="byf-price" id="byfHeroPrice">₹—</span>
+      <span class="byf-was" id="byfHeroWas" hidden></span>
+      <span class="byf-save" id="byfHeroNote">Total outfit price</span>
+    </div>
+    <div class="byf-steps" id="byfSteps"></div>
+  </div>
+
+  <div class="byf-wrap">
+    <div id="byfSlots"></div>
+    <section class="byf-slot" id="byfSizeSlot">
+      <h2>Sizes</h2>
+      <div id="byfSizeRows"></div>
+      <h2 style="margin-top:24px">Your fit</h2><div class="byf-grid" id="byfPreview" aria-live="polite"></div>
+      <button type="button" class="byf-cta-main" id="byfCtaInline" disabled>Select garments and sizes</button>
+      <p class="byf-india">India only · COD · Free shipping · 7-day size exchange</p>
+    </section>
+  </div>
+</section>
+<div class="byf-dock" id="byfDock">
+  <div class="byf-dock-left">
+    <div class="byf-k" id="byfDockK">0 selected</div>
+    <div class="byf-v" id="byfDockV">₹—</div>
+  </div>
+  <button type="button" id="byfCta" disabled>Add this set to cart</button>
+</div>
+<div class="byf-toast" id="byfToast"></div>
+
+<script type="application/json" id="byf-catalog">
+{
+  "bundleOff": {{ bundle_pct | times: 0.01 }},
+  "slots": [
+    {
+      "id": "tee",
+      "label": "Tee",
+      "heading": {{ section.settings.tee_heading | json }},
+      "required": true,
+      "products": [
+        {%- if tee_coll != blank -%}
+          {%- assign first_tee = true -%}
+          {%- for product in tee_coll.products limit: 50 -%}
+            {%- if product.tags contains 'coming-soon' or product.has_only_default_variant -%}{%- continue -%}{%- endif -%}
+            {%- unless first_tee -%},{%- endunless -%}
+            {%- assign first_tee = false -%}
+            {
+              "id": {{ product.handle | json }},
+              "title": {{ product.title | json }},
+              "price": {{ product.price | divided_by: 100.0 }},
+              "img": {{ product.featured_image | image_url: width: 800 | json }},
+              "tags": {{ product.tags | json }},
+              "optionNames": {{ product.options | json }},
+              "media": [{% for m in product.media %}{% unless forloop.first %},{% endunless %}{"id":{{ m.id }},"img":{{ m.preview_image | image_url: width: 800 | json }}}{% endfor %}],
+              "url": {{ product.url | json }},
+              "variants": [
+                {%- for v in product.variants -%}
+                  {%- unless forloop.first -%},{%- endunless -%}
+                  {
+                    "id": {{ v.id }},
+                    "title": {{ v.title | json }},
+                    "available": {{ v.available }},
+                    "price": {{ v.price | divided_by: 100.0 }},                    "image": {% if v.featured_image %}{{ v.featured_image | image_url: width: 800 | json }}{% else %}null{% endif %},
+                    "options": {{ v.options | json }}
+                  }
+                {%- endfor -%}
+              ]
+            }
+          {%- endfor -%}
+        {%- endif -%}
+      ]
+    },
+    {
+      "id": "bottom",
+      "label": "Bottom",
+      "heading": {{ section.settings.bottom_heading | json }},
+      "required": true,
+      "products": [
+        {%- if bottom_coll != blank -%}
+          {%- assign first_bottom = true -%}
+          {%- for product in bottom_coll.products limit: 50 -%}
+            {%- if product.tags contains 'coming-soon' or product.has_only_default_variant -%}{%- continue -%}{%- endif -%}
+            {%- unless first_bottom -%},{%- endunless -%}
+            {%- assign first_bottom = false -%}
+            {
+              "id": {{ product.handle | json }},
+              "title": {{ product.title | json }},
+              "price": {{ product.price | divided_by: 100.0 }},
+              "img": {{ product.featured_image | image_url: width: 800 | json }},
+              "tags": {{ product.tags | json }},
+              "optionNames": {{ product.options | json }},
+              "media": [{% for m in product.media %}{% unless forloop.first %},{% endunless %}{"id":{{ m.id }},"img":{{ m.preview_image | image_url: width: 800 | json }}}{% endfor %}],
+              "url": {{ product.url | json }},
+              "variants": [
+                {%- for v in product.variants -%}
+                  {%- unless forloop.first -%},{%- endunless -%}
+                  {
+                    "id": {{ v.id }},
+                    "title": {{ v.title | json }},
+                    "available": {{ v.available }},
+                    "price": {{ v.price | divided_by: 100.0 }},                    "image": {% if v.featured_image %}{{ v.featured_image | image_url: width: 800 | json }}{% else %}null{% endif %},
+                    "options": {{ v.options | json }}
+                  }
+                {%- endfor -%}
+              ]
+            }
+          {%- endfor -%}
+        {%- endif -%}
+      ]
+    }
+  ]
+}
+</script>
+
+<style>
+  .grphx-build-your-fit-section,
+  .grphx-build-your-fit-section .byf {
+    overflow: visible !important;
+    contain: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  html.byf-open { padding-bottom: 92px; }
+  .byf {
+    --byf-bg: #ffffff;
+    --byf-ink: #111;
+    --byf-line: #ddd;
+    --byf-save: #111111;
+    background: var(--byf-bg);
+    color: var(--byf-ink);
+    font-family: inherit;
+  }
+  .byf-hero {
+    padding: 28px 20px 8px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .byf-hero h1 {
+    font-size: clamp(28px, 6vw, 52px);
+    letter-spacing: -.04em;
+    line-height: .95;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .byf-hero p {
+    margin-top: 12px;
+    max-width: 40em;
+    font-size: 14px;
+    line-height: 1.5;
+    opacity: .75;
+  }
+  .byf-price-row {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .byf-price { font-size: 28px; font-weight: 700; }
+  .byf-was { text-decoration: line-through; opacity: .45; font-size: 16px; }
+  .byf-save { color: var(--byf-save); font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .byf-steps { display: flex; gap: 8px; margin-top: 22px; flex-wrap: wrap; }
+  .byf-step {
+    flex: 1;
+    min-width: 90px;
+    padding: 10px 12px;
+    border: 1px solid var(--byf-line);
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .byf-step.on { background: #111; color: #fff; border-color: #111; }
+  .byf-step.done { background: #fff; }
+  .byf-wrap { max-width: 1100px; margin: 0 auto; padding: 18px 20px 140px; }
+  .byf-slot { margin-top: 28px; }
+  .byf-slot h2 {
+    font-size: 12px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    margin: 0 0 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .byf-slot h2 .count { opacity: .45; letter-spacing: .08em; font-weight: 500; }
+  .byf-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 700px) { .byf-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 980px) { .byf-grid { grid-template-columns: repeat(4, 1fr); } }
+  .byf-card {
+    background: #fff;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    padding: 0;
+  }
+  .byf-card img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    display: block;
+    background: #eae7e1;
+  }
+  .byf-card .meta { padding: 10px; }
+  .byf-card .name { font-size: 13px; font-weight: 600; }
+  .byf-card .sub { font-size: 11px; opacity: .55; margin-top: 2px; }
+  .byf-card.on { border-color: #111; outline: 1px solid #111; outline-offset: -1px; }
+  .byf-card:disabled { opacity: .45; cursor: not-allowed; } .byf-card:focus-visible, .byf-sz:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+  .byf-sizes { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .byf-sz {
+    min-width: 44px;
+    height: 40px;
+    border: 1px solid #111;
+    background: #fff;
+    cursor: pointer;
+    font: inherit;
+  }
+  .byf-sz.on { background: #111; color: #fff; }
+  .byf-sz:disabled { opacity: .3; cursor: not-allowed; }
+  .byf-size-block { margin-top: 16px; }
+  .byf-size-block p { font-size: 12px; opacity: .65; margin: 0 0 8px; }
+  .byf-india { margin-top: 10px; font-size: 11px; opacity: .55; }
+  .byf-cta-main {
+    display: block;
+    width: 100%;
+    margin-top: 22px;
+    height: 56px;
+    border: 0;
+    background: #111;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .byf-cta-main:disabled { opacity: .35; cursor: not-allowed; }
+  .byf-dock {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: #111;
+    color: #fff;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 2147483000;
+  }
+  .byf-dock-left { min-width: 0; }
+  .byf-k { font-size: 11px; opacity: .65; letter-spacing: .08em; text-transform: uppercase; }
+  .byf-v { font-size: 18px; font-weight: 700; }
+  .byf-dock button {
+    border: 0;
+    background: #fff;
+    color: #111;
+    height: 48px;
+    padding: 0 18px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .byf-dock button:disabled { opacity: .35; cursor: not-allowed; }
+  .byf-toast {
+    display: none;
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111;
+    color: #fff;
+    padding: 12px 16px;
+    font-size: 13px;
+    z-index: 40;
+    max-width: 90vw;
+  }
+  .byf-toast.show { display: block; }
+  .byf {font-family:Arial,Helvetica,sans-serif;color:#171717;background:#fff;}
+  .byf-hero {max-width:none;padding:58px 4.1% 30px;} .byf-eyebrow {font-size:11px;letter-spacing:.15em;font-weight:600;color:#6c6c6b;} .byf .byf-hero h1 {font-family:Arial,Helvetica,sans-serif;font-size:clamp(48px,7vw,112px);font-weight:800;line-height:.9;letter-spacing:-.075em;margin:15px 0 14px;}
+  .byf-hero p {font-size:13px;letter-spacing:.08em;opacity:1;} .byf-wrap {max-width:none;padding:0 4.1% 120px;} .byf-slot {border-top:1px solid #bdbdb9;padding-top:17px;margin-top:24px;} .byf-grid {gap:38px 12px;} .byf-card img {aspect-ratio:3/4;object-fit:contain;background:#e9e9e7;} .byf-card .meta {padding:13px 1px 0;} .byf-card .name {font-size:12px;font-weight:700;text-transform:uppercase;} .byf-card .sub {font-size:10px;letter-spacing:.05em;color:#777;opacity:1;} .byf-step {border:0;border-bottom:1px solid #bdbdb9;} .byf-step.on {background:transparent;color:#111;border-bottom:2px solid #111;} #byfPreview {grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;} .byf-dock {z-index:30;}
+  @media(max-width:650px){.byf-hero{padding:39px 4% 22px;} .byf .byf-hero h1{font-size:clamp(45px,11vw,76px);} .byf-wrap{padding:0 4% 110px;} .byf-grid{gap:27px 8px;} .byf-card .name{font-size:10px;} .byf-dock{padding:10px;} .byf-dock button{white-space:normal;max-width:55%;}}
+</style>
+
+<script>
+(function () {
+  var raw = document.getElementById('byf-catalog');
+  if (!raw) return;
+  var CATALOG = JSON.parse(raw.textContent);
+  var SLOTS = CATALOG.slots || [];
+  var BUNDLE_OFF = 0;
+  var REQUIRED = SLOTS.filter(function (s) { return s.required; });
+  var state = { pick: {}, size: {} };
+
+  function shortName(title) {
+    if (/Dual[- ]Tone/i.test(title)) return 'Dual Tone';
+    if (/Signature/i.test(title)) return 'Signature';
+    if (/Track Pants/i.test(title)) return 'Track Pants';
+    if (/Lower/i.test(title)) return 'Oversized Lower';
+    if (title.indexOf('—') !== -1) return title.split('—').pop().trim();
+    return title;
+  }
+  function colorOf(p) {
+    var blob = ((p.title || '') + ' ' + (p.tags || []).join(' ')).toLowerCase();
+    if (blob.indexOf('cream') !== -1) return 'Cream';
+    if (blob.indexOf('white') !== -1) return 'White';
+    if (blob.indexOf('black') !== -1) return 'Black';
+    return '';
+  }
+  function sizesOf(p) {
+    var out = [];
+    (p.variants || []).forEach(function (v) {
+      var opts = v.options || [];
+      var size = opts.filter(function (o) { return /^(XXS|XS|S|M|L|XL|XXL|XXXL)$/i.test(String(o).trim()); })[0];
+      if (!size && v.title && v.title !== 'Default Title') size = String(v.title).split(' / ').pop();
+      if (size && size !== 'Default Title' && out.indexOf(size) === -1) out.push(size);
+    });
+    return out.length ? out : ['S', 'M', 'L', 'XL'];
+  }
+  function variantFor(p, size) {
+    return (p.variants || []).find(function (v) {
+      var opts = v.options || [];
+      if (opts.indexOf(size) !== -1) return true;
+      return v.title === size || String(v.title).endsWith(' / ' + size);
+    }) || null;
+  }
+
+  SLOTS.forEach(function (s) {
+    s.products = (s.products || []).flatMap(function(p) {
+      var ci = p.optionNames.findIndex(function(n) { return /^colou?r$/i.test(n); });
+      if (ci < 0) return [p];
+      return Array.from(new Set(p.variants.map(function(v) { return v.options[ci]; }))).map(function(c) {
+        var vs = p.variants.filter(function(v) { return v.options[ci] === c; });
+        var im = vs.find(function(v) { return v.image; });
+        var ids = /signature/i.test(p.title) ? [31395192766523,31398126682171] : /artisan/i.test(p.title) ? [31402698145851,31400396423227] : []; var exact = p.media.find(function(m) { return m.id === ids[/black/i.test(c) ? 0 : 1]; }); if (exact) im = {image:exact.img};
+        return Object.assign({}, p, {id:p.id + ":" + c, explicitColor:c, variants:vs, img:im ? im.image : p.img, price:vs[0].price});
+      });
+    });
+    (s.products || []).forEach(function (p) {
+      p.name = shortName(p.title);
+      p.color = p.explicitColor || colorOf(p);
+      p.sizes = sizesOf(p);
+    });
+    state.pick[s.id] = null;
+    state.size[s.id] = null;
+  });
+
+  function product(slotId) {
+    var slot = SLOTS.find(function (s) { return s.id === slotId; });
+    if (!slot) return null;
+    return slot.products.find(function (p) { return p.id === state.pick[slotId]; }) || null;
+  }
+  function inr(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+  function requiredFilled() {
+    return REQUIRED.every(function (s) { return state.pick[s.id]; });
+  }
+  function selected() {
+    return SLOTS.map(function (s) { return product(s.id); }).filter(Boolean);
+  }
+  function toast(msg) {
+    var t = document.getElementById('byfToast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function () { t.classList.remove('show'); }, 4200);
+  }
+
+  function renderSteps() {
+    var el = document.getElementById('byfSteps');
+    el.innerHTML = '';
+    SLOTS.forEach(function (s, i) {
+      var d = document.createElement('div');
+      var picked = !!state.pick[s.id];
+      var prev = REQUIRED.slice(0, REQUIRED.indexOf(s)).every(function (r) { return state.pick[r.id]; });
+      var cls = 'byf-step';
+      if (picked) cls += ' done';
+      else if (s.required && (i === 0 || prev)) cls += ' on';
+      d.className = cls;
+      d.textContent = (i + 1) + ' · ' + s.label;
+      el.appendChild(d);
+    });
+    var sizeStep = document.createElement('div');
+    sizeStep.className = 'byf-step' + (requiredFilled() ? ' on' : '');
+    sizeStep.textContent = (SLOTS.length + 1) + ' · Sizes';
+    el.appendChild(sizeStep);
+  }
+
+  function renderSlots() {
+    var mount = document.getElementById('byfSlots');
+    mount.innerHTML = '';
+    SLOTS.forEach(function (s, i) {
+      var sec = document.createElement('section');
+      sec.className = 'byf-slot';
+      var h = document.createElement('h2');
+      h.innerHTML = (i + 1) + '. ' + s.heading + ' <span class="count">' + s.products.length + ' styles</span>';
+      sec.appendChild(h);
+      var grid = document.createElement('div');
+      grid.className = 'byf-grid';
+      s.products.forEach(function (p) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'byf-card' + (state.pick[s.id] === p.id ? ' on' : '');
+        b.disabled = !p.variants.some(function(v) { return v.available; }); b.setAttribute("aria-pressed", String(state.pick[s.id] === p.id));
+        b.innerHTML = '<img src="' + p.img + '" alt="' + p.name + ' ' + p.color + '"><div class="meta"><div class="name">' + p.name + '</div><div class="sub">' + p.color + ' · ' + inr(p.price) + '</div></div>';
+        b.onclick = function () {
+          state.pick[s.id] = p.id;
+          if (p.sizes.indexOf(state.size[s.id]) === -1) {
+            state.size[s.id] = null;
+          }
+          render();
+        };
+        grid.appendChild(b);
+      });
+      sec.appendChild(grid);
+      mount.appendChild(sec);
+    });
+  }
+
+  function renderSizes() {
+    var el = document.getElementById('byfSizeRows');
+    el.innerHTML = '';
+    SLOTS.forEach(function (s) {
+      var p = product(s.id);
+      var block = document.createElement('div');
+      block.className = 'byf-size-block';
+      var label = document.createElement('p');
+      label.textContent = s.label + ' size' + (p ? ' · ' + p.name + ' ' + p.color : '');
+      block.appendChild(label);
+      var row = document.createElement('div');
+      row.className = 'byf-sizes';
+      var sizes = p ? p.sizes : ['S', 'M', 'L', 'XL'];
+      sizes.forEach(function (sz) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'byf-sz' + (state.size[s.id] === sz ? ' on' : '');
+        b.textContent = sz;
+        b.disabled = !p;
+        var v = p ? variantFor(p, sz) : null;
+        if (p && (!v || !v.available)) b.disabled = true;
+        b.onclick = function () { state.size[s.id] = sz; render(); };
+        row.appendChild(b);
+      });
+      block.appendChild(row);
+      el.appendChild(block);
+    });
+  }
+
+  function totals() {
+    var items = selected();
+    var retail = items.reduce(function (n, p) { var s = SLOTS.find(function(s) { return product(s.id) === p; }); var v = variantFor(p, state.size[s.id]); return n + (v ? v.price : p.price); }, 0);
+    var ready = REQUIRED.every(function(s) { var p = product(s.id); var v = p && variantFor(p, state.size[s.id]); return v && v.available; });
+    var bundle = ready && items.length ? Math.round(retail * (1 - BUNDLE_OFF)) : null;
+    return { items: items, retail: retail, ready: ready, bundle: bundle };
+  }
+
+  function render() {
+    renderSteps();
+    renderSlots();
+    renderSizes();
+    var preview = document.getElementById("byfPreview"); preview.replaceChildren(); SLOTS.forEach(function(s) { var p = product(s.id); var d = document.createElement("div"); d.className = "byf-card"; if (p) { var img = document.createElement("img"); img.src = p.img; img.alt = p.name + " " + p.color; d.appendChild(img); } var label = document.createElement("div"); label.className = "meta"; label.textContent = p ? p.name + " / " + p.color + " / " + (state.size[s.id] || "Select size") : "Choose " + s.label; d.appendChild(label); preview.appendChild(d); });
+    var t = totals();
+    document.getElementById('byfHeroPrice').textContent = t.items.length ? inr(t.retail) : "₹—";
+    var was = document.getElementById('byfHeroWas');
+    if (t.bundle) {
+      was.hidden = true;
+      was.textContent = inr(t.retail);
+    } else {
+      was.hidden = true;
+    }
+    var need = REQUIRED.length;
+    var have = REQUIRED.filter(function (s) { return state.pick[s.id]; }).length;
+    var k = have + ' of ' + need + ' selected';
+    if (t.ready) {
+      k = SLOTS.filter(function (s) { return state.pick[s.id]; }).map(function (s) {
+        var p = product(s.id);
+        return p.name + ' ' + p.color + ' ' + state.size[s.id];
+      }).join(' + ');
+    }
+    document.getElementById('byfDockK').textContent = k;
+    document.getElementById('byfDockV').textContent = t.items.length ? inr(t.retail) : "Select garments and sizes";
+    var label = t.ready ? ('Add this set to cart · ' + inr(t.bundle)) : 'Select garments and sizes';
+    ['byfCta', 'byfCtaInline'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (!b) return;
+      b.disabled = !t.ready;
+      b.textContent = id === 'byfCta' && t.ready ? 'Add this set to cart' : label;
+    });
+  }
+
+  function addSet() {
+    var t = totals();
+    if (!t.ready) {
+      toast('Pick a tee and a bottom first.');
+      var slots = document.getElementById('byfSlots');
+      if (slots) slots.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    var items = [];
+    var missing = false;
+    SLOTS.forEach(function (s) {
+      var p = product(s.id);
+      if (!p) return;
+      var v = variantFor(p, state.size[s.id]);
+      if (!v || !v.available) { missing = true; return; }
+      items.push({
+        id: v.id,
+        quantity: 1,
+        properties: {
+          '_bundle': 'build-your-fit',
+          'Set': 'Build Your Fit'
+        }
+      });
+    });
+    if (missing || items.length < REQUIRED.length) {
+      toast('That size is sold out. Pick another.');
+      return;
+    }
+    var buttons = [document.getElementById('byfCta'), document.getElementById('byfCtaInline')];
+    buttons.forEach(function (btn) {
+      if (!btn) return;
+      btn.disabled = true;
+      btn.textContent = 'Adding…';
+    });
+    fetch('/cart/add.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ items: items })
+    })
+      .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+      .then(function (res) {
+        if (!res.ok || (res.data && res.data.status)) {
+          throw new Error((res.data && (res.data.description || res.data.message)) || 'cart');
+        }
+        window.location.href = '/cart';
+      })
+      .catch(function () {
+        toast('Could not add the set. Try again.');
+        render();
+      });
+  }
+
+  document.getElementById('byfCta').addEventListener('click', addSet);
+  document.getElementById('byfCtaInline').addEventListener('click', addSet);
+  document.documentElement.classList.add('byf-open');
+  document.body.appendChild(document.getElementById('byfDock'));
+  document.body.appendChild(document.getElementById('byfToast'));
+  render();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Build Your Fit",
+  "tag": "section",
+  "class": "grphx-build-your-fit-section",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Intro",
+      "default": "WE DESIGN THE PIECES. YOU DEFINE THE FIT."
+    },
+    {
+      "type": "collection",
+      "id": "tee_collection",
+      "label": "Tee collection"
+    },
+    {
+      "type": "text",
+      "id": "tee_heading",
+      "label": "Tee heading",
+      "default": "Choose a tee · 240 GSM"
+    },
+    {
+      "type": "collection",
+      "id": "bottom_collection",
+      "label": "Bottom collection"
+    },
+    {
+      "type": "text",
+      "id": "bottom_heading",
+      "label": "Bottom heading",
+      "default": "Choose a bottom · 330 GSM"
+    },
+    {
+      "type": "range",
+      "id": "bundle_percent",
+      "label": "Bundle off %",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 0
+    }
+  ],
+  "presets": [{ "name": "Build Your Fit" }]
+}
+{% endschema %}

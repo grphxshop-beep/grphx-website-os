@@ -1,0 +1,21 @@
+{% for group in robots.default_groups %}
+  {{ group.user_agent }}
+  {% for rule in group.rules %}
+    {{ rule }}
+  {% endfor %}
+{% endfor %}
+
+User-agent: facebookexternalhit
+Disallow:
+
+User-agent: Twitterbot
+Disallow:
+
+User-agent: *
+Disallow: /collections/*sort_by*
+Disallow: /*/collections/*sort_by*
+Disallow: /collections/*%2B*
+Disallow: /search
+Allow: /search/
+
+Sitemap: {{ shop.url }}/sitemap.xml

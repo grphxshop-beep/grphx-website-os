@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "grphx_aw27_legal": {
+      "type": "grphx-aw27-legal",
+      "settings": {}
+    }
+  },
+  "order": [
+    "grphx_aw27_legal"
+  ]
+}

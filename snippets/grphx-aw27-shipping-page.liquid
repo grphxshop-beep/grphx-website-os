@@ -1,0 +1,266 @@
+{% comment %}
+  GRPHX AW27 — Shipping & Delivery Complete Standalone Component
+  Renders the approved monochrome AW27 layout with topbar header, navigation drawer,
+  hero stage, 6 numbered policy sections, sticky TOC navigation, and AW27 footer.
+{% endcomment %}
+
+{{ 'grphx-aw27-shipping.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign collection_url = '/collections/the-reset'
+  assign aw27_coll = collections['the-reset'] | default: collections['aw27-the-beginning'] | default: collections['aw27']
+  if aw27_coll != blank and aw27_coll.url != blank
+    assign collection_url = aw27_coll.url
+  endif
+
+  assign support_url = pages['contact'].url | default: '/pages/contact'
+  assign about_url = pages['about-grphx-1'].url | default: '/pages/about-grphx-1'
+  assign returns_url = pages['returns-exchanges'].url | default: '/pages/returns-exchanges'
+  assign shipping_url = pages['shipping-delivery'].url | default: pages['shipping'].url | default: '/pages/shipping-delivery'
+  assign legal_url = pages['legal'].url | default: '/pages/legal'
+
+  assign brand_text = section.settings.brand_text | default: 'GRPHX'
+  assign menu_label = section.settings.menu_label | default: 'MENU'
+  assign eyebrow = section.settings.eyebrow | default: 'GRPHX / CUSTOMER CARE'
+  assign heading = section.settings.heading | default: 'SHIPPING &<br>DELIVERY.'
+  assign intro_text = section.settings.intro_text | default: 'Clear timelines, nationwide tracking, and transparent delivery terms. Everything you need to know about dispatch, transit, and delivery support.'
+  assign whatsapp_num = section.settings.whatsapp_number | default: '917836972877'
+  assign whatsapp_disp = section.settings.whatsapp_display | default: '78369 72877'
+  assign support_email = section.settings.support_email | default: 'grphx.shop@gmail.com'
+  assign footer_tagline = section.settings.footer_tagline | default: 'NOT MADE TO FIT IN.'
+  assign footer_copyright = section.settings.footer_copyright | default: '© GRPHX 2026 · ALL RIGHTS RESERVED.'
+  assign footer_region = section.settings.footer_region | default: 'INDIA / INR'
+%}
+
+<div class="grphx-aw27-shipping-page">
+  <!-- Topbar Header -->
+  <header role="banner">
+    <div class="header-left">
+      <button class="menu-btn" id="menuOpen" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
+        {{ menu_label }}
+      </button>
+    </div>
+
+    <a class="brand" href="{{ routes.root_url }}" aria-label="GRPHX Home">
+      {{ brand_text }}
+    </a>
+
+    <div class="header-right">
+      <button class="iconbtn" id="searchOpen" type="button" aria-label="Search">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6"/></svg>
+        <span>SEARCH</span>
+      </button>
+      <a class="iconbtn" id="bagOpen" href="{{ routes.cart_url }}" aria-label="Shopping bag">
+        <svg viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+        <span id="shippingBagCount">BAG ({{ cart.item_count }})</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Search Panel Overlay -->
+  <div id="searchPanel" class="search-panel" role="dialog" aria-modal="true" aria-label="Search site">
+    <button id="searchClose" class="search-close-btn" type="button">CLOSE ✕</button>
+    <form action="{{ routes.search_url }}" method="get" role="search">
+      <input name="q" type="search" placeholder="SEARCH GRPHX" aria-label="Search products and collections">
+    </form>
+  </div>
+
+  <!-- Navigation Drawer Backdrop Overlay -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Navigation Sidebar Drawer -->
+  <aside class="sidebar" id="sidebar" aria-hidden="true" aria-label="Main menu">
+    <div class="sidebar-head">
+      <a class="sidebar-logo" href="{{ routes.root_url }}">{{ brand_text }}</a>
+      <button class="close-btn" id="menuClose" type="button" aria-label="Close menu">×</button>
+    </div>
+    <nav class="menu-list">
+      <a href="{{ collection_url }}">NEW ARRIVALS</a>
+      <a href="{{ collection_url }}">THE RESET</a>
+      <a href="/collections/t-shirts">TOPS &amp; TEES</a>
+      <a href="/collections/bottoms">TRACKPANTS</a>
+      {% comment %}<a href="/collections/build-your-fit">BUILD YOUR FIT</a>{% endcomment %}
+      <a href="/pages/human-hardware">HUMAN HARDWARE</a>
+      <a href="/collections/the-reset#grphx-early-access">EARLY ACCESS</a>
+      <div class="sidebar-rule"></div>
+      <a href="{{ about_url }}">ABOUT GRPHX</a>
+      <a href="{{ support_url }}">SUPPORT &amp; CONTACT</a>
+      <a href="{{ shipping_url }}" class="active">SHIPPING &amp; DELIVERY</a>
+      <a href="{{ returns_url }}">RETURNS &amp; EXCHANGES</a>
+      <a href="{{ legal_url }}">LEGAL</a>
+      <a href="https://instagram.com/grphx.in" target="_blank" rel="noopener">INSTAGRAM</a>
+    </nav>
+    <div class="currency-badge">IN / ₹ · INDIA</div>
+  </aside>
+
+  <!-- Hero Headline -->
+  <section class="hero-stage" aria-labelledby="shipping-title">
+    <div class="eyebrow">{{ eyebrow }}</div>
+    <h1 id="shipping-title">{{ heading }}</h1>
+    <p class="intro">{{ intro_text }}</p>
+  </section>
+
+  <!-- Main Content Layout -->
+  <div class="main-content">
+    <!-- Sticky Table of Contents -->
+    <aside class="shipping-toc" aria-label="Policy navigation">
+      <div class="toc-label">POLICY NAVIGATION / 01–06</div>
+      <nav class="toc-nav">
+        <a href="#sec-01" class="toc-link active">01 / ORDER DISPATCH</a>
+        <a href="#sec-02" class="toc-link">02 / DELIVERY TIMELINE</a>
+        <a href="#sec-03" class="toc-link">03 / SHIPPING CHARGES</a>
+        <a href="#sec-04" class="toc-link">04 / ORDER TRACKING</a>
+        <a href="#sec-05" class="toc-link">05 / PRE-ORDERS</a>
+        <a href="#sec-06" class="toc-link">06 / DELIVERY SUPPORT</a>
+      </nav>
+
+      <div class="toc-cta-box">
+        <h3>CUSTOMER CARE</h3>
+        <p>Need delivery assistance or have an urgent query about your order? Reach out directly with your order number.</p>
+        <a href="mailto:{{ support_email }}?subject=GRPHX%20Shipping%20%26%20Delivery%20Enquiry%20-%20Order%20" class="btn-email">
+          EMAIL SUPPORT ↗
+        </a>
+        <a href="https://wa.me/{{ whatsapp_num }}?text=Hi%20GRPHX%2C%20I%20have%20an%20enquiry%20regarding%20shipping%2Fdelivery%20for%20order%20" class="btn-wa" target="_blank" rel="noopener">
+          WHATSAPP SUPPORT ↗
+        </a>
+      </div>
+    </aside>
+
+    <!-- Numbered Policy Sections 01–06 -->
+    <div class="shipping-body">
+      <!-- Section 01 -->
+      <section class="policy-section" id="sec-01">
+        <div class="section-header">
+          <span class="section-num">01 /</span>
+          <h2 class="section-title">ORDER DISPATCH</h2>
+        </div>
+        <p class="section-text">
+          <strong>Free shipping across India.</strong> In-stock orders dispatch within <strong>48 hours</strong>.
+        </p>
+        <ul class="section-list">
+          <li><strong>Processing &amp; Quality Check:</strong> Every garment undergoes a thorough quality inspection and precision packaging at our fulfillment center before dispatch.</li>
+          <li><strong>Dispatch Schedule:</strong> Dispatches operate Monday through Saturday, excluding national public holidays and courier non-operational days.</li>
+          <li><strong>Confirmation:</strong> Once your package is collected by our logistics partner, your order status updates to Dispatched.</li>
+        </ul>
+      </section>
+
+      <!-- Section 02 -->
+      <section class="policy-section" id="sec-02">
+        <div class="section-header">
+          <span class="section-num">02 /</span>
+          <h2 class="section-title">DELIVERY TIMELINE</h2>
+        </div>
+        <p class="section-text">
+          Delivery in <strong>3–7 business days after dispatch</strong>, depending on your location and courier serviceability.
+        </p>
+        <div class="callout-box">
+          <p><strong>PLEASE NOTE / TRANSIT VARIATIONS:</strong> Delivery estimates may vary due to public holidays, remote or non-metro service zones, or unforeseen logistics delays. Our team actively monitors consignments to ensure swift delivery.</p>
+        </div>
+      </section>
+
+      <!-- Section 03 -->
+      <section class="policy-section" id="sec-03">
+        <div class="section-header">
+          <span class="section-num">03 /</span>
+          <h2 class="section-title">SHIPPING CHARGES &amp; COD</h2>
+        </div>
+        <p class="section-text">
+          <strong>Free shipping across India.</strong>
+        </p>
+        <p class="section-text">
+          Orders up to ₹1,599: full COD available. COD orders above ₹1,599 require a 10% advance (UPI / Card) to confirm dispatch, with the balance payable on delivery.
+        </p>
+      </section>
+
+      <!-- Section 04 -->
+      <section class="policy-section" id="sec-04">
+        <div class="section-header">
+          <span class="section-num">04 /</span>
+          <h2 class="section-title">ORDER TRACKING</h2>
+        </div>
+        <p class="section-text">
+          Customers receive comprehensive tracking information immediately upon parcel dispatch.
+        </p>
+        <ul class="section-list">
+          <li><strong>Live Tracking Details:</strong> An automated dispatch notification containing your airway bill (AWB) number and live tracking URL is transmitted via email and WhatsApp/SMS.</li>
+          <li><strong>Real-Time Updates:</strong> You can follow your parcel from transit through out-for-delivery status directly on our logistics partner portal.</li>
+        </ul>
+      </section>
+
+      <!-- Section 05 -->
+      <section class="policy-section" id="sec-05">
+        <div class="section-header">
+          <span class="section-num">05 /</span>
+          <h2 class="section-title">THE RESET &amp; PRE-ORDERS</h2>
+        </div>
+        <p class="section-text">
+          <strong>THE RESET dispatch starts from 3rd January 2027.</strong>
+        </p>
+        <p class="section-text">
+          If your order contains both in-stock and pre-order items, pieces may be dispatched separately to avoid unnecessary delay.
+        </p>
+      </section>
+
+      <!-- Section 06 -->
+      <section class="policy-section" id="sec-06">
+        <div class="section-header">
+          <span class="section-num">06 /</span>
+          <h2 class="section-title">DELIVERY SUPPORT</h2>
+        </div>
+        <p class="section-text">
+          Customers can contact GRPHX directly at <a href="mailto:{{ support_email }}" class="inline-link">{{ support_email }}</a> or via WhatsApp at <strong>+91 {{ whatsapp_disp }}</strong> for delivery assistance.
+        </p>
+        <p class="section-text">
+          Please include your <strong>Order Number</strong> (e.g. #GX-1048) in the subject line or message so our customer support specialists can promptly check real-time courier manifests.
+        </p>
+      </section>
+
+      <!-- Action Assistance Bar -->
+      <div class="action-bar">
+        <h3>NEED DELIVERY ASSISTANCE?</h3>
+        <p>Have your Order Number ready and reach out to our dedicated support team:</p>
+        <div class="action-buttons">
+          <a href="mailto:{{ support_email }}?subject=GRPHX%20Delivery%20Assistance%20-%20Order%20" class="btn-action-primary">
+            EMAIL SUPPORT ↗
+          </a>
+          <a href="https://wa.me/{{ whatsapp_num }}?text=Hi%20GRPHX%2C%20I%20need%20assistance%20with%20delivery%20for%20order%20" class="btn-action-secondary" target="_blank" rel="noopener">
+            START ON WHATSAPP ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AW27 Approved Minimal Footer -->
+  <footer id="footer">
+    <div class="footer-grid">
+      <div>
+        <strong>{{ brand_text }}</strong>
+        <p>{{ footer_tagline }}</p>
+      </div>
+      <div>
+        <div class="foot-col-title">COLLECTION</div>
+        <p>
+          <a href="{{ collection_url }}">THE RESET</a><br>
+          <a href="{{ about_url }}">ABOUT GRPHX</a>
+        </p>
+      </div>
+      <div>
+        <div class="foot-col-title">CUSTOMER CARE</div>
+        <p>
+          <a href="{{ support_url }}">SUPPORT &amp; CONTACT</a><br>
+          <a href="{{ shipping_url }}">SHIPPING &amp; DELIVERY</a><br>
+          <a href="{{ returns_url }}">RETURNS &amp; EXCHANGES</a><br>
+          <a href="{{ legal_url }}">LEGAL</a><br>
+          <a href="https://instagram.com/grphx.in" target="_blank" rel="noopener">INSTAGRAM / @GRPHX.IN</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>{{ footer_copyright }}</span>
+      <span>{{ footer_region }}</span>
+    </div>
+  </footer>
+</div>
+
+<script src="{{ 'grphx-aw27-shipping.js' | asset_url }}" defer></script>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="100%" height="100%">
+  <rect width="800" height="1000" fill="#141414"/>
+  <!-- Subtle Technical Grid Lines -->
+  <line x1="100" y1="100" x2="700" y2="100" stroke="#222222" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="100" y1="500" x2="700" y2="500" stroke="#222222" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="100" y1="900" x2="700" y2="900" stroke="#222222" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="400" y1="80" x2="400" y2="920" stroke="#222222" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <!-- Technical Labeling -->
+  <text x="50" y="70" fill="#666666" font-family="monospace, Arial" font-size="12" letter-spacing="2">GRPHX ARCHIVE // PATTERN STUDY 01</text>
+  <text x="750" y="70" text-anchor="end" fill="#666666" font-family="monospace, Arial" font-size="12" letter-spacing="2">SPEC: PARKA // FLUID STATE</text>
+  
+  <text x="50" y="940" fill="#888888" font-family="monospace, Arial" font-size="11" letter-spacing="1.5">CONCEPT STUDY — FINAL PRODUCT MAY DIFFER</text>
+  <text x="750" y="940" text-anchor="end" fill="#888888" font-family="monospace, Arial" font-size="11" letter-spacing="1.5">PROVISIONAL SILHOUETTE · SPEC TBC</text>
+
+  <!-- Parka Silhouette Drawing -->
+  <g transform="translate(0, 40)" stroke="#e0e0dc" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Hood & High Collar -->
+    <path d="M 340 180 C 340 120, 460 120, 460 180 L 470 230 L 330 230 Z" fill="#181818" stroke="#ffffff"/>
+    <path d="M 360 140 C 380 130, 420 130, 440 140" stroke="#888888" stroke-dasharray="3 3"/>
+    <path d="M 370 230 L 370 200 C 370 190, 430 190, 430 200 L 430 230" stroke="#888888"/>
+
+    <!-- Left Shoulder & Articulated Sleeve -->
+    <path d="M 330 230 L 220 280 L 160 520 L 220 540 L 260 380 L 270 680" fill="#161616"/>
+    <!-- Right Shoulder & Articulated Sleeve -->
+    <path d="M 470 230 L 580 280 L 640 520 L 580 540 L 540 380 L 530 680" fill="#161616"/>
+
+    <!-- Main Torso Body (Longline Parka) -->
+    <path d="M 270 380 L 260 760 C 340 780, 460 780, 540 760 L 530 380 Z" fill="#1a1a1a" stroke="#ffffff"/>
+
+    <!-- Storm Placket Center Zipper Line -->
+    <line x1="400" y1="230" x2="400" y2="770" stroke="#ffffff" stroke-width="2"/>
+    <line x1="392" y1="230" x2="392" y2="770" stroke="#555555" stroke-width="1" stroke-dasharray="6 4"/>
+
+    <!-- Geometric Technical Seam Lines -->
+    <!-- Chest Storm Baffles -->
+    <path d="M 270 380 L 400 350 L 530 380" stroke="#888888"/>
+    <!-- Minimalist Technical Pockets -->
+    <rect x="290" y="480" width="85" height="120" stroke="#888888" stroke-width="1.2" fill="#151515"/>
+    <line x1="290" y1="480" x2="375" y2="480" stroke="#ffffff" stroke-width="2"/>
+    
+    <rect x="425" y="480" width="85" height="120" stroke="#888888" stroke-width="1.2" fill="#151515"/>
+    <line x1="425" y1="480" x2="510" y2="480" stroke="#ffffff" stroke-width="2"/>
+
+    <!-- Fishtail / Drawcord Lower Hem -->
+    <path d="M 260 760 L 280 810 L 400 780 L 520 810 L 540 760" stroke="#888888"/>
+    <line x1="390" y1="785" x2="390" y2="825" stroke="#aaaaaa" stroke-width="1"/>
+    <line x1="410" y1="785" x2="410" y2="825" stroke="#aaaaaa" stroke-width="1"/>
+
+    <!-- Dimension Callouts -->
+    <circle cx="220" cy="530" r="3" fill="#ffffff"/>
+    <circle cx="580" cy="530" r="3" fill="#ffffff"/>
+    <circle cx="400" cy="230" r="3" fill="#ffffff"/>
+  </g>
+</svg>

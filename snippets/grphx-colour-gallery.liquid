@@ -1,0 +1,268 @@
+{% if product.handle == 'distressed-cotton-cap' %}
+  {% assign active_colour = detected_color | handle %}
+  {% if active_colour == blank %}{% assign active_colour = 'black' %}{% endif %}
+  {% if active_colour == 'cream' or active_colour == 'off-white' %}{% assign active_colour = 'white' %}{% endif %}
+  {% assign cap_blk_assets = 'grphx-distressed-cap-black-01.jpg,grphx-distressed-cap-black-02.jpg,grphx-distressed-cap-black-03.jpg,grphx-distressed-cap-black-04.jpg' | split: ',' %}
+  {% assign cap_blk_labels = '01 / EDITORIAL,02 / BACK VIEW,03 / EDITORIAL LOOK,04 / DETAIL' | split: ',' %}
+  {% assign cap_wht_assets = 'grphx-distressed-cap-01.jpg,grphx-distressed-cap-02.jpg,grphx-distressed-cap-03.jpg,grphx-distressed-cap-04.jpg' | split: ',' %}
+  {% assign cap_wht_labels = '01 / EDITORIAL,02 / PROFILE,03 / EDITORIAL LOOK,04 / DETAIL' | split: ',' %}
+  {% for bk_asset in cap_blk_assets %}
+    <div class="photo" data-gallery-colour="black" {% unless active_colour == 'black' %}hidden{% endunless %}>
+      <img loading="{% if forloop.first and active_colour == 'black' %}eager{% else %}lazy{% endif %}" src="{{ bk_asset | asset_url }}" width="1200" height="1500" alt="Black — {{ cap_blk_labels[forloop.index0] }}">
+      <small>{{ cap_blk_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+  {% for wh_asset in cap_wht_assets %}
+    <div class="photo" data-gallery-colour="white" {% unless active_colour == 'white' %}hidden{% endunless %}>
+      <img loading="{% if forloop.first and active_colour == 'white' %}eager{% else %}lazy{% endif %}" src="{{ wh_asset | asset_url }}" width="1200" height="1500" alt="White — {{ cap_wht_labels[forloop.index0] }}">
+      <small>{{ cap_wht_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+{% elsif product.handle == 'asymmetric-zip-tank-black' %}
+  {% assign dz_assets = 'grphx-diagzip-tank-360.mp4,grphx-diagzip-tank-02.jpg,grphx-diagzip-tank-03.jpg,grphx-diagzip-tank-04.jpg,grphx-diagzip-tank-05.jpg' | split: ',' %}
+  {% assign dz_labels = '01 / 360 VIEW,02 / EDITORIAL,03 / EDITORIAL LOOK,04 / FRONT,05 / BACK' | split: ',' %}
+  {% for dz_asset in dz_assets %}
+    <div class="photo">
+      {% if forloop.first %}<div class="gx-model-visual">{% endif %}
+      {% if dz_asset contains '.mp4' %}
+        {% assign dz_poster = dz_asset | replace: '.mp4', '-poster.jpg' %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="metadata" poster="{{ dz_poster | asset_url }}" width="720" height="900" aria-label="{{ product.title | escape }} — {{ dz_labels[forloop.index0] }}"><source src="{{ dz_asset | asset_url }}" type="video/mp4"></video>
+      {% else %}
+        <img loading="lazy" src="{{ dz_asset | asset_url }}" width="1200" height="1500" alt="{{ product.title | escape }} — {{ dz_labels[forloop.index0] }}">
+      {% endif %}
+      {% if forloop.first %}<div class="gx-model-info" aria-label="Model styling information: Kai, illustrative height 188 centimeters, wearing size L"><span class="gx-model-line">MODEL — KAI</span><span class="gx-model-line">HEIGHT — 188 CM / 6'2&quot;</span><span class="gx-model-line">WEARING SIZE — L</span></div></div>{% endif %}
+      <small>{{ dz_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+{% elsif product.handle == 'front-zip-racerback-sports-bra' %}
+  {% assign active_colour = detected_color | handle %}
+  {% if active_colour == blank %}{% assign active_colour = 'black' %}{% endif %}
+  {% assign zb_black_assets = 'grphx-zipbra-black-360.mp4,grphx-zipbra-black-02.jpg,grphx-zipbra-black-03.jpg,grphx-zipbra-black-04.jpg,grphx-zipbra-black-05.jpg,grphx-zipbra-black-06-zipper.jpg' | split: ',' %}
+  {% assign zb_white_assets = 'grphx-zipbra-white-360.mp4,grphx-zipbra-white-02.jpg,grphx-zipbra-white-03.jpg,grphx-zipbra-white-04.jpg,grphx-zipbra-white-05.jpg,grphx-zipbra-white-06-zipper.jpg' | split: ',' %}
+  {% assign zb_labels = '01 / 360 VIEW,02 / EDITORIAL,03 / RACERBACK DETAIL,04 / FRONT,05 / BACK,06 / ANTI-EXPOSURE ZIP' | split: ',' %}
+  {% for bk_asset in zb_black_assets %}
+    <div class="photo" data-gallery-colour="black" {% unless active_colour == 'black' %}hidden{% endunless %}>
+      {% if bk_asset contains '.mp4' %}
+        {% assign bk_poster = bk_asset | replace: '.mp4', '-poster.jpg' %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="{% if active_colour == 'black' %}metadata{% else %}none{% endif %}" poster="{{ bk_poster | asset_url }}" width="720" height="900" aria-label="Black — {{ zb_labels[forloop.index0] }}"><source src="{{ bk_asset | asset_url }}" type="video/mp4"></video>
+      {% else %}
+        <img loading="lazy" src="{{ bk_asset | asset_url }}" width="1200" height="1500" alt="Black — {{ zb_labels[forloop.index0] }}">
+      {% endif %}
+      <small>{{ zb_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+  {% for wh_asset in zb_white_assets %}
+    <div class="photo" data-gallery-colour="white" {% unless active_colour == 'white' %}hidden{% endunless %}>
+      {% if wh_asset contains '.mp4' %}
+        {% assign wh_poster = wh_asset | replace: '.mp4', '-poster.jpg' %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="{% if active_colour == 'white' %}metadata{% else %}none{% endif %}" poster="{{ wh_poster | asset_url }}" width="720" height="900" aria-label="White — {{ zb_labels[forloop.index0] }}"><source src="{{ wh_asset | asset_url }}" type="video/mp4"></video>
+      {% else %}
+        <img loading="lazy" src="{{ wh_asset | asset_url }}" width="1200" height="1500" alt="White — {{ zb_labels[forloop.index0] }}">
+      {% endif %}
+      <small>{{ zb_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+{% elsif product.handle == 'cropped-bomber-shrug-black' %}
+  {% assign shrug_assets = 'grphx-bomber-shrug-360.mp4,grphx-bomber-shrug-02.jpg,grphx-bomber-shrug-03.jpg,grphx-bomber-shrug-04.jpg,grphx-bomber-shrug-05.jpg' | split: ',' %}
+  {% assign shrug_labels = '01 / 360 VIEW,02 / EDITORIAL,03 / EDITORIAL LOOK,04 / FRONT,05 / BACK' | split: ',' %}
+  {% for sh_asset in shrug_assets %}
+    <div class="photo">
+      {% if sh_asset contains '.mp4' %}
+        {% assign sh_poster = sh_asset | replace: '.mp4', '-poster.jpg' %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="metadata" poster="{{ sh_poster | asset_url }}" width="720" height="900" aria-label="{{ product.title | escape }} — {{ shrug_labels[forloop.index0] }}"><source src="{{ sh_asset | asset_url }}" type="video/mp4"></video>
+      {% else %}
+        <img loading="lazy" src="{{ sh_asset | asset_url }}" width="1200" height="1500" alt="{{ product.title | escape }} — {{ shrug_labels[forloop.index0] }}">
+      {% endif %}
+      <small>{{ shrug_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+{% elsif product.handle == 'mock-neck-half-zip-top' %}
+  {% assign active_colour = detected_color | handle %}
+  {% if active_colour == blank %}{% assign active_colour = 'charcoal-grey' %}{% endif %}
+  {% assign charcoal_assets = 'grphx-mockzip-charcoal-360.mp4,grphx-mockzip-charcoal-02.jpg,grphx-mockzip-charcoal-03.jpg,grphx-mockzip-charcoal-04.jpg,grphx-mockzip-charcoal-05.jpg' | split: ',' %}
+  {% assign beige_assets = 'grphx-mockzip-beige-360.mp4,grphx-mockzip-beige-02.jpg,grphx-mockzip-beige-03.jpg,grphx-mockzip-beige-04.jpg,grphx-mockzip-beige-05.jpg' | split: ',' %}
+  {% assign mockzip_labels = '01 / 360 VIEW,02 / EDITORIAL,03 / EDITORIAL LOOK,04 / FRONT,05 / BACK' | split: ',' %}
+  {% for c_asset in charcoal_assets %}
+    <div class="photo" data-gallery-colour="charcoal-grey" {% unless active_colour == 'charcoal-grey' %}hidden{% endunless %}>
+      {% if c_asset contains '.mp4' %}
+        {% assign c_poster = c_asset | replace: '.mp4', '-poster.jpg' %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="{% if active_colour == 'charcoal-grey' %}metadata{% else %}none{% endif %}" poster="{{ c_poster | asset_url }}" width="720" height="900" aria-label="Charcoal Grey — {{ mockzip_labels[forloop.index0] }}"><source src="{{ c_asset | asset_url }}" type="video/mp4"></video>
+      {% else %}
+        <img loading="lazy" src="{{ c_asset | asset_url }}" width="1200" height="1500" alt="Charcoal Grey — {{ mockzip_labels[forloop.index0] }}">
+      {% endif %}
+      <small>{{ mockzip_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+  {% for bg_asset in beige_assets %}
+    <div class="photo" data-gallery-colour="beige" {% unless active_colour == 'beige' %}hidden{% endunless %}>
+      {% if bg_asset contains '.mp4' %}
+        {% assign bg_poster = bg_asset | replace: '.mp4', '-poster.jpg' %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="{% if active_colour == 'beige' %}metadata{% else %}none{% endif %}" poster="{{ bg_poster | asset_url }}" width="720" height="900" aria-label="Beige — {{ mockzip_labels[forloop.index0] }}"><source src="{{ bg_asset | asset_url }}" type="video/mp4"></video>
+      {% else %}
+        <img loading="lazy" src="{{ bg_asset | asset_url }}" width="1200" height="1500" alt="Beige — {{ mockzip_labels[forloop.index0] }}">
+      {% endif %}
+      <small>{{ mockzip_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+{% elsif product.handle == 'double-waist-stripe-cutout-jeans-ice-blue' %}
+  {% assign stripe_jeans_assets = 'grphx-stripe-jeans-360.mp4,grphx-stripe-jeans-02.jpg,grphx-stripe-jeans-03.jpg,grphx-stripe-jeans-04.jpg,grphx-stripe-jeans-05.jpg,grphx-stripe-jeans-06.jpg' | split: ',' %}
+  {% assign stripe_jeans_labels = '01 / 360 VIEW,02 / EDITORIAL,03 / EDITORIAL LOOK,04 / FRONT,05 / SIDE DETAIL,06 / BACK' | split: ',' %}
+  {% for sj_asset in stripe_jeans_assets %}
+    <div class="photo">
+      {% if sj_asset contains '.mp4' %}
+        {% assign sj_poster = sj_asset | replace: '.mp4', '-poster.jpg' %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="metadata" poster="{{ sj_poster | asset_url }}" width="720" height="900" aria-label="{{ product.title | escape }} — {{ stripe_jeans_labels[forloop.index0] }}"><source src="{{ sj_asset | asset_url }}" type="video/mp4"></video>
+      {% else %}
+        <img loading="lazy" src="{{ sj_asset | asset_url }}" width="1200" height="1500" alt="{{ product.title | escape }} — {{ stripe_jeans_labels[forloop.index0] }}">
+      {% endif %}
+      <small>{{ stripe_jeans_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+{% elsif product.handle == 'sculptural-barrel-jeans-washed-black' %}
+  {% assign jeans_assets = 'grphx-barrel-jeans-360.mp4,grphx-barrel-jeans-02.jpg,grphx-barrel-jeans-03.jpg,grphx-barrel-jeans-04.jpg,grphx-barrel-jeans-05.jpg' | split: ',' %}
+  {% assign jeans_labels = '01 / 360 VIEW,02 / EDITORIAL,03 / EDITORIAL LOOK,04 / FRONT,05 / BACK' | split: ',' %}
+  {% for j_asset in jeans_assets %}
+    <div class="photo">
+      {% if j_asset contains '.mp4' %}
+        {% assign j_poster = j_asset | replace: '.mp4', '-poster.jpg' %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="metadata" poster="{{ j_poster | asset_url }}" width="720" height="900" aria-label="{{ product.title | escape }} — {{ jeans_labels[forloop.index0] }}"><source src="{{ j_asset | asset_url }}" type="video/mp4"></video>
+      {% else %}
+        <img loading="lazy" src="{{ j_asset | asset_url }}" width="1200" height="1500" alt="{{ product.title | escape }} — {{ jeans_labels[forloop.index0] }}">
+      {% endif %}
+      <small>{{ jeans_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+{% elsif product.handle == '4-pocket-utility-shirt' %}
+  {% assign active_colour = detected_color | handle %}
+  {% if active_colour == blank %}{% assign active_colour = 'white' %}{% endif %}
+  {% assign white_assets = 'grphx-utility-white-360.mp4,grphx-utility-white-02.jpg,grphx-utility-white-03.jpg,grphx-utility-white-04.jpg,grphx-utility-white-05.jpg' | split: ',' %}
+  {% assign white_labels = '360 VIEW,EDITORIAL FRONT,EDITORIAL LOOK,FRONT,BACK' | split: ',' %}
+  {% assign black_assets = 'grphx-utility-black-360.mp4,grphx-utility-black-02.jpg,grphx-utility-black-03.jpg,grphx-utility-black-04.jpg,grphx-utility-black-05.jpg,grphx-utility-black-06.jpg' | split: ',' %}
+  {% assign black_labels = '360 VIEW,EDITORIAL FRONT,FULL LOOK,STUDIO LOOK,FRONT,BACK' | split: ',' %}
+  {% for w_asset in white_assets %}
+    <div class="photo" data-gallery-colour="white" {% unless active_colour == 'white' %}hidden{% endunless %}>
+      {% if forloop.first %}<div class="gx-model-visual">{% endif %}
+      {% if w_asset contains '.mp4' %}
+        {% assign w_poster = w_asset | replace: '.mp4', '-poster.jpg' %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="{% if active_colour == 'white' %}metadata{% else %}none{% endif %}" poster="{{ w_poster | asset_url }}" width="720" height="900" aria-label="White — {{ white_labels[forloop.index0] }}"><source src="{{ w_asset | asset_url }}" type="video/mp4"></video>
+      {% else %}
+        <img loading="lazy" src="{{ w_asset | asset_url }}" width="1200" height="1500" alt="White — {{ white_labels[forloop.index0] }}">
+      {% endif %}
+      {% if forloop.first %}<div class="gx-model-info" aria-label="Model styling information: Kai, illustrative height 188 centimeters, wearing size L"><span class="gx-model-line">MODEL — KAI</span><span class="gx-model-line">HEIGHT — 188 CM / 6'2&quot;</span><span class="gx-model-line">WEARING SIZE — L</span></div></div>{% endif %}
+      <small>{{ white_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+  {% for b_asset in black_assets %}
+    <div class="photo" data-gallery-colour="black" {% unless active_colour == 'black' %}hidden{% endunless %}>
+      {% if forloop.first %}<div class="gx-model-visual">{% endif %}
+      {% if b_asset contains '.mp4' %}
+        {% assign b_poster = b_asset | replace: '.mp4', '-poster.jpg' %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="{% if active_colour == 'black' %}metadata{% else %}none{% endif %}" poster="{{ b_poster | asset_url }}" width="720" height="900" aria-label="Black — {{ black_labels[forloop.index0] }}"><source src="{{ b_asset | asset_url }}" type="video/mp4"></video>
+      {% else %}
+        <img loading="lazy" src="{{ b_asset | asset_url }}" width="1200" height="1500" alt="Black — {{ black_labels[forloop.index0] }}">
+      {% endif %}
+      {% if forloop.first %}<div class="gx-model-info" aria-label="Model styling information: Kai, illustrative height 188 centimeters, wearing size L"><span class="gx-model-line">MODEL — KAI</span><span class="gx-model-line">HEIGHT — 188 CM / 6'2&quot;</span><span class="gx-model-line">WEARING SIZE — L</span></div></div>{% endif %}
+      <small>{{ black_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+{% elsif product.handle == 'double-strap-crop-top' or product.handle == 'balloon-cargo-trackpant' %}
+  {% assign active_colour = detected_color | handle %}
+  {% if active_colour == blank or active_colour == 'heather-grey' %}{% assign active_colour = 'grey' %}{% endif %}
+  {% if product.handle == 'double-strap-crop-top' %}
+    {% assign grey_assets = 'grphx-tank-grey-360.mp4,grphx-tank-grey-02.jpg,grphx-tank-grey-03.jpg,grphx-tank-grey-04.jpg,grphx-tank-grey-05.jpg,grphx-tank-grey-06-padding.jpg' | split: ',' %}
+    {% assign black_assets = 'grphx-tank-black-360.mp4,grphx-tank-black-02.jpg,grphx-tank-black-03.jpg,grphx-tank-black-04.jpg,grphx-tank-black-05.jpg,grphx-tank-black-06-padding.jpg' | split: ',' %}
+    {% assign custom_labels = '360 VIEW,EDITORIAL,FULL LOOK,FRONT,BACK,BUILT-IN PADDING' | split: ',' %}
+  {% else %}
+    {% assign grey_assets = 'grphx-cargo-grey-360.mp4,grphx-cargo-grey-02.jpg,grphx-cargo-grey-03.jpg,grphx-cargo-grey-04.jpg,grphx-cargo-grey-05.jpg' | split: ',' %}
+    {% assign black_assets = 'grphx-cargo-black-360.mp4,grphx-cargo-black-02.jpg,grphx-cargo-black-03.jpg,grphx-cargo-black-04.jpg,grphx-cargo-black-05.jpg' | split: ',' %}
+    {% assign custom_labels = '360 VIEW,EDITORIAL FRONT,EDITORIAL 3/4,FRONT,BACK' | split: ',' %}
+  {% endif %}
+  {% for g_asset in grey_assets %}
+    <div class="photo" data-gallery-colour="grey" {% unless active_colour == 'grey' %}hidden{% endunless %}>
+      {% if g_asset contains '.mp4' %}
+        {% assign g_poster = g_asset | replace: '.mp4', '-poster.jpg' %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="{% if active_colour == 'grey' %}metadata{% else %}none{% endif %}" poster="{{ g_poster | asset_url }}" width="720" height="900" aria-label="Grey — {{ custom_labels[forloop.index0] }}"><source src="{{ g_asset | asset_url }}" type="video/mp4"></video>
+      {% else %}
+        <img loading="lazy" src="{{ g_asset | asset_url }}" width="1200" height="1500" alt="Grey — {{ custom_labels[forloop.index0] }}">
+      {% endif %}
+      <small>{{ custom_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+  {% for b_asset in black_assets %}
+    <div class="photo" data-gallery-colour="black" {% unless active_colour == 'black' %}hidden{% endunless %}>
+      {% if b_asset contains '.mp4' %}
+        {% assign b_poster = b_asset | replace: '.mp4', '-poster.jpg' %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="{% if active_colour == 'black' %}metadata{% else %}none{% endif %}" poster="{{ b_poster | asset_url }}" width="720" height="900" aria-label="Black — {{ custom_labels[forloop.index0] }}"><source src="{{ b_asset | asset_url }}" type="video/mp4"></video>
+      {% else %}
+        <img loading="lazy" src="{{ b_asset | asset_url }}" width="1200" height="1500" alt="Black — {{ custom_labels[forloop.index0] }}">
+      {% endif %}
+      <small>{{ custom_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+{% else %}
+{% assign black_ids = '31396182884411,31395192766523,31396087070779,31396053778491,31396132454459' | split: ',' %}
+{% assign white_ids = '31398061342779,31398126682171,31398157516859,31399087439931,31396132454459' | split: ',' %}
+{% if product.handle == "grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white" %}{% assign black_ids = "31402426531899,31402698145851,31402840621115,31402949279803,31396132454459" | split: "," %}{% assign white_ids = "31400202567739,31400396423227,31400795603003,31401651372091,31396132454459" | split: "," %}{% endif %}
+{% assign labels = '360 VIEW,FRONT EDITORIAL,BACK EDITORIAL,PRODUCT VIEW,FIT COMPARISON' | split: ',' %}
+{% if product.id == 8164411211835 %}{% assign black_ids = "31588689346619,31590110363707,31590415827003,31590429130811,31590401933371" | split: "," %}{% assign white_ids = "31587765813307,31586356363323,31586366160955,31586426552379,31586118271035" | split: "," %}{% assign labels = "360 VIEW,EDITORIAL,DETAIL,FRONT,BACK" | split: "," %}{% endif %}
+{% assign active_colour = detected_color | handle %}
+{% for colour in color_values %}
+  {% assign colour_key = colour | handle %}
+  {% if product.id == 8164411211835 %}
+    {% if colour_key == 'grey' or colour_key == 'heather-grey' %}{% continue %}{% endif %}
+  {% endif %}
+  {% assign ids = black_ids %}
+  {% if colour_key == 'off-white' or colour_key == 'white' %}{% assign ids = white_ids %}{% endif %}
+  {% for mid in ids %}
+    {% assign label_index = forloop.index0 %}
+    {% assign numeric_id = mid | plus: 0 %}
+    {% assign mp4_override = '' %}
+    {% if label_index == 0 %}
+      {% case numeric_id %}
+        {% when 31396182884411 %}{% assign mp4_override = 'grphx-sigtee-black-360.mp4' %}
+        {% when 31398061342779 %}{% assign mp4_override = 'grphx-sigtee-white-360.mp4' %}
+        {% when 31402426531899 %}{% assign mp4_override = 'grphx-artisan-black-360.mp4' %}
+        {% when 31400202567739 %}{% assign mp4_override = 'grphx-artisan-white-360.mp4' %}
+        {% when 31588689346619 %}{% assign mp4_override = 'grphx-crop-black-360.mp4' %}
+        {% when 31587765813307 %}{% assign mp4_override = 'grphx-crop-white-360.mp4' %}
+      {% endcase %}
+    {% endif %}
+    {% if mp4_override != '' %}
+      {% assign mp4_poster = mp4_override | replace: '.mp4', '-poster.jpg' %}
+      <div class="photo" data-gallery-colour="{{ colour_key }}" {% unless colour_key == active_colour %}hidden{% endunless %}>
+        {% if label_index == 0 and product.id != 8164411211835 %}<div class="gx-model-visual">{% endif %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="{% if colour_key == active_colour %}metadata{% else %}none{% endif %}" poster="{{ mp4_poster | asset_url }}" width="900" height="1125" aria-label="{{ colour | escape }} — {{ labels[label_index] }}"><source src="{{ mp4_override | asset_url }}" type="video/mp4"></video>
+        {% if label_index == 0 and product.id != 8164411211835 %}<div class="gx-model-info" aria-label="Model styling information: Kai, illustrative height 188 centimeters, wearing size L"><span class="gx-model-line">MODEL — KAI</span><span class="gx-model-line">HEIGHT — 188 CM / 6'2&quot;</span><span class="gx-model-line">WEARING SIZE — L</span></div></div>{% endif %}
+        <small>{{ labels[label_index] }}</small>
+      </div>
+    {% else %}
+      {% for media in product.media %}
+        {% if media.id == numeric_id %}
+          <div class="photo" data-gallery-colour="{{ colour_key }}" {% unless colour_key == active_colour %}hidden{% endunless %}>
+            {% if label_index == 0 and product.id != 8164411211835 %}<div class="gx-model-visual">{% endif %}
+            <img loading="{% if label_index == 0 and colour_key == active_colour %}eager{% else %}lazy{% endif %}" src="{{ media.preview_image | image_url: width: 1600 }}" width="{{ media.preview_image.width }}" height="{{ media.preview_image.height }}" alt="{{ colour | escape }} — {{ labels[label_index] }}">
+            {% if label_index == 0 and product.id != 8164411211835 %}<div class="gx-model-info" aria-label="Model styling information: Kai, illustrative height 188 centimeters, wearing size L"><span class="gx-model-line">MODEL — KAI</span><span class="gx-model-line">HEIGHT — 188 CM / 6'2&quot;</span><span class="gx-model-line">WEARING SIZE — L</span></div></div>{% endif %}
+            <small>{{ labels[label_index] }}</small>
+          </div>
+          {% break %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+  {% endfor %}
+{% endfor %}
+{% if product.id == 8164411211835 %}
+  {% assign grey_assets = 'grphx-crop-grey-360.mp4,grphx-crop-grey-02.jpg,grphx-crop-grey-03.jpg,grphx-crop-grey-04.jpg,grphx-crop-grey-05.jpg' | split: ',' %}
+  {% assign grey_labels = '360 VIEW,EDITORIAL,DETAIL,FRONT,BACK' | split: ',' %}
+  {% for g_asset in grey_assets %}
+    <div class="photo" data-gallery-colour="grey" {% unless active_colour == 'grey' or active_colour == 'heather-grey' %}hidden{% endunless %}>
+      {% if g_asset contains '.mp4' %}
+        {% assign g_poster = g_asset | replace: '.mp4', '-poster.jpg' %}
+        <video autoplay loop muted playsinline disablepictureinpicture preload="{% if active_colour == 'grey' or active_colour == 'heather-grey' %}metadata{% else %}none{% endif %}" poster="{{ g_poster | asset_url }}" width="720" height="900" aria-label="Heather Grey — {{ grey_labels[forloop.index0] }}"><source src="{{ g_asset | asset_url }}" type="video/mp4"></video>
+      {% else %}
+        <img loading="lazy" src="{{ g_asset | asset_url }}" width="1200" height="1500" alt="Heather Grey — {{ grey_labels[forloop.index0] }}">
+      {% endif %}
+      <small>{{ grey_labels[forloop.index0] }}</small>
+    </div>
+  {% endfor %}
+{% endif %}
+{% endif %}

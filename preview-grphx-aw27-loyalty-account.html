@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRPHX // PURCHASE LOYALTY WALLET PREVIEW</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0a0a0a;
+      color: #eeeeee;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      padding: 2.5rem 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid #222;
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .brand-title {
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .account-meta {
+      font-size: 0.75rem;
+      color: #777;
+      font-family: monospace;
+    }
+
+    /* GRPHX Loyalty Pass */
+    .grphx-loyalty-pass {
+      width: 100%;
+      margin-bottom: 2.5rem;
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid #2a2a2a;
+      padding: 2rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, monospace;
+      letter-spacing: 0.05em;
+    }
+
+    .grphx-pass-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #222222;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .grphx-pass-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: #888888;
+    }
+
+    .grphx-pass-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      background: #111111;
+      border: 1px solid #333333;
+      color: #ffffff;
+      letter-spacing: 0.1em;
+    }
+
+    .grphx-pass-body {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 768px) {
+      .grphx-pass-body {
+        grid-template-columns: 1fr 1.4fr;
+      }
+    }
+
+    .grphx-pass-balance-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    @media (min-width: 768px) {
+      .grphx-pass-balance-block {
+        border-right: 1px solid #222222;
+        padding-right: 2rem;
+      }
+    }
+
+    .grphx-pass-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #777777;
+      letter-spacing: 0.15em;
+      margin-bottom: 0.25rem;
+    }
+
+    .grphx-pass-balance {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .grphx-balance-digits {
+      font-size: 4rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grphx-balance-unit {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #666666;
+    }
+
+    .grphx-pass-sub {
+      font-size: 0.7rem;
+      color: #555555;
+      letter-spacing: 0.1em;
+      margin-top: 0.5rem;
+    }
+
+    .grphx-rules-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #888888;
+      margin-bottom: 1rem;
+    }
+
+    .grphx-rules-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .grphx-rules-list li {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px dashed #222;
+    }
+
+    .grphx-rules-list li:last-child {
+      border-bottom: none;
+    }
+
+    .rule-key {
+      color: #aaaaaa;
+    }
+
+    .rule-val {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .grphx-pass-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #222222;
+      padding-top: 1rem;
+      margin-top: 1.5rem;
+      font-size: 0.7rem;
+      color: #555555;
+    }
+
+    .grphx-pass-customer-id {
+      font-family: monospace;
+      color: #777777;
+    }
+
+    /* Simulation Control Deck */
+    .sim-deck {
+      margin-bottom: 2.5rem;
+      padding: 1.25rem;
+      background: #111;
+      border: 1px solid #222;
+    }
+
+    .sim-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: #888;
+      margin-bottom: 1rem;
+    }
+
+    .sim-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .sim-btn {
+      background: #000;
+      color: #fff;
+      border: 1px solid #444;
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: monospace;
+      letter-spacing: 0.05em;
+      transition: all 0.15s ease;
+    }
+
+    .sim-btn:hover {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+    }
+
+    /* Orders Table */
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      color: #aaa;
+    }
+
+    table.orders-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    table.orders-table th {
+      text-align: left;
+      font-weight: 600;
+      color: #666;
+      border-bottom: 1px solid #222;
+      padding: 0.75rem 0;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    table.orders-table td {
+      padding: 1rem 0;
+      border-bottom: 1px solid #1a1a1a;
+      color: #ddd;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      background: #1a1a1a;
+      border: 1px solid #333;
+    }
+
+    .badge-delivered {
+      color: #fff;
+      border-color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-title">GRPHX // ARCHIVE ACCOUNT</div>
+        <div style="font-size: 0.75rem; color: #555; margin-top: 0.25rem;">EXPERIMENTAL STREETWEAR // DAILY REWARD PROTOCOL</div>
+      </div>
+      <div class="account-meta">
+        AUTH: TEST_USER_8820 // TIMEZONE: ASIA/KOLKATA
+      </div>
+    </header>
+
+    <!-- Interactive Simulation Deck -->
+    <div class="sim-deck">
+      <div class="sim-title">LOYALTY PROTOCOL TESTBENCH (END-TO-END VERIFICATION)</div>
+      <div class="sim-buttons">
+        <button class="sim-btn" onclick="simDeliverOrder1()">1. ORDER #1 DELIVERED (+5 PTS)</button>
+        <button class="sim-btn" onclick="simDuplicateWebhook()">2. REPLAY ORDER #1 WEBHOOK (+0 PTS / BLOCKED)</button>
+        <button class="sim-btn" onclick="simDeliverOrder2()">3. ORDER #2 DELIVERED (+5 PTS &rarr; 10 PTS)</button>
+        <button class="sim-btn" onclick="simGamingWin()">4. GAMING ZONE WIN (+5 PTS &rarr; 15 PTS)</button>
+        <button class="sim-btn" onclick="simDuplicateGamingWin()">5. REPLAY GAMING WIN (+0 PTS / DUPLICATE BLOCKED)</button>
+        <button class="sim-btn" onclick="simRefundOrder2()">6. REFUND ORDER #2 (-5 PTS &rarr; 10 PTS NET)</button>
+        <button class="sim-btn" onclick="simRedeemCompleteLook()">7. REDEEM COMPLETE LOOK 10% (-100 PTS / HELD)</button>
+        <button class="sim-btn" onclick="simTryComboConflict()">8. TEST 5% COMBO STACKING (BLOCKED)</button>
+        <button class="sim-btn" onclick="simReset()">RESET TESTBENCH</button>
+      </div>
+    </div>
+
+    <!-- GRPHX Minimal Monochrome Loyalty Wallet Pass -->
+    <div class="grphx-loyalty-pass" id="grphx-loyalty-pass" data-customer-id="CUST-8820">
+      <div class="grphx-pass-header">
+        <div class="grphx-pass-tag">GRPHX // LOYALTY WALLET</div>
+        <div class="grphx-pass-badge">APPROVED PROTOCOL</div>
+      </div>
+
+      <div class="grphx-pass-body">
+        <div class="grphx-pass-balance-block">
+          <span class="grphx-pass-label">ACCREDITED POINTS</span>
+          <div class="grphx-pass-balance">
+            <span class="grphx-balance-digits" id="grphx-balance-digits">00</span>
+            <span class="grphx-balance-unit">PTS</span>
+          </div>
+          <span class="grphx-pass-sub">VERIFIED ARCHIVE CAPITAL</span>
+        </div>
+
+        <div class="grphx-pass-rules-block">
+          <div class="grphx-rules-title">LOYALTY & REDEMPTION PROTOCOL (IST)</div>
+          <ul class="grphx-rules-list">
+            <li>
+              <span class="rule-key">DELIVERED ORDER</span>
+              <span class="rule-val">+5 PTS / ORDER</span>
+            </li>
+            <li>
+              <span class="rule-key">WEEKLY GAMING PROTOCOL</span>
+              <span class="rule-val"><a href="/pages/gaming-zone" style="color:#ffffff; text-decoration:underline;">ACTIVE // +5 PTS</a></span>
+            </li>
+            <li>
+              <span class="rule-key">REDEMPTION RATE</span>
+              <span class="rule-val">10 PTS = 1% OFF</span>
+            </li>
+            <li>
+              <span class="rule-key">MAX REDEMPTION</span>
+              <span class="rule-val">15% (MAX 150 PTS)</span>
+            </li>
+            <li>
+              <span class="rule-key">ELIGIBILITY</span>
+              <span class="rule-val">COMPLETE LOOKS ONLY</span>
+            </li>
+            <li>
+              <span class="rule-key">COMBO EXCLUSION</span>
+              <span class="rule-val">NO STACKING W/ 5% COMBO</span>
+            </li>
+            <li>
+              <span class="rule-key">ACCREDITATION GATE</span>
+              <span class="rule-val">COURIER DELIVERED</span>
+            </li>
+            <li>
+              <span class="rule-key">CANCELLATION / REFUND</span>
+              <span class="rule-val">POINTS REVERSED</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grphx-pass-footer">
+        <div class="grphx-pass-status" id="grphx-pass-status">
+          SYSTEM: ACTIVE // TEST_MODE ENGAGED
+        </div>
+        <div class="grphx-pass-customer-id">
+          CID: 7392019482 // ASIA/KOLKATA
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Order History -->
+    <div class="section-title">DELIVERED ORDERS & REWARDS LEDGER (AUDITED)</div>
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>REFERENCE</th>
+          <th>EVENT (IST)</th>
+          <th>STATUS</th>
+          <th>SCOPE</th>
+          <th>POINTS DELTA</th>
+          <th style="text-align: right;">BALANCE</th>
+        </tr>
+      </thead>
+      <tbody id="ledgerTableBody">
+        <tr>
+          <td><span style="font-family: monospace; font-weight: 700;">INITIALIZE</span></td>
+          <td>2026-11-18 (00:00 IST)</td>
+          <td><span class="badge">ACTIVE</span></td>
+          <td>ACCOUNT READY</td>
+          <td style="color: #888888; font-weight: 700;">+0 PTS</td>
+          <td style="text-align: right; font-family: monospace;">00 PTS</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    let currentPts = 0;
+    let order1Delivered = false;
+    let order2Delivered = false;
+    let gamingWon = false;
+
+    function appendLedgerRow(ref, eventName, status, scope, delta, balance) {
+      const tbody = document.getElementById('ledgerTableBody');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span style="font-family: monospace; font-weight: 700;">${ref}</span></td>
+        <td>${eventName}</td>
+        <td><span class="badge ${status === 'BLOCKED' ? '' : 'badge-delivered'}">${status}</span></td>
+        <td>${scope}</td>
+        <td style="color: ${delta.startsWith('+') ? '#ffffff' : delta.startsWith('-') ? '#ff5555' : '#888888'}; font-weight: 700;">${delta}</td>
+        <td style="text-align: right; font-family: monospace;">${String(balance).padStart(2, '0')} PTS</td>
+      `;
+      tbody.prepend(tr);
+    }
+
+    function updateDisplay(pts, statusText) {
+      currentPts = pts;
+      document.getElementById('grphx-balance-digits').textContent = String(pts).padStart(2, '0');
+      if (statusText) {
+        document.getElementById('grphx-pass-status').textContent = 'STATUS: ' + statusText;
+      }
+    }
+
+    function simDeliverOrder1() {
+      if (order1Delivered) {
+        updateDisplay(currentPts, 'ORDER #1 ALREADY CREDITED (+0 PTS)');
+        return;
+      }
+      order1Delivered = true;
+      currentPts += 5;
+      updateDisplay(currentPts, 'ORDER #1 DELIVERED (+5 PTS ACCREDITED)');
+      appendLedgerRow('#GPX-10492', 'orders/fulfilled', 'DELIVERED', 'PURCHASE (2 PIECES)', '+5 PTS', currentPts);
+    }
+
+    function simDuplicateWebhook() {
+      updateDisplay(currentPts, 'IDEMPOTENCY TRIGGERED: DUPLICATE WEBHOOK DROPPED (+0 PTS)');
+      appendLedgerRow('#GPX-10492', 'orders/fulfilled (REPLAY)', 'BLOCKED', 'IDEMPOTENCY DUPLICATE', '+0 PTS', currentPts);
+    }
+
+    function simDeliverOrder2() {
+      if (order2Delivered) {
+        updateDisplay(currentPts, 'ORDER #2 ALREADY CREDITED (+0 PTS)');
+        return;
+      }
+      order2Delivered = true;
+      currentPts += 5;
+      updateDisplay(currentPts, 'ORDER #2 DELIVERED (+5 PTS &rarr; ' + currentPts + ' PTS)');
+      appendLedgerRow('#GPX-10499', 'orders/fulfilled', 'DELIVERED', 'PURCHASE (1 PIECE)', '+5 PTS', currentPts);
+    }
+
+    function simGamingWin() {
+      if (gamingWon) {
+        updateDisplay(currentPts, 'WEEKLY WIN ALREADY CLAIMED (+0 PTS)');
+        return;
+      }
+      gamingWon = true;
+      currentPts += 5;
+      updateDisplay(currentPts, 'GAMING ZONE CHALLENGE SOLVED (+5 PTS &rarr; ' + currentPts + ' PTS)');
+      appendLedgerRow('GAME-W47', 'challenge/verify', 'VERIFIED', 'WEEK 47 PROTOCOL', '+5 PTS', currentPts);
+    }
+
+    function simDuplicateGamingWin() {
+      updateDisplay(currentPts, 'WEEKLY LIMIT ENFORCED: 1 REWARD PER ISO WEEK (+0 PTS)');
+      appendLedgerRow('GAME-W47', 'challenge/verify (REPLAY)', 'BLOCKED', 'DUPLICATE WEEKLY CLAIM', '+0 PTS', currentPts);
+    }
+
+    function simRefundOrder2() {
+      if (!order2Delivered) {
+        updateDisplay(currentPts, 'CANNOT REFUND UNDELIVERED ORDER');
+        return;
+      }
+      order2Delivered = false;
+      currentPts = Math.max(0, currentPts - 5);
+      updateDisplay(currentPts, 'ORDER #2 REFUNDED (-5 PTS REVERSED &rarr; ' + currentPts + ' PTS NET)');
+      appendLedgerRow('#GPX-10499', 'refunds/create', 'REFUNDED', 'REVERSAL', '-5 PTS', currentPts);
+    }
+
+    function simRedeemCompleteLook() {
+      if (currentPts < 10) {
+        updateDisplay(currentPts, 'INSUFFICIENT BALANCE FOR REDEMPTION (MIN 10 PTS = 1%)');
+        return;
+      }
+      const ptsToRedeem = Math.min(currentPts, 150); // max 150 pts = 15%
+      const discountPct = Math.floor(ptsToRedeem / 10);
+      currentPts -= ptsToRedeem;
+      updateDisplay(currentPts, 'REDEEMED ' + ptsToRedeem + ' PTS FOR ' + discountPct + '% OFF COMPLETE LOOK');
+      appendLedgerRow('DISC-MTO-LOOK', 'checkout/apply', 'COMMITTED', 'COMPLETE LOOK (' + discountPct + '%)', '-' + ptsToRedeem + ' PTS', currentPts);
+    }
+
+    function simTryComboConflict() {
+      alert('CONFLICT RULE ENFORCED:\nLoyalty discount cannot combine with the automatic 5% T-shirt + trackpant combo discount.\nCustomer must select either the automatic 5% combo or points redemption.');
+      updateDisplay(currentPts, 'COMBO CONFLICT BLOCKED: CANNOT COMBINE W/ 5% DISCOUNT');
+    }
+
+    function simReset() {
+      currentPts = 0;
+      order1Delivered = false;
+      order2Delivered = false;
+      gamingWon = false;
+      updateDisplay(0, 'ACCOUNT INITIALIZED // TESTBENCH READY');
+      document.getElementById('ledgerTableBody').innerHTML = `
+        <tr>
+          <td><span style="font-family: monospace; font-weight: 700;">INITIALIZE</span></td>
+          <td>2026-11-18 (00:00 IST)</td>
+          <td><span class="badge">ACTIVE</span></td>
+          <td>ACCOUNT READY</td>
+          <td style="color: #888888; font-weight: 700;">+0 PTS</td>
+          <td style="text-align: right; font-family: monospace;">00 PTS</td>
+        </tr>
+      `;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1107 @@
+{%- liquid
+  assign short_title = product.title
+  assign color_name = ''
+  assign color_peer = ''
+  assign color_peer_url = ''
+  assign look_copy = ''
+  assign in_drop = false
+  assign in_unseen = false
+  for c in product.collections
+    if c.handle == 'the-unseen-frequency' or c.handle == 'the-drop'
+      assign in_drop = true
+    endif
+    if c.handle == 'the-unseen-frequency'
+      assign in_unseen = true
+    endif
+  endfor
+
+  case product.handle
+    when 'oversized-black-unisex-tee-spine-wave-graphic'
+      assign short_title = 'The Current'
+      assign color_name = 'Black'
+      assign look_copy = 'Plain in front. A quiet wave graphic runs down the spine, tone-on-tone grey on black. Oversized unisex cut — dropped shoulder, boxy body, clean crew neck.'
+    when 'oversized-black-unisex-tee-contour-wave-back-print'
+      assign short_title = 'The Divide'
+      assign color_name = 'Black'
+      assign look_copy = 'Plain in front. A contour-wave graphic across the back. Oversized unisex cut — dropped shoulder, boxy body, clean crew neck.'
+    when 'oversized-black-unisex-tee-organic-contour-back-print'
+      assign short_title = 'The Becoming'
+      assign color_name = 'Black'
+      assign color_peer = 'Cream'
+      assign color_peer_url = '/products/oversized-cream-unisex-tee-organic-contour-back-print'
+      assign look_copy = 'Plain in front. An organic contour map on the back. Oversized unisex cut — dropped shoulder, boxy body, clean crew neck.'
+    when 'oversized-cream-unisex-tee-organic-contour-back-print'
+      assign short_title = 'The Inner Terrain'
+      assign color_name = 'Cream'
+      assign color_peer = 'Black'
+      assign color_peer_url = '/products/oversized-black-unisex-tee-organic-contour-back-print'
+      assign look_copy = 'Cream in front. An organic contour map on the back. Oversized unisex cut — dropped shoulder, boxy body, clean crew neck.'
+    when 'oversized-black-unisex-tee-gx-logo'
+      assign short_title = 'GX Logo'
+      assign color_name = 'Black'
+      assign color_peer = 'Cream'
+      assign color_peer_url = '/products/oversized-cream-unisex-tee-gx-logo'
+      assign look_copy = 'The black tee with a quiet GX on the chest. Oversized unisex cut. No back print.'
+    when 'oversized-cream-unisex-tee-gx-logo'
+      assign short_title = 'GX Logo'
+      assign color_name = 'Cream'
+      assign color_peer = 'Black'
+      assign color_peer_url = '/products/oversized-black-unisex-tee-gx-logo'
+      assign look_copy = 'The cream tee with a quiet GX on the chest. Oversized unisex cut. No back print.'
+    when 'oversized-cream-unisex-tee-ripple-seal-back-print'
+      assign short_title = 'The Origin'
+      assign color_name = 'Cream'
+      assign look_copy = 'Cream tee, almost plain, with a small ripple seal on the upper back. Oversized unisex cut — dropped shoulder, boxy body, clean crew neck.'
+    when 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential'
+      assign short_title = 'Dual Tone'
+      assign color_name = 'Black'
+      assign look_copy = 'Heavyweight oversized tee. Dual-tone panels. Quiet from the front.'
+      assign ordered = 'dual-tone-1.png,dual-tone-2.png'
+    when 'the-signature-heavyweight-terry-tee'
+      assign short_title = 'Signature'
+      assign color_name = 'White'
+      assign look_copy = 'Heavyweight terry tee. Clean lines, contrast piping, oversized cut.'
+    when 'black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+      assign short_title = 'Oversized Lower'
+      assign color_name = 'Black'
+      assign color_peer = 'White'
+      assign color_peer_url = '/products/white-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+      assign look_copy = '330 GSM oversized lower. Built for movement. Relaxed through the leg.'
+    when 'white-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+      assign short_title = 'Oversized Lower'
+      assign color_name = 'White'
+      assign color_peer = 'Black'
+      assign color_peer_url = '/products/black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+      assign look_copy = '330 GSM oversized lower. Built for movement. Relaxed through the leg.'
+    when 'minimal-black-relaxed-fit-track-pants'
+      assign short_title = 'Track Pants'
+      assign color_name = 'Black'
+      assign look_copy = 'Minimal black relaxed fit track pants. Built for movement. Relaxed through the leg.'
+  endcase
+
+  if look_copy == blank
+    assign look_copy = product.description | strip_html | truncate: 220
+  endif
+
+  assign is_lower = false
+  if product.type == 'trackpant' or product.handle contains 'lower' or product.handle contains 'track'
+    assign is_lower = true
+  endif
+
+
+
+  assign gallery = ','
+  if ordered != blank
+    assign ordered_ids = ordered | split: ','
+    for oid in ordered_ids
+      assign gallery = gallery | append: oid | append: ','
+    endfor
+  endif
+  for image in product.images
+    if product.handle == 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential'
+      if image.id == 34992307830843 or image.id == 34992307863611 or image.id == 34997069643835
+        continue
+      endif
+    endif
+    assign needle = ',' | append: image.id | append: ','
+    unless gallery contains needle
+      assign gallery = gallery | append: image.id | append: ','
+    endunless
+  endfor
+  assign gallery_ids = gallery | split: ','
+  assign thumb_labels = 'Look,Back print,Front,Fabric' | split: ','
+-%}
+
+<div class="gx-pdp">
+  <div class="gx-pdp__gallery" aria-label="Product images" style="position: relative;">
+    <a href="javascript:history.length > 1 ? history.back() : window.location.href = '{{ routes.all_products_collection_url }}'" class="gx-pdp__back-btn" aria-label="Go back">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Back</span>
+    </a>
+    {%- assign stage_set = false -%}
+    {%- for gid in gallery_ids -%}
+      {%- if gid == blank or stage_set -%}{%- continue -%}{%- endif -%}
+      {%- if gid contains '.png' or gid contains '.jpg' -%}
+        <div class="gx-pdp__stage">
+          <img
+            id="gx-stage"
+            src="{{ gid | asset_url }}"
+            alt="{{ short_title | escape }}"
+            width="1600"
+            height="2000"
+          >
+        </div>
+        {%- assign stage_set = true -%}
+        {%- continue -%}
+      {%- endif -%}
+      {%- for image in product.images -%}
+        {%- assign iid = image.id | append: '' -%}
+        {%- if iid == gid -%}
+          <div class="gx-pdp__stage">
+            <img
+              id="gx-stage"
+              src="{{ image | image_url: width: 1600 }}"
+              alt="{{ short_title | escape }}"
+              width="1600"
+              height="2000"
+            >
+          </div>
+          {%- assign stage_set = true -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+
+    <div class="gx-pdp__thumbs thumbnail-list" role="list">
+      {%- assign shown = 0 -%}
+      {%- for gid in gallery_ids -%}
+        {%- if gid == blank or shown >= 7 -%}{%- continue -%}{%- endif -%}
+        {%- assign lbl = thumb_labels[shown] | default: 'View' -%}
+        {%- if gid contains '.png' or gid contains '.jpg' -%}
+          <button
+            type="button"
+            class="gx-pdp__thumb{% if shown == 0 %} is-on{% endif %}"
+            data-full="{{ gid | asset_url }}"
+            aria-label="{{ lbl }}"
+          >
+            <img src="{{ gid | asset_url }}" alt="" width="320" height="400">
+          </button>
+          {%- assign shown = shown | plus: 1 -%}
+          {%- continue -%}
+        {%- endif -%}
+        {%- for image in product.images -%}
+          {%- assign iid = image.id | append: '' -%}
+          {%- if iid == gid -%}
+            <button
+              type="button"
+              class="gx-pdp__thumb{% if shown == 0 %} is-on{% endif %}"
+              data-full="{{ image | image_url: width: 1600 }}"
+              aria-label="{{ lbl }}"
+            >
+              <img src="{{ image | image_url: width: 320 }}" alt="" width="320" height="400">
+            </button>
+            {%- assign shown = shown | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <div class="gx-pdp__info">
+    {%- if in_drop -%}
+      <p class="gx-pdp__eyebrow">LIMITED DROP · WON’T RESTOCK</p>
+    {%- endif -%}
+    <div class="gx-pdp__head">
+      <h1 class="gx-pdp__title">{{ short_title | escape }}</h1>
+    </div>
+    <p class="gx-pdp__price" id="gx-price">Rs. {{ product.selected_or_first_available_variant.price | money_without_currency | remove: ".00" }}</p>
+    {%- if is_lower -%}
+      {%- assign fit_fallback = 'Loose Fit oversized. Size down for a closer fit.' -%}
+    {%- else -%}
+      {%- assign fit_fallback = 'Drop-shoulder oversized. Size down for a closer fit.' -%}
+    {%- endif -%}
+    <p class="gx-fit-note">{{ product.metafields.custom.fit_note | default: fit_fallback }}</p>
+
+    {%- if color_name != blank -%}
+      <div class="gx-pdp__colors" role="group" aria-label="Color">
+        <span class="gx-pdp__k">Color</span>
+        <div class="gx-pdp__dots">
+          <a
+            class="gx-pdp__dot is-on"
+            href="{{ product.url }}"
+            aria-current="true"
+            aria-label="{{ color_name | escape }}"
+            data-color="{{ color_name | handle }}"
+          ></a>
+          {%- if color_peer_url != blank -%}
+            <a
+              class="gx-pdp__dot"
+              href="{{ color_peer_url }}"
+              aria-label="{{ color_peer | escape }}"
+              data-color="{{ color_peer | handle }}"
+            ></a>
+          {%- endif -%}
+        </div>
+        <span class="gx-pdp__color-name">{{ color_name | escape }}</span>
+      </div>
+    {%- endif -%}
+
+    {%- liquid
+      assign size_pos = 0
+      for option in product.options_with_values
+        assign oname = option.name | downcase
+        if oname == 'size'
+          assign size_pos = option.position
+        endif
+      endfor
+      assign default_variant = product.selected_or_first_available_variant
+      for variant in product.variants
+        if variant.available
+          if size_pos == 1
+            assign sl = variant.option1
+          elsif size_pos == 2
+            assign sl = variant.option2
+          elsif size_pos == 3
+            assign sl = variant.option3
+          else
+            assign sl = variant.title
+          endif
+          assign sl_up = sl | upcase
+          if sl_up == 'M'
+            assign default_variant = variant
+            break
+          endif
+        endif
+      endfor
+    -%}
+    <form class="gx-pdp__form" id="gx-form" action="{{ routes.cart_add_url }}" method="post">
+      <input type="hidden" name="id" id="gx-id" value="{{ default_variant.id }}">
+      <input type="hidden" name="quantity" value="1">
+      <p class="gx-pdp__k">Size</p>
+      <div class="gx-pdp__sizes" role="group" aria-label="Size">
+        {%- assign listed_sizes = ',' -%}
+        {%- for variant in product.variants -%}
+          {%- liquid
+            if size_pos == 1
+              assign size_label = variant.option1
+            elsif size_pos == 2
+              assign size_label = variant.option2
+            elsif size_pos == 3
+              assign size_label = variant.option3
+            else
+              assign size_label = variant.title
+            endif
+            assign size_key = ',' | append: size_label | append: ','
+          -%}
+          {%- unless listed_sizes contains size_key -%}
+            {%- assign listed_sizes = listed_sizes | append: size_label | append: ',' -%}
+            {%- assign size_available = false -%}
+            {%- assign size_vid = variant.id -%}
+            {%- for v2 in product.variants -%}
+              {%- liquid
+                if size_pos == 1
+                  assign sl2 = v2.option1
+                elsif size_pos == 2
+                  assign sl2 = v2.option2
+                elsif size_pos == 3
+                  assign sl2 = v2.option3
+                else
+                  assign sl2 = v2.title
+                endif
+              -%}
+              {%- if sl2 == size_label -%}
+                {%- if v2.available -%}
+                  {%- assign size_available = true -%}
+                  {%- assign size_vid = v2.id -%}
+                  {%- break -%}
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+            <button
+              type="button"
+              class="gx-pdp__size{% unless size_available %} is-oos{% endunless %}{% if size_vid == default_variant.id %} is-on{% endif %}"
+              data-id="{{ size_vid }}"
+              data-size="{{ size_label | escape }}"
+              data-available="{% if size_available %}true{% else %}false{% endif %}"
+              {% unless size_available %}disabled aria-disabled="true"{% endunless %}
+            >{{ size_label | escape }}</button>
+          {%- endunless -%}
+        {%- endfor -%}
+      </div>
+      <p class="gx-fit-note">
+        Unsure of size?
+        <a href="https://wa.me/917836972877?text={{ 'Hi GRPHX, I need size help for ' | append: product.title | append: '. Height:  Weight:' | url_encode }}">WhatsApp height &amp; weight</a>
+      </p>
+      <p class="gx-pdp__err" id="gx-err" hidden>Select a size.</p>
+      <button type="submit" class="gx-pdp__atc" id="gx-atc" name="add">Add to cart</button>
+    </form>
+    
+    <div class="gx-trust-badge">
+      <span class="gx-trust-badge__text">Proudly selling on</span>
+      <img src="{{ 'myntra-logo.png' | asset_url }}" alt="Myntra" class="gx-trust-badge__logo" width="30" height="30" loading="lazy">
+    </div>
+    
+    {% comment %} {% render 'virtual-try-on' %} {% endcomment %}
+    <p class="gx-pdp__copy">{{ look_copy | escape }}</p>
+
+    <ul class="gx-pdp__facts">
+      {%- if is_lower -%}
+        <li>330 GSM heavyweight cotton</li>
+        <li>Oversized comfort fit — S / M / L / XL</li>
+      {%- else -%}
+        <li>240 GSM cotton terry</li>
+        <li>Bio-washed · pre-shrunk · double-needle</li>
+        <li>Unisex oversized — S / M / L / XL</li>
+      {%- endif -%}
+    </ul>
+
+    <div class="gx-pdp__acc">
+      {%- if in_drop or product.handle contains 'gx-logo' -%}
+      <details>
+        <summary>The Story Behind</summary>
+        <div class="gx-pdp__acc-editorial">
+          {%- if product.handle contains 'gx-logo' -%}
+            <p>A quieter expression of Unseen Frequency.</p>
+            <p>The tonal GX insignia sits close to the heart—subtle in stillness, revealed through light and movement. It represents the energy beneath the surface: rarely visible, always present.</p>
+            <p>Made for those who never need to announce their frequency.</p>
+          {%- elsif product.handle == 'oversized-cream-unisex-tee-organic-contour-back-print' -%}
+            <p class="gx-pdp__acc-editorial-title">THE INNER TERRAIN</p>
+            <p>Not every landscape exists outside us.</p>
+            <p>Some are shaped by memory.<br>Some by pressure.<br>Some by the places we survived without speaking about them.</p>
+            <p>Every contour marks a change in depth. Every irregular line records an emotion, a decision or a version of ourselves left behind.</p>
+            <p>A map without names.<br>A territory only you can recognise.</p>
+          {%- elsif product.handle == 'oversized-black-unisex-tee-contour-wave-back-print' -%}
+            <p class="gx-pdp__acc-editorial-title">THE DIVIDE</p>
+            <p>Two forces rise from the same ground.</p>
+            <p>Control and chaos.<br>Silence and expression.<br>The person the world sees and the person moving underneath.</p>
+            <p>They separate, collide and return—never completely becoming one, never existing without each other.</p>
+            <p>The space between them is not emptiness.</p>
+            <p>It is tension.</p>
+          {%- elsif product.handle == 'oversized-black-unisex-tee-organic-contour-back-print' -%}
+            <p class="gx-pdp__acc-editorial-title">THE BECOMING</p>
+            <p>Eventually, the signal becomes too powerful to contain.</p>
+            <p>The lines multiply. Boundaries disappear. Everything that once felt separate begins moving as one living form.</p>
+            <p>This is not the final shape.</p>
+            <p>It is the moment of becoming—when pressure turns into identity and the invisible finally takes up space.</p>
+            <p>Nothing arrives fully formed.</p>
+            <p>We become ourselves one line at a time.</p>
+          {%- elsif product.handle == 'oversized-black-unisex-tee-spine-wave-graphic' -%}
+            <p class="gx-pdp__acc-editorial-title">THE CURRENT</p>
+            <p>The signal refuses to remain still.</p>
+            <p>It moves upward through the body like instinct—shifting, bending and rebuilding itself with every step.</p>
+            <p>No two moments hold the same shape. The current changes because you do.</p>
+            <p>A quiet line from a distance.<br>An entire movement when you come closer.</p>
+          {%- elsif product.handle == 'oversized-cream-unisex-tee-ripple-seal-back-print' -%}
+            <p class="gx-pdp__acc-editorial-title">THE ORIGIN</p>
+            <p>Every movement begins at a point no one notices.</p>
+            <p>A quiet disturbance.<br>A thought changing direction.<br>A signal searching for form.</p>
+            <p>The lines gather, separate and reconnect—as if something beneath the surface has just awakened.</p>
+            <p>Small in scale, but not in meaning.</p>
+            <p>This is where the frequency begins.</p>
+          {%- else -%}
+            <p class="gx-pdp__acc-editorial-title">THE UNSEEN FREQUENCY</p>
+            <p>Everything begins beneath the surface.</p>
+            <p>Before a thought becomes a decision, before silence becomes sound, before movement becomes visible—there is a frequency. Unseen, but already alive.</p>
+            <p>The Unseen Frequency explores that hidden moment through five evolving line formations. Each graphic captures a different state of energy: the first disturbance, the rising signal, the expanding field, the collision of forces and the final transformation.</p>
+            <p>From the front, every piece remains restrained. Almost silent.</p>
+            <p>Turn around, and the story reveals itself.</p>
+            <p>These are not decorative lines. They are records of pressure, movement and change—like fingerprints left behind by something that could not be seen, only felt.</p>
+            <p class="gx-pdp__acc-editorial-bold">QUIET FROM THE FRONT.<br>ALIVE BENEATH THE SURFACE.<br>LOUD FROM THE BACK.</p>
+          {%- endif -%}
+        </div>
+      </details>
+      {%- endif -%}
+      <details>
+        <summary>Size guide</summary>
+        {%- if is_lower -%}
+          <table>
+            <thead><tr><th>Size</th><th>Waist</th><th>Hip</th><th>Length</th><th>Thigh</th></tr></thead>
+            <tbody>
+              <tr><td>S</td><td>28–30"</td><td>36"</td><td>40"</td><td>22"</td></tr>
+              <tr><td>M</td><td>30–32"</td><td>38"</td><td>41"</td><td>23"</td></tr>
+              <tr><td>L</td><td>32–34"</td><td>40"</td><td>42"</td><td>24"</td></tr>
+              <tr><td>XL</td><td>34–36"</td><td>42"</td><td>43"</td><td>25"</td></tr>
+            </tbody>
+          </table>
+        {%- else -%}
+          <table>
+            <thead><tr><th>Size</th><th>Chest</th><th>Length</th><th>Shoulder</th><th>Sleeve</th></tr></thead>
+            <tbody>
+              <tr><td>S</td><td>42"</td><td>27"</td><td>20"</td><td>8.5"</td></tr>
+              <tr><td>M</td><td>44"</td><td>28"</td><td>21"</td><td>9"</td></tr>
+              <tr><td>L</td><td>46"</td><td>29"</td><td>22"</td><td>9.5"</td></tr>
+              <tr><td>XL</td><td>48"</td><td>30"</td><td>23"</td><td>10"</td></tr>
+            </tbody>
+          </table>
+          <p class="gx-pdp__note">Drop-shoulder oversized. Size down for a closer fit.</p>
+        {%- endif -%}
+        {%- if is_lower or in_unseen == false -%}
+          <p class="gx-pdp__note">Male model is 5'11 wearing L and female model is 5'7 wearing M.</p>
+        {%- else -%}
+          <p class="gx-pdp__note">Male model is 5'11 wearing L and female model is 5'8 wearing M.</p>
+        {%- endif -%}
+      </details>
+      <details>
+        <summary>Fabric &amp; make</summary>
+        {%- if is_lower -%}
+          <p>330 GSM heavyweight cotton. Oversized comfort fit.</p>
+          <p>Machine wash cold with like colours. Do not bleach. Line dry in shade.</p>
+        {%- else -%}
+          <p>240 GSM cotton terry. Bio-washed. Pre-shrunk. Double-needle construction.</p>
+          <p>Machine wash cold with like colours. Do not bleach. Line dry in shade. Iron inside-out; avoid the print.</p>
+        {%- endif -%}
+      </details>
+      <details>
+        <summary>Shipping &amp; exchange</summary>
+        <p>Free shipping across India · dispatched in 48 hours · 3–7 business days delivery · COD</p>
+        <p>7-day size exchange. Reverse pickup is ₹100 except for defects. One exchange per order.</p>
+        <p><a href="/pages/returns-exchanges">Returns &amp; exchanges</a></p>
+      </details>
+      <details>
+        <summary>Tell us how it hits</summary>
+        <div class="gx-review-form-wrapper" style="padding: 15px 0 10px;">
+          {% form 'contact', id: 'gx-review-form' %}
+            {% if form.posted_successfully? %}
+              <p style="color: #10b981; font-weight: 500; font-size: 13px; margin: 0;">Thanks for the love! Your review has been submitted.</p>
+            {% else %}
+              <input type="hidden" name="contact[subject]" value="Product Review: {{ product.title | escape }}">
+              <input type="hidden" name="contact[Product]" value="{{ product.title | escape }} ({{ shop.url }}{{ product.url }})">
+              
+              <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom: 5px; font-size: 13px; font-weight: 500;">Rating</label>
+                <div class="gx-star-rating">
+                  <input type="radio" id="star5" name="contact[Rating]" value="5 Stars" required>
+                  <label for="star5" title="5 stars">★</label>
+                  <input type="radio" id="star4" name="contact[Rating]" value="4 Stars">
+                  <label for="star4" title="4 stars">★</label>
+                  <input type="radio" id="star3" name="contact[Rating]" value="3 Stars">
+                  <label for="star3" title="3 stars">★</label>
+                  <input type="radio" id="star2" name="contact[Rating]" value="2 Stars">
+                  <label for="star2" title="2 stars">★</label>
+                  <input type="radio" id="star1" name="contact[Rating]" value="1 Star">
+                  <label for="star1" title="1 star">★</label>
+                </div>
+              </div>
+              
+              <div style="margin-bottom: 15px;">
+                <label for="review-name" style="display:block; margin-bottom: 5px; font-size: 13px; font-weight: 500;">Name</label>
+                <input type="text" id="review-name" name="contact[Name]" class="gx-review-input" required>
+              </div>
+              
+              <div style="margin-bottom: 15px;">
+                <label for="review-email" style="display:block; margin-bottom: 5px; font-size: 13px; font-weight: 500;">Email</label>
+                <input type="email" id="review-email" name="contact[email]" class="gx-review-input" required>
+              </div>
+              
+              <div style="margin-bottom: 15px;">
+                <label for="review-body" style="display:block; margin-bottom: 5px; font-size: 13px; font-weight: 500;">Review</label>
+                <textarea id="review-body" name="contact[body]" class="gx-review-input" rows="3" style="resize: vertical;" required></textarea>
+              </div>
+              
+              <button type="submit" class="gx-review-btn">Submit Review</button>
+            {% endif %}
+          {% endform %}
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div class="gx-pdp__bar" id="gx-bar">
+  <div class="gx-pdp__bar-info">
+    <span class="gx-pdp__bar-title">{{ short_title | escape }}</span>
+    <span class="gx-pdp__bar-price">Rs. {{ product.selected_or_first_available_variant.price | money_without_currency | remove: ".00" }}</span>
+  </div>
+  <button type="button" class="gx-pdp__bar-atc" id="gx-bar-atc">Add to cart</button>
+</div>
+
+<style>
+  .gx-trust-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 10px 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    background: #fdfdfd;
+  }
+  .gx-trust-badge__text {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #111;
+  }
+  .gx-trust-badge__logo {
+    height: 24px;
+    width: auto;
+    object-fit: contain;
+  }
+  .gx-review-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    font-family: inherit;
+    font-size: 13px;
+    background: transparent;
+    color: #111;
+    border-radius: 0;
+    -webkit-appearance: none;
+  }
+  .gx-review-input:focus {
+    border-color: #111;
+    outline: none;
+  }
+  .gx-review-btn {
+    width: 100%;
+    padding: 12px;
+    background: #111;
+    color: #fff;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    margin-top: 5px;
+  }
+  .gx-review-btn:hover {
+    opacity: 0.88;
+  }
+  .gx-star-rating {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+  .gx-star-rating input {
+    display: none;
+  }
+  .gx-star-rating label {
+    cursor: pointer;
+    font-size: 26px;
+    color: #e5e7eb;
+    transition: color 0.2s;
+    line-height: 1;
+    padding-right: 4px;
+  }
+  .gx-star-rating label:hover,
+  .gx-star-rating label:hover ~ label,
+  .gx-star-rating input:checked ~ label {
+    color: #fbbf24;
+  }
+  .gx-pdp-section,
+  .gx-pdp,
+  .gx-pdp button,
+  .gx-pdp input,
+  .gx-pdp a,
+  .gx-pdp__bar {
+    font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    -webkit-font-smoothing: antialiased;
+  }
+  .gx-pdp-section { background: #fff; }
+  .gx-pdp {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 0 88px;
+    background: #fff;
+  }
+  .gx-pdp__back-btn {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #000;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 40px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+  .gx-pdp__back-btn:hover {
+    background: #000;
+    color: #fff;
+    border-color: #000;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  }
+  .gx-pdp__back-btn svg {
+    transition: transform 0.3s ease;
+  }
+  .gx-pdp__back-btn:hover svg {
+    transform: translateX(-3px);
+  }
+  @media (min-width: 900px) {
+    .gx-pdp {
+      grid-template-columns: 58% 42%;
+      gap: 0;
+      padding: 24px 24px 64px;
+      align-items: start;
+    }
+    .gx-pdp__back-btn {
+      top: 24px;
+      left: 24px;
+    }
+    .gx-pdp__gallery {
+      position: sticky;
+      top: 16px;
+      padding-right: 48px;
+    }
+    .gx-pdp__bar { display: none; }
+    .gx-pdp { padding-bottom: 64px; }
+  }
+  .gx-pdp__stage img {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: #f2f2f2;
+  }
+  .gx-pdp__thumbs {
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 0 12px;
+  }
+  .thumbnail-list { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
+  @media (min-width: 900px) {
+    .gx-pdp__thumbs { padding: 0; }
+  }
+  .gx-pdp__thumb {
+    padding: 0;
+    border: 1px solid transparent;
+    background: #f2f2f2;
+    cursor: pointer;
+    line-height: 0;
+  }
+  .gx-pdp__thumb.is-on { border-color: #000; }
+  .gx-pdp__thumb img {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+  .gx-pdp__info {
+    padding: 8px 16px 0;
+  }
+  @media (min-width: 900px) {
+    .gx-pdp__info { padding: 8px 8px 0 0; }
+  }
+  .gx-pdp__eyebrow {
+    margin: 0 0 10px;
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .gx-pdp__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .gx-pdp__title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    line-height: 1.2;
+  }
+  .gx-pdp__gx {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: #e10600;
+  }
+  .gx-pdp__price {
+    margin: 8px 0 0;
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .gx-fit-note {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+    opacity: .7;
+  }
+  .gx-fit-note a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .gx-pdp__colors {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .gx-pdp__k {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .gx-pdp__dots { display: flex; gap: 8px; }
+  .gx-pdp__dot {
+    width: 16px;
+    height: 16px;
+    border: 1px solid #000;
+    border-radius: 50%;
+    display: inline-block;
+    background: #111;
+  }
+  .gx-pdp__dot[data-color="cream"],
+  .gx-pdp__dot[data-color="white"] { background: #e8e0d4; }
+  .gx-pdp__dot.is-on { outline: 1px solid #000; outline-offset: 2px; }
+  .gx-pdp__color-name { font-size: 12px; }
+  .gx-pdp__form { margin-top: 18px; }
+  .gx-pdp__sizes {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .gx-pdp__size {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 10px;
+    border: 1px solid #000;
+    background: #fff;
+    color: #000;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .gx-pdp__size.is-on { background: #000; color: #fff; }
+  .gx-pdp__size.is-oos {
+    color: #e10600;
+    border-color: #e10600;
+    text-decoration: line-through;
+    cursor: not-allowed;
+    background: #fff;
+  }
+  .gx-pdp__err {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #e10600;
+  }
+  .gx-pdp .gx-pdp__atc {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 48px;
+    margin-top: 12px;
+    border: 0;
+    background: #111;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .gx-pdp__atc:hover { opacity: .88; }
+  .gx-pdp__sizes.is-need {
+    outline: 2px solid #e10600;
+    outline-offset: 4px;
+  }
+  @media (max-width: 899px) {
+    .gx-pdp__stage img { aspect-ratio: 4 / 5; }
+    .gx-pdp__thumbs { padding: 0 12px; }
+  }
+  .gx-pdp .gx-pdp__atc.is-ok { background: #111; }
+  .gx-pdp__copy {
+    margin: 22px 0 0;
+    font-size: 13px;
+    line-height: 1.55;
+    max-width: 36em;
+  }
+  .gx-pdp__facts {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .gx-pdp__acc {
+    margin-top: 22px;
+    border-top: 1px solid #000;
+  }
+  .gx-pdp__acc details {
+    border-bottom: 1px solid #000;
+  }
+  .gx-pdp__acc summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 12px 0;
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .gx-pdp__acc summary::-webkit-details-marker { display: none; }
+  .gx-pdp__acc details p,
+  .gx-pdp__acc details table {
+    margin: 0 0 14px;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .gx-pdp__acc-editorial {
+    padding-bottom: 8px;
+  }
+  .gx-pdp__acc-editorial-title {
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #000;
+    margin-bottom: 12px !important;
+  }
+  .gx-pdp__acc-editorial p {
+    color: #444;
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+    margin-bottom: 12px !important;
+  }
+  .gx-pdp__acc-editorial-bold {
+    font-weight: 600;
+    color: #000 !important;
+    margin-top: 16px;
+    margin-bottom: 0 !important;
+  }
+  .gx-pdp__acc table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .gx-pdp__acc th,
+  .gx-pdp__acc td {
+    text-align: left;
+    padding: 4px 6px 4px 0;
+    font-weight: 400;
+  }
+  .gx-pdp__note { opacity: .7; }
+  .gx-pdp__bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px 16px;
+    background: #fff;
+    border-top: 1px solid #e5e5e5;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+    transform: translateY(100%);
+    transition: transform 0.3s ease-in-out;
+    visibility: hidden;
+  }
+  .gx-pdp__bar.is-visible {
+    transform: translateY(0);
+    visibility: visible;
+  }
+  .gx-pdp__bar-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .gx-pdp__bar-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #000;
+  }
+  .gx-pdp__bar-price {
+    font-size: 13px;
+    color: #444;
+  }
+  .gx-pdp__bar-atc {
+    width: 100%;
+    height: 44px;
+    background: #000;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  @media (min-width: 769px) {
+    .gx-pdp__bar { display: none !important; }
+  }
+</style>
+<script>
+  (function () {
+    var stage = document.getElementById('gx-stage');
+    document.querySelectorAll('.gx-pdp__thumb').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!stage) return;
+        stage.src = btn.getAttribute('data-full');
+        document.querySelectorAll('.gx-pdp__thumb').forEach(function (b) { b.classList.remove('is-on'); });
+        btn.classList.add('is-on');
+      });
+    });
+
+    var form = document.getElementById('gx-form');
+    var idInput = document.getElementById('gx-id');
+    var err = document.getElementById('gx-err');
+    var atc = document.getElementById('gx-atc');
+    var barAtc = document.getElementById('gx-bar-atc');
+    var sizes = document.querySelector('.gx-pdp__sizes');
+    var selected = idInput && idInput.value ? idInput.value : null;
+    var adding = false;
+
+    function stickyBtn() {
+      return document.querySelector('[data-gx-sticky-atc]');
+    }
+
+    function setLabel(text) {
+      if (atc) atc.textContent = text;
+      if (barAtc) barAtc.textContent = text;
+      var sticky = stickyBtn();
+      if (sticky) sticky.textContent = text;
+    }
+
+    function paintBubbles(count) {
+      document.querySelectorAll('.header__icon--cart, [data-side-drawer="#Cart-Drawer"]').forEach(function (wrap) {
+        var host = wrap.querySelector('button') || wrap;
+        var bubble = host.querySelector('.cart-count-bubble');
+        if (count > 0) {
+          if (!bubble) {
+            bubble = document.createElement('div');
+            bubble.className = 'cart-count-bubble l-h-1 pos-absolute b-circle d-flex j-c-center a-i-center cart-icon-bubble';
+            host.appendChild(bubble);
+          }
+          bubble.innerHTML = '<span aria-hidden="true">' + count + '</span>';
+        }
+      });
+    }
+
+    function pickSize(btn) {
+      if (!btn || btn.disabled) return;
+      selected = btn.getAttribute('data-id');
+      if (idInput) idInput.value = selected;
+      document.querySelectorAll('.gx-pdp__size').forEach(function (b) { b.classList.remove('is-on'); });
+      btn.classList.add('is-on');
+      if (err) err.hidden = true;
+      if (sizes) sizes.classList.remove('is-need');
+      setLabel('Add to cart');
+    }
+
+    function firstAvailableSize() {
+      var btns = document.querySelectorAll('.gx-pdp__size:not([disabled])');
+      var m = null;
+      btns.forEach(function (b) {
+        var label = (b.getAttribute('data-size') || b.textContent || '').trim().toUpperCase();
+        if (label === 'M') m = b;
+      });
+      return m || btns[0] || null;
+    }
+
+    if (sizes) {
+      sizes.addEventListener('click', function (e) {
+        var btn = e.target.closest('.gx-pdp__size');
+        if (!btn) return;
+        pickSize(btn);
+      });
+    }
+
+    pickSize(document.querySelector('.gx-pdp__size.is-on') || firstAvailableSize());
+
+    function add(e) {
+      if (e) e.preventDefault();
+      if (adding) return;
+      if (!selected) pickSize(firstAvailableSize());
+      if (!selected) {
+        if (err) err.hidden = false;
+        if (sizes) {
+          sizes.classList.add('is-need');
+          sizes.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        setLabel('Select a size');
+        return;
+      }
+
+      adding = true;
+      setLabel('Adding…');
+      var cartDrawer = document.querySelector('cart-drawer');
+      var body = new FormData();
+      body.append('id', selected);
+      body.append('quantity', '1');
+      body.append('sections', 'cart-drawer,cart-icon-bubble');
+      body.append('sections_url', window.location.pathname);
+
+      fetch('/cart/add.js', {
+        method: 'POST',
+        headers: {
+          Accept: 'application/javascript, application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: body
+      })
+        .then(function (r) {
+          return r.json().then(function (data) {
+            return { ok: r.ok, data: data };
+          });
+        })
+        .then(function (res) {
+          if (!res.ok || (res.data && res.data.status)) {
+            throw new Error((res.data && (res.data.description || res.data.message)) || 'cart');
+          }
+          setLabel('Added');
+          if (cartDrawer && res.data.sections) {
+            if (cartDrawer.classList.contains('is-empty')) cartDrawer.classList.remove('is-empty');
+            if (typeof cartDrawer.renderContents === 'function') {
+              cartDrawer.renderContents(res.data);
+            } else {
+              var html = res.data.sections['cart-drawer'];
+              if (html) {
+                var dp = new DOMParser().parseFromString(html, 'text/html');
+                var drawerHtml = dp.querySelector('#CartDrawer');
+                var el = document.getElementById('CartDrawer');
+                if (drawerHtml && el) {
+                  el.innerHTML = drawerHtml.innerHTML;
+                  el.querySelectorAll('img').forEach(function(img) {
+                    img.removeAttribute('loading');
+                    img.setAttribute('loading', 'eager');
+                    img.setAttribute('decoding', 'async');
+                  });
+                }
+              }
+              if (typeof cartDrawer.open === 'function') {
+                cartDrawer.open();
+              } else {
+                cartDrawer.classList.add('animate', 'active');
+                document.body.classList.add('drawer--open', 'o-h');
+              }
+            }
+          }
+          if (typeof publish === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
+            publish(PUB_SUB_EVENTS.cartUpdate, { source: 'gx-pdp', productVariantId: String(selected) });
+          }
+          fetch('/cart.js?t=' + Date.now())
+            .then(function (r) { return r.json(); })
+            .then(function (c) { paintBubbles(c.item_count || 0); })
+            .catch(function () {});
+          setTimeout(function () { setLabel('Add to cart'); }, 1600);
+        })
+        .catch(function () {
+          setLabel('Add to cart');
+          if (form) form.submit();
+        })
+        .finally(function () {
+          adding = false;
+        });
+    }
+
+    if (form) form.addEventListener('submit', add);
+    if (barAtc) barAtc.addEventListener('click', add);
+    document.addEventListener('gx:atc', add);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "GRPHX product",
+  "tag": "section",
+  "class": "gx-pdp-section",
+  "settings": []
+}
+{% endschema %}

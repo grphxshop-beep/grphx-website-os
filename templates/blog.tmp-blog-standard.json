@@ -1,0 +1,93 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-blog",
+      "blocks": {
+        "bfaa660b-8966-45db-8f47-9a67a2cda4ba": {
+          "type": "posts",
+          "settings": {
+            "heading": "Recent Articles",
+            "padding_top": 0,
+            "padding_bottom": 10
+          }
+        },
+        "9a9c5022-edcc-44f6-af39-12786bbd4fa6": {
+          "type": "tags",
+          "settings": {
+            "heading": "Popular Tags",
+            "padding_top": 10,
+            "padding_bottom": 14
+          }
+        },
+        "e2b74895-e2ec-490a-914d-8634bfff9169": {
+          "type": "products",
+          "settings": {
+            "heading": "Best Sellers",
+            "collection": "",
+            "product_list_limit": 6,
+            "products_per_page": 3,
+            "image_ratio": "square",
+            "show_swatch": false,
+            "padding_top": 14,
+            "padding_bottom": 10
+          }
+        },
+        "566287cb-3e39-4168-a8ff-ee9da97990bb": {
+          "type": "image",
+          "settings": {
+            "heading": "",
+            "link": "",
+            "padding_top": 10,
+            "padding_bottom": 16
+          }
+        },
+        "text_LTUmhj": {
+          "type": "text",
+          "settings": {
+            "heading": "Custom Block",
+            "text": "<p>Share information about your brand with your customers. Describe a product, make announcements, or welcome customers to your store.</p>",
+            "padding_top": 5,
+            "padding_bottom": 5
+          }
+        }
+      },
+      "block_order": [
+        "bfaa660b-8966-45db-8f47-9a67a2cda4ba",
+        "9a9c5022-edcc-44f6-af39-12786bbd4fa6",
+        "e2b74895-e2ec-490a-914d-8634bfff9169",
+        "566287cb-3e39-4168-a8ff-ee9da97990bb",
+        "text_LTUmhj"
+      ],
+      "settings": {
+        "section_width": "customized-width",
+        "customize_width": 1250,
+        "type_style": "classic",
+        "articles_per_page": 4,
+        "show_line_separator": false,
+        "show_image": true,
+        "show_date": true,
+        "show_author": true,
+        "show_excerpts": true,
+        "button_transparent": "default",
+        "sidebar_type": "default",
+        "color_scheme": "",
+        "padding_top": 17,
+        "padding_bottom": 80,
+        "padding_top_mobile": 17,
+        "padding_bottom_mobile": 50
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

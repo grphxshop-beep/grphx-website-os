@@ -1,0 +1,165 @@
+{
+  "_meta": {
+    "name": "GRPHX Wan 2.2 14B FP8 + LightX2V 4-Step + Blackwell SageAttention 2 + RIFE 2x (32fps)",
+    "notes": "Uses PatchSageAttentionKJ with sageattn_qk_int8_pv_fp16_cuda (RTX 5090 sm_120 & L40S safe) + RIFE 4.7 optical-flow interpolation from 16fps to silky 32fps."
+  },
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "3": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": ["1", 0],
+      "lora_name": "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+      "strength_model": 1.0
+    }
+  },
+  "4": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": ["2", 0],
+      "lora_name": "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+      "strength_model": 1.0
+    }
+  },
+  "5": {
+    "class_type": "ModelSamplingSD3",
+    "inputs": { "model": ["3", 0], "shift": 5.0 }
+  },
+  "6": {
+    "class_type": "ModelSamplingSD3",
+    "inputs": { "model": ["4", 0], "shift": 5.0 }
+  },
+  "50": {
+    "class_type": "PatchSageAttentionKJ",
+    "inputs": {
+      "model": ["5", 0],
+      "sage_attention": "sageattn_qk_int8_pv_fp16_cuda"
+    }
+  },
+  "51": {
+    "class_type": "PatchSageAttentionKJ",
+    "inputs": {
+      "model": ["6", 0],
+      "sage_attention": "sageattn_qk_int8_pv_fp16_cuda"
+    }
+  },
+  "7": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan"
+    }
+  },
+  "8": {
+    "class_type": "VAELoader",
+    "inputs": { "vae_name": "wan_2.1_vae.safetensors" }
+  },
+  "9": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["7", 0],
+      "text": "{{SANITIZED_POSITIVE_PROMPT}}"
+    }
+  },
+  "10": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["7", 0],
+      "text": "{{MERGED_NEGATIVE_PROMPT}}"
+    }
+  },
+  "11": {
+    "class_type": "LoadImage",
+    "inputs": { "image": "{{START_IMAGE}}" }
+  },
+  "13": {
+    "class_type": "WanImageToVideo",
+    "inputs": {
+      "positive": ["9", 0],
+      "negative": ["10", 0],
+      "vae": ["8", 0],
+      "width": 960,
+      "height": 720,
+      "length": 81,
+      "batch_size": 1,
+      "start_image": ["11", 0]
+    }
+  },
+  "14": {
+    "class_type": "KSamplerAdvanced",
+    "inputs": {
+      "model": ["50", 0],
+      "add_noise": "enable",
+      "noise_seed": 404001,
+      "steps": 4,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": ["13", 0],
+      "negative": ["13", 1],
+      "latent_image": ["13", 2],
+      "start_at_step": 0,
+      "end_at_step": 2,
+      "return_with_leftover_noise": "enable"
+    }
+  },
+  "15": {
+    "class_type": "KSamplerAdvanced",
+    "inputs": {
+      "model": ["51", 0],
+      "add_noise": "disable",
+      "noise_seed": 404001,
+      "steps": 4,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": ["13", 0],
+      "negative": ["13", 1],
+      "latent_image": ["14", 0],
+      "start_at_step": 2,
+      "end_at_step": 10000,
+      "return_with_leftover_noise": "disable"
+    }
+  },
+  "16": {
+    "class_type": "VAEDecode",
+    "inputs": { "samples": ["15", 0], "vae": ["8", 0] }
+  },
+  "60": {
+    "class_type": "RIFE VFI",
+    "inputs": {
+      "ckpt_name": "rife47.pth",
+      "frames": ["16", 0],
+      "clear_cache_after_n_frames": 10,
+      "multiplier": 2,
+      "fast_mode": true,
+      "ensemble": true,
+      "scale_factor": 1.0
+    }
+  },
+  "17": {
+    "class_type": "CreateVideo",
+    "inputs": { "images": ["60", 0], "fps": 32.0 }
+  },
+  "18": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": ["17", 0],
+      "filename_prefix": "director/clip_sage2_rife",
+      "format": "mp4",
+      "codec": "h264"
+    }
+  }
+}

@@ -1,0 +1,285 @@
+
+<style>
+.grphx-sc-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 99999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+.grphx-sc-overlay.open { display: flex; }
+.grphx-sc-modal {
+  background: #fff;
+  border-radius: 16px;
+  max-width: 700px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: grphxSlideUp 0.25s ease;
+}
+@keyframes grphxSlideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.grphx-sc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid #eee;
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
+  border-radius: 16px 16px 0 0;
+}
+.grphx-sc-header h3 { margin: 0; font-size: 18px; font-weight: 700; }
+.grphx-sc-close {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid #eee;
+  background: #f5f5f5;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.grphx-sc-close:hover { background: #e0e0e0; }
+.grphx-sc-body { padding: 20px 24px 28px; }
+
+/* Tabs */
+.grphx-sc-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.grphx-sc-tab {
+  padding: 7px 14px;
+  border: 1.5px solid #ddd;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #fff;
+  color: #555;
+  transition: all 0.2s;
+}
+.grphx-sc-tab:hover { border-color: #999; color: #111; }
+.grphx-sc-tab.active { border-color: #000; background: #000; color: #fff; }
+
+/* Tables */
+.grphx-sc-table-wrap { display: none; }
+.grphx-sc-table-wrap.active { display: block; }
+.grphx-sc-table-wrap h4 { font-size: 15px; font-weight: 700; margin: 0 0 10px; color: #111; }
+.grphx-sc-tbl { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px; }
+.grphx-sc-tbl th {
+  background: #000; color: #fff;
+  padding: 10px 12px; text-align: center; font-size: 13px;
+}
+.grphx-sc-tbl th:first-child { text-align: left; }
+.grphx-sc-tbl td { padding: 10px 12px; text-align: center; border-bottom: 1px solid #f0f0f0; }
+.grphx-sc-tbl td:first-child { text-align: left; font-weight: 700; }
+.grphx-sc-tbl tr:nth-child(even) { background: #fafafa; }
+.grphx-sc-note {
+  background: #f8f8f8; border-radius: 10px;
+  padding: 14px 16px; font-size: 13px; color: #555; line-height: 1.6;
+  margin-top: 4px;
+}
+
+/* Trigger button */
+.grphx-sc-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #555;
+  cursor: pointer;
+  border: 1px solid #ddd;
+  background: #fff;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-family: inherit;
+  transition: all 0.2s;
+  margin-bottom: 12px;
+}
+.grphx-sc-trigger:hover { border-color: #000; color: #000; }
+</style>
+
+<!-- Trigger Button -->
+<button class="grphx-sc-trigger" onclick="grphxOpenSizeChart('{{ product.type | downcase | escape }}')">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10H3M21 6H3M21 14H3M21 18H3"/></svg>
+  Size Guide
+</button>
+
+<!-- Modal Overlay -->
+<div class="grphx-sc-overlay" id="grphxScOverlay" onclick="if(event.target===this)grphxCloseSizeChart()">
+  <div class="grphx-sc-modal">
+    <div class="grphx-sc-header">
+      <h3>Size Guide</h3>
+      <button class="grphx-sc-close" onclick="grphxCloseSizeChart()">&#x2715;</button>
+    </div>
+    <div class="grphx-sc-body">
+
+      <!-- Tabs -->
+      <div class="grphx-sc-tabs" id="grphxScTabs">
+        <button class="grphx-sc-tab active" onclick="grphxScSwitch('oversized-tshirt',this)">Oversized T-Shirt</button>
+        <button class="grphx-sc-tab" onclick="grphxScSwitch('crop-top',this)">Crop Top</button>
+        <button class="grphx-sc-tab" onclick="grphxScSwitch('regular-tshirt',this)">Regular T-Shirt</button>
+        <button class="grphx-sc-tab" onclick="grphxScSwitch('lowers',this)">Lowers / Track Pants</button>
+        <button class="grphx-sc-tab" onclick="grphxScSwitch('activewear-male',this)">Activewear (Male)</button>
+        <button class="grphx-sc-tab" onclick="grphxScSwitch('activewear-female',this)">Activewear (Female)</button>
+      </div>
+
+      <!-- Oversized T-Shirt -->
+      <div class="grphx-sc-table-wrap active" id="grphx-sc-oversized-tshirt">
+        <table class="grphx-sc-tbl">
+          <thead><tr><th>Size</th><th>Chest</th><th>Length</th><th>Shoulder</th><th>Sleeve</th></tr></thead>
+          <tbody>
+            <tr><td>S</td><td>42"</td><td>27"</td><td>20"</td><td>8.5"</td></tr>
+            <tr><td>M</td><td>44"</td><td>28"</td><td>21"</td><td>9"</td></tr>
+            <tr><td>L</td><td>46"</td><td>29"</td><td>22"</td><td>9.5"</td></tr>
+            <tr><td>XL</td><td>48"</td><td>30"</td><td>23"</td><td>10"</td></tr>
+            <tr><td>XXL</td><td>50"</td><td>31"</td><td>24"</td><td>10.5"</td></tr>
+          </tbody>
+        </table>
+        <div class="grphx-sc-note">💡 Drop-shoulder fit — size down for a more fitted look.</div>
+      </div>
+
+      <!-- Crop Top -->
+      <div class="grphx-sc-table-wrap" id="grphx-sc-crop-top">
+        <table class="grphx-sc-tbl">
+          <thead><tr><th>Size</th><th>Chest</th><th>Length</th><th>Shoulder</th><th>Sleeve</th></tr></thead>
+          <tbody>
+            <tr><td>S</td><td>40"</td><td>20"</td><td>19"</td><td>7"</td></tr>
+            <tr><td>M</td><td>42"</td><td>21"</td><td>20"</td><td>7.5"</td></tr>
+            <tr><td>L</td><td>44"</td><td>22"</td><td>21"</td><td>8"</td></tr>
+            <tr><td>XL</td><td>46"</td><td>23"</td><td>22"</td><td>8.5"</td></tr>
+            <tr><td>XXL</td><td>48"</td><td>24"</td><td>23"</td><td>9"</td></tr>
+          </tbody>
+        </table>
+        <div class="grphx-sc-note">💡 Oversized crop fit — size down for a more fitted look.</div>
+      </div>
+
+      <!-- Regular T-Shirt -->
+      <div class="grphx-sc-table-wrap" id="grphx-sc-regular-tshirt">
+        <table class="grphx-sc-tbl">
+          <thead><tr><th>Size</th><th>Chest</th><th>Length</th><th>Shoulder</th></tr></thead>
+          <tbody>
+            <tr><td>S</td><td>38"</td><td>27"</td><td>17"</td></tr>
+            <tr><td>M</td><td>40"</td><td>28"</td><td>18"</td></tr>
+            <tr><td>L</td><td>42"</td><td>29"</td><td>19"</td></tr>
+            <tr><td>XL</td><td>44"</td><td>30"</td><td>20"</td></tr>
+            <tr><td>XXL</td><td>46"</td><td>31"</td><td>21"</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Lowers -->
+      <div class="grphx-sc-table-wrap" id="grphx-sc-lowers">
+        <table class="grphx-sc-tbl">
+          <thead><tr><th>Size</th><th>Waist</th><th>Hip</th><th>Length</th><th>Thigh</th></tr></thead>
+          <tbody>
+            <tr><td>S</td><td>28–30"</td><td>36"</td><td>40"</td><td>22"</td></tr>
+            <tr><td>M</td><td>30–32"</td><td>38"</td><td>41"</td><td>23"</td></tr>
+            <tr><td>L</td><td>32–34"</td><td>40"</td><td>42"</td><td>24"</td></tr>
+            <tr><td>XL</td><td>34–36"</td><td>42"</td><td>43"</td><td>25"</td></tr>
+            <tr><td>XXL</td><td>36–38"</td><td>44"</td><td>44"</td><td>26"</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Activewear Male -->
+      <div class="grphx-sc-table-wrap" id="grphx-sc-activewear-male">
+        <table class="grphx-sc-tbl">
+          <thead><tr><th>Size</th><th>Chest (in)</th><th>Front Length (in)</th><th>Shoulder (in)</th></tr></thead>
+          <tbody>
+            <tr><td>S</td><td>33.5</td><td>22.8</td><td>13.8</td></tr>
+            <tr><td>M</td><td>35.0</td><td>23.6</td><td>14.5</td></tr>
+            <tr><td>L</td><td>36.6</td><td>24.0</td><td>15.0</td></tr>
+            <tr><td>XL</td><td>38.6</td><td>24.4</td><td>15.5</td></tr>
+            <tr><td>XXL</td><td>40.5</td><td>24.8</td><td>16.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Activewear Female -->
+      <div class="grphx-sc-table-wrap" id="grphx-sc-activewear-female">
+        <table class="grphx-sc-tbl">
+          <thead><tr><th>Size</th><th>Bust (in)</th><th>Waist (in)</th><th>Hip (in)</th></tr></thead>
+          <tbody>
+            <tr><td>S</td><td>32–33.5</td><td>27–28</td><td>35–36.5</td></tr>
+            <tr><td>M</td><td>33.5–35</td><td>28–29.5</td><td>36.5–38</td></tr>
+            <tr><td>L</td><td>35–37.5</td><td>29.5–31.5</td><td>38–40</td></tr>
+            <tr><td>XL</td><td>37.5–40</td><td>31.5–33.5</td><td>40–42</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grphx-sc-note" style="margin-top:8px;">
+        Still unsure? <a href="https://wa.me/917836972877" style="color:#000;font-weight:700;">WhatsApp us</a> — we'll help you pick the right size!
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Map product type keywords to tab IDs
+  var typeMap = {
+    'crop': 'crop-top',
+    'lower': 'lowers',
+    'track pant': 'lowers',
+    'activewear': 'activewear-male',
+    'regular': 'regular-tshirt',
+    'oversized': 'oversized-tshirt'
+  };
+
+  window.grphxOpenSizeChart = function(productType) {
+    // Auto-select relevant tab based on product type
+    var matched = 'oversized-tshirt';
+    for (var kw in typeMap) {
+      if (productType && productType.indexOf(kw) !== -1) {
+        matched = typeMap[kw];
+        break;
+      }
+    }
+    // Activate correct tab
+    document.querySelectorAll('.grphx-sc-table-wrap').forEach(function(el){ el.classList.remove('active'); });
+    document.querySelectorAll('.grphx-sc-tab').forEach(function(el){ el.classList.remove('active'); });
+    var targetPanel = document.getElementById('grphx-sc-' + matched);
+    if (targetPanel) targetPanel.classList.add('active');
+    // Find and activate corresponding tab button
+    document.querySelectorAll('.grphx-sc-tab').forEach(function(btn){
+      if (btn.getAttribute('onclick') && btn.getAttribute('onclick').indexOf("'" + matched + "'") !== -1) {
+        btn.classList.add('active');
+      }
+    });
+    document.getElementById('grphxScOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.grphxCloseSizeChart = function() {
+    document.getElementById('grphxScOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  };
+
+  window.grphxScSwitch = function(tab, el) {
+    document.querySelectorAll('.grphx-sc-table-wrap').forEach(function(e){ e.classList.remove('active'); });
+    document.querySelectorAll('.grphx-sc-tab').forEach(function(e){ e.classList.remove('active'); });
+    document.getElementById('grphx-sc-' + tab).classList.add('active');
+    el.classList.add('active');
+  };
+
+  // Close on Escape key
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') grphxCloseSizeChart();
+  });
+})();
+</script>

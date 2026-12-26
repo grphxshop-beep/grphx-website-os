@@ -1,0 +1,82 @@
+{% comment %} GRPHX Showroom V3. No external dependencies. Products are chosen per look via Shopify product_list settings. {% endcomment %}
+<section id="gx-showroom-{{ section.id }}" class="gx-showroom" data-gx-showroom style="--gx-paper:{{ section.settings.background }};--gx-ink:{{ section.settings.ink }}" aria-label="GRPHX collection showroom">
+  <header class="gx-nav"><a href="{{ routes.root_url }}" class="gx-logo" aria-label="GRPHX home">GRPHX<span>®</span></a><button type="button" class="gx-menu-button" data-gx-menu aria-expanded="false" aria-controls="gx-menu-{{ section.id }}">MENU <span aria-hidden="true">☰</span></button></header>
+  <nav id="gx-menu-{{ section.id }}" class="gx-menu" hidden aria-label="Main menu">
+    <button type="button" data-gx-close-menu aria-label="Close menu">CLOSE ×</button>
+    {% assign gx_menu = linklists[section.settings.menu] %}
+    {% if gx_menu != blank %}{% for link in gx_menu.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}{% else %}<a href="{{ routes.all_products_collection_url }}">SHOP ALL</a><a href="{{ routes.cart_url }}">BAG</a>{% endif %}
+  </nav>
+  <div class="gx-stage" data-gx-stage tabindex="0" aria-label="Explore collection looks. Scroll horizontally or use arrow buttons.">
+    <div class="gx-track" data-gx-track>
+      {% for block in section.blocks %}
+        {% liquid
+          assign first_product = block.settings.products.first
+          assign look_title = block.settings.title | default: first_product.title | default: 'GRPHX LOOK'
+        %}
+        <button class="gx-model" type="button" data-gx-model data-gx-index="{{ forloop.index0 }}" aria-label="Explore {{ look_title | escape }}" {{ block.shopify_attributes }}>
+          <span class="gx-model-inner">
+            {% if block.settings.image != blank %}
+              {{ block.settings.image | image_url: width: 850 | image_tag: loading: 'lazy', widths: '240,360,500,700,850', sizes: '(max-width: 749px) 45vw, 15vw', class: 'gx-model-image' }}
+            {% elsif forloop.index <= 11 %}
+              {% assign model_number = forloop.index | prepend: '0' | slice: -2, 2 %}
+              <img src="{{ 'grphx-model-' | append: model_number | append: '.png' | asset_url }}" class="gx-model-image" loading="lazy" alt="{{ look_title | escape }}">
+            {% elsif request.design_mode %}<span class="gx-model-placeholder">LOOK {{ forloop.index | prepend: '00' | slice: -3, 3 }}<small>ADD CUT-OUT IMAGE</small></span>{% endif %}
+          </span>
+          <span class="gx-model-name">{{ look_title | escape }}</span>
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="gx-controls"><span>GRPHX / COLLECTION</span><div><button type="button" data-gx-prev aria-label="Previous looks">←</button><span data-gx-count>{{ section.blocks.size }} LOOKS</span><button type="button" data-gx-next aria-label="Next looks">→</button></div></div>
+  <div class="gx-detail" data-gx-detail hidden role="dialog" aria-modal="true" aria-label="Shop selected look">
+    <div class="gx-detail-backdrop" data-gx-close></div>
+    <div class="gx-detail-body"><button class="gx-detail-close" type="button" data-gx-close aria-label="Close look">CLOSE ×</button>
+      <div class="gx-detail-visual" data-gx-detail-visual></div>
+      <div class="gx-detail-panel"><p class="gx-kicker" data-gx-look-index>THE LOOK</p><h2 data-gx-look-title></h2><p class="gx-description" data-gx-look-description></p><div data-gx-products></div><p class="gx-feedback" data-gx-feedback role="status" aria-live="polite"></p><button class="gx-add" type="button" data-gx-add>ADD SELECTED PIECES TO BAG</button><a class="gx-view-bag" href="{{ routes.cart_url }}">VIEW BAG ↗</a></div>
+    </div>
+  </div>
+  <div class="gx-templates" hidden>
+    {% for block in section.blocks %}
+      {% liquid
+        assign first_product = block.settings.products.first
+        assign look_title = block.settings.title | default: first_product.title | default: 'GRPHX LOOK'
+      %}
+      <template data-gx-look-template="{{ forloop.index0 }}">
+        <div class="gx-selected-image">{% if block.settings.image != blank %}{{ block.settings.image | image_url: width: 1100 | image_tag: loading: 'lazy', class: 'gx-selected-photo' }}{% elsif forloop.index <= 11 %}{% assign model_number = forloop.index | prepend: '0' | slice: -2, 2 %}<img src="{{ 'grphx-model-' | append: model_number | append: '.png' | asset_url }}" class="gx-selected-photo" loading="lazy" alt="{{ look_title | escape }}">{% endif %}</div>
+        <div class="gx-look-data" data-title="{{ look_title | escape }}" data-description="{{ block.settings.description | escape }}" data-number="{{ forloop.index }}">
+          {% for product in block.settings.products %}
+            <div class="gx-product" data-gx-product>
+              <div class="gx-product-top">{% if product.featured_image %}{{ product.featured_image | image_url: width: 140 | image_tag: loading: 'lazy', class: 'gx-product-thumb' }}{% endif %}<div><a href="{{ product.url }}">{{ product.title | escape }}</a><p>{{ product.price | money }}{% if product.price_varies %} +{% endif %}</p></div></div>
+              <label>SIZE / VARIANT<select data-gx-variant>{% for variant in product.variants %}<option value="{{ variant.id }}" {% unless variant.available %}disabled{% endunless %} {% if variant == product.selected_or_first_available_variant %}selected{% endif %}>{{ variant.title | escape }} — {{ variant.price | money }}{% unless variant.available %} — SOLD OUT{% endunless %}</option>{% endfor %}</select></label>
+              <label class="gx-include"><input type="checkbox" data-gx-include {% if product.available %}checked{% else %}disabled{% endif %}> INCLUDE IN LOOK</label>
+            </div>
+          {% else %}
+            <p class="gx-no-products">Products for this look haven't been selected yet. Choose products in the Shopify theme editor.</p>
+          {% endfor %}
+        </div>
+      </template>
+    {% endfor %}
+  </div>
+</section>
+{{ 'grphx-showroom-v3.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'grphx-showroom-v3.js' | asset_url }}" defer></script>
+{% schema %}
+{
+  "name": "GRPHX Showroom V3",
+  "tag": "section",
+  "class": "gx-showroom-section",
+  "max_blocks": 40,
+  "settings": [
+    {"type":"link_list","id":"menu","label":"Main menu"},
+    {"type":"color","id":"background","label":"Canvas color","default":"#F5F2EC"},
+    {"type":"color","id":"ink","label":"Text color","default":"#171717"}
+  ],
+  "blocks": [{"type":"look","name":"Collection look","settings":[
+    {"type":"image_picker","id":"image","label":"Full-body transparent PNG"},
+    {"type":"text","id":"title","label":"Look title","default":"GRPHX LOOK"},
+    {"type":"textarea","id":"description","label":"Look description"},
+    {"type":"product_list","id":"products","label":"Products worn in this look","limit":8}
+  ]}],
+  "presets": [{"name":"GRPHX Showroom V3","blocks":[{"type":"look"},{"type":"look"},{"type":"look"},{"type":"look"},{"type":"look"},{"type":"look"}]}]
+}
+{% endschema %}

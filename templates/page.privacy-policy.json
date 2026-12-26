@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "grphx_aw27_privacy": {
+      "type": "grphx-aw27-privacy",
+      "settings": {}
+    }
+  },
+  "order": [
+    "grphx_aw27_privacy"
+  ]
+}

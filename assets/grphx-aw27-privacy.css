@@ -1,0 +1,686 @@
+/* ==========================================================================
+   GRPHX AW27 — Privacy Policy Page Stylesheet
+   Minimalist Editorial Legal Identity / AW27 Design System
+   ========================================================================== */
+
+:root {
+  --grphx-bg: #fafaf8;
+  --grphx-ink: #111111;
+  --grphx-charcoal: #2a2a2a;
+  --grphx-body: #333333;
+  --grphx-muted: #737373;
+  --grphx-line: #dededb;
+  --grphx-subtle-line: #ebebe8;
+  --grphx-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --grphx-reading-width: 760px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Suppress legacy Concept header/footer groups on privacy and policy pages */
+body:has(.grphx-aw27-privacy-page) #shopify-section-header,
+body:has(.grphx-aw27-privacy-page) #shopify-section-announcement-bar,
+body:has(.grphx-aw27-privacy-page) .shopify-section-group-header-group,
+body:has(.grphx-aw27-privacy-page) .shopify-section-group-footer-group,
+body:has(.grphx-aw27-privacy-page) .shopify-section-group-popup-group,
+body:has(.grphx-aw27-privacy-page) .multitasking-bar,
+body:has(.grphx-aw27-policy-page) #shopify-section-header,
+body:has(.grphx-aw27-policy-page) #shopify-section-announcement-bar,
+body:has(.grphx-aw27-policy-page) .shopify-section-group-header-group,
+body:has(.grphx-aw27-policy-page) .shopify-section-group-footer-group,
+body:has(.grphx-aw27-policy-page) .shopify-section-group-popup-group,
+body:has(.grphx-aw27-policy-page) .multitasking-bar {
+  display: none !important;
+}
+
+body:has(.grphx-aw27-privacy-page) #MainContent,
+body:has(.grphx-aw27-policy-page) #MainContent {
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: none !important;
+}
+
+/* Base Body */
+.grphx-aw27-privacy-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--grphx-bg);
+  color: var(--grphx-ink);
+  font-family: var(--grphx-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   Topbar Header (AW27 Global Topbar)
+   ========================================================================== */
+.grphx-aw27-privacy-page header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 64px;
+  background: var(--grphx-bg);
+  border-bottom: 1px solid var(--grphx-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+}
+
+.grphx-aw27-privacy-page .header-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.grphx-aw27-privacy-page .menu-btn {
+  background: transparent;
+  border: 0;
+  color: var(--grphx-ink);
+  font-family: var(--grphx-font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  padding: 8px 0;
+  text-transform: uppercase;
+  transition: opacity 0.2s ease;
+}
+
+.grphx-aw27-privacy-page .menu-btn:hover {
+  opacity: 0.6;
+}
+
+.grphx-aw27-privacy-page .brand {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: -1.6px;
+  color: var(--grphx-ink);
+  text-decoration: none;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.grphx-aw27-privacy-page .header-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+}
+
+.grphx-aw27-privacy-page .iconbtn {
+  border: 0;
+  background: transparent;
+  color: var(--grphx-ink);
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: var(--grphx-font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  transition: opacity 0.2s ease;
+}
+
+.grphx-aw27-privacy-page .iconbtn:hover {
+  opacity: 0.6;
+}
+
+.grphx-aw27-privacy-page .iconbtn svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+}
+
+/* ==========================================================================
+   Navigation Drawer & Overlays
+   ========================================================================== */
+.grphx-aw27-privacy-page .overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.grphx-aw27-privacy-page .overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.grphx-aw27-privacy-page .sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 320px;
+  max-width: 85vw;
+  background: var(--grphx-bg);
+  z-index: 100;
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  box-shadow: 20px 0 50px rgba(0, 0, 0, 0.1);
+}
+
+.grphx-aw27-privacy-page .sidebar.active {
+  transform: translateX(0);
+}
+
+.grphx-aw27-privacy-page .sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--grphx-line);
+}
+
+.grphx-aw27-privacy-page .sidebar-logo {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -1.2px;
+  color: var(--grphx-ink);
+  text-decoration: none;
+}
+
+.grphx-aw27-privacy-page .close-btn {
+  background: transparent;
+  border: 0;
+  font-size: 24px;
+  color: var(--grphx-ink);
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px;
+}
+
+.grphx-aw27-privacy-page .menu-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.grphx-aw27-privacy-page .menu-list a {
+  color: var(--grphx-ink);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.grphx-aw27-privacy-page .menu-list a:hover {
+  opacity: 0.6;
+  transform: translateX(4px);
+}
+
+.grphx-aw27-privacy-page .menu-list a.active {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.grphx-aw27-privacy-page .sidebar-rule {
+  height: 1px;
+  background: var(--grphx-line);
+  margin: 10px 0;
+}
+
+.grphx-aw27-privacy-page .currency-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--grphx-muted);
+  padding-top: 16px;
+  border-top: 1px solid var(--grphx-line);
+}
+
+/* Search Panel Overlay */
+.grphx-aw27-privacy-page .search-panel {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  background: var(--grphx-bg);
+  border-bottom: 1px solid var(--grphx-line);
+  padding: 24px 40px;
+  z-index: 60;
+  display: none;
+}
+
+.grphx-aw27-privacy-page .search-panel.active {
+  display: block;
+}
+
+.grphx-aw27-privacy-page .search-panel form {
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.grphx-aw27-privacy-page .search-panel input {
+  width: 100%;
+  padding: 14px 40px 14px 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--grphx-ink);
+  font-family: var(--grphx-font);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  color: var(--grphx-ink);
+  outline: none;
+}
+
+.grphx-aw27-privacy-page .search-close-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  font-family: var(--grphx-font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--grphx-muted);
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Editorial Stage (Breadcrumbs, Eyebrow, Heading, Meta)
+   ========================================================================== */
+.grphx-aw27-privacy-page .privacy-hero {
+  padding: 60px 40px 40px;
+  max-width: var(--grphx-reading-width);
+  margin: 0 auto;
+  width: 100%;
+}
+
+.grphx-aw27-privacy-page .breadcrumb-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--grphx-muted);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.grphx-aw27-privacy-page .breadcrumb-nav a {
+  color: var(--grphx-muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.grphx-aw27-privacy-page .breadcrumb-nav a:hover {
+  color: var(--grphx-ink);
+}
+
+.grphx-aw27-privacy-page .breadcrumb-separator {
+  color: var(--grphx-line);
+}
+
+.grphx-aw27-privacy-page .editorial-badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+  color: var(--grphx-ink);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.grphx-aw27-privacy-page h1.privacy-title {
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  line-height: 1.05;
+  margin: 0 0 16px;
+  text-transform: uppercase;
+  color: var(--grphx-ink);
+}
+
+.grphx-aw27-privacy-page .privacy-meta {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--grphx-muted);
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.grphx-aw27-privacy-page .privacy-divider {
+  height: 1px;
+  background: var(--grphx-line);
+  width: 100%;
+  margin-bottom: 40px;
+}
+
+/* ==========================================================================
+   Editorial Content Column (Narrow Reading Experience)
+   ========================================================================== */
+.grphx-aw27-privacy-page .privacy-content-wrapper {
+  max-width: var(--grphx-reading-width);
+  margin: 0 auto;
+  padding: 0 40px 60px;
+  width: 100%;
+}
+
+/* Neutralize default shopify-policy container wrapper styles & suppress duplicate title */
+.grphx-aw27-privacy-page .shopify-policy__container,
+.grphx-aw27-policy-page .shopify-policy__container {
+  max-width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.grphx-aw27-privacy-page .shopify-policy__title,
+.grphx-aw27-policy-page .shopify-policy__title,
+.grphx-aw27-privacy-page .privacy-body > h1:first-child,
+.grphx-aw27-privacy-page .shopify-policy__body > h1:first-child,
+.grphx-aw27-policy-page .privacy-body > h1:first-child,
+.grphx-aw27-policy-page .shopify-policy__body > h1:first-child {
+  display: none !important;
+}
+
+/* Typography for Policy Body / RTE */
+.grphx-aw27-privacy-page .privacy-body,
+.grphx-aw27-privacy-page .shopify-policy__body {
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--grphx-charcoal);
+  font-family: var(--grphx-font);
+}
+
+.grphx-aw27-privacy-page .privacy-body p,
+.grphx-aw27-privacy-page .shopify-policy__body p {
+  margin: 0 0 24px;
+  color: var(--grphx-body);
+}
+
+.grphx-aw27-privacy-page .privacy-body h2,
+.grphx-aw27-privacy-page .shopify-policy__body h2 {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--grphx-ink);
+  margin: 44px 0 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--grphx-subtle-line);
+}
+
+.grphx-aw27-privacy-page .privacy-body h2:first-child,
+.grphx-aw27-privacy-page .shopify-policy__body h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.grphx-aw27-privacy-page .privacy-body h3,
+.grphx-aw27-privacy-page .shopify-policy__body h3 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--grphx-ink);
+  margin: 28px 0 12px;
+}
+
+.grphx-aw27-privacy-page .privacy-body ul,
+.grphx-aw27-privacy-page .shopify-policy__body ul,
+.grphx-aw27-privacy-page .privacy-body ol,
+.grphx-aw27-privacy-page .shopify-policy__body ol {
+  margin: 0 0 24px 20px;
+  padding: 0;
+}
+
+.grphx-aw27-privacy-page .privacy-body li,
+.grphx-aw27-privacy-page .shopify-policy__body li {
+  margin-bottom: 10px;
+  color: var(--grphx-body);
+}
+
+.grphx-aw27-privacy-page .privacy-body strong,
+.grphx-aw27-privacy-page .shopify-policy__body strong {
+  color: var(--grphx-ink);
+  font-weight: 700;
+}
+
+.grphx-aw27-privacy-page .privacy-body a,
+.grphx-aw27-privacy-page .shopify-policy__body a {
+  color: var(--grphx-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.grphx-aw27-privacy-page .privacy-body a:hover,
+.grphx-aw27-privacy-page .shopify-policy__body a:hover {
+  opacity: 0.6;
+}
+
+/* Fallback Notice when body is not yet populated */
+.grphx-aw27-privacy-page .privacy-fallback-box {
+  padding: 30px;
+  border: 1px solid var(--grphx-line);
+  background: #ffffff;
+  margin: 20px 0 30px;
+}
+
+.grphx-aw27-privacy-page .privacy-fallback-box p {
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.grphx-aw27-privacy-page .privacy-fallback-box p:last-child {
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+   Back to Legal Navigation Block
+   ========================================================================== */
+.grphx-aw27-privacy-page .back-to-legal-section {
+  max-width: var(--grphx-reading-width);
+  margin: 0 auto;
+  padding: 30px 40px 60px;
+  width: 100%;
+  border-top: 1px solid var(--grphx-line);
+}
+
+.grphx-aw27-privacy-page .back-to-legal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--grphx-ink);
+  text-decoration: none;
+  padding: 14px 24px;
+  border: 1px solid var(--grphx-ink);
+  background: transparent;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.grphx-aw27-privacy-page .back-to-legal-link:hover {
+  background: var(--grphx-ink);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   AW27 Global Footer
+   ========================================================================== */
+.grphx-aw27-privacy-page footer {
+  margin-top: auto;
+  border-top: 1px solid var(--grphx-line);
+  padding: 50px 40px 30px;
+  background: var(--grphx-bg);
+}
+
+.grphx-aw27-privacy-page .footgrid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 40px;
+}
+
+.grphx-aw27-privacy-page .footcol h4 {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  margin: 0 0 16px;
+  color: var(--grphx-ink);
+  text-transform: uppercase;
+}
+
+.grphx-aw27-privacy-page .footcol p {
+  font-size: 13px;
+  color: var(--grphx-muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.grphx-aw27-privacy-page .footcol a {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--grphx-charcoal);
+  text-decoration: none;
+  margin-bottom: 10px;
+  letter-spacing: 0.5px;
+  transition: opacity 0.2s ease;
+}
+
+.grphx-aw27-privacy-page .footcol a:hover {
+  opacity: 0.6;
+}
+
+.grphx-aw27-privacy-page .footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 24px;
+  border-top: 1px solid var(--grphx-subtle-line);
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  color: var(--grphx-muted);
+}
+
+.grphx-aw27-privacy-page .footer-back-top {
+  background: transparent;
+  border: 0;
+  font-family: var(--grphx-font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--grphx-ink);
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.grphx-aw27-privacy-page .footer-back-top:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Responsive Adaptations
+   ========================================================================== */
+@media (max-width: 800px) {
+  .grphx-aw27-privacy-page header {
+    padding: 0 20px;
+  }
+
+  .grphx-aw27-privacy-page .privacy-hero {
+    padding: 45px 20px 30px;
+  }
+
+  .grphx-aw27-privacy-page .privacy-content-wrapper {
+    padding: 0 20px 40px;
+  }
+
+  .grphx-aw27-privacy-page .back-to-legal-section {
+    padding: 24px 20px 40px;
+  }
+
+  .grphx-aw27-privacy-page footer {
+    padding: 40px 20px 24px;
+  }
+
+  .grphx-aw27-privacy-page .footgrid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .grphx-aw27-privacy-page header {
+    height: 60px;
+    padding: 0 18px;
+  }
+
+  .grphx-aw27-privacy-page .header-right {
+    gap: 12px;
+  }
+
+  .grphx-aw27-privacy-page .header-right button span,
+  .grphx-aw27-privacy-page .header-right a span {
+    display: none !important;
+  }
+
+  .grphx-aw27-privacy-page .brand {
+    font-size: 21px;
+    letter-spacing: -1.3px;
+  }
+
+  .grphx-aw27-privacy-page .privacy-hero {
+    padding: 35px 18px 24px;
+  }
+
+  .grphx-aw27-privacy-page h1.privacy-title {
+    font-size: 34px;
+    letter-spacing: -1.4px;
+  }
+
+  .grphx-aw27-privacy-page .privacy-content-wrapper {
+    padding: 0 18px 35px;
+  }
+
+  .grphx-aw27-privacy-page .back-to-legal-section {
+    padding: 20px 18px 35px;
+  }
+
+  .grphx-aw27-privacy-page .back-to-legal-link {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .grphx-aw27-privacy-page .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}

@@ -1,0 +1,30 @@
+# Ignore standalone reference HTML files, backups, isolated theme copies, and archival campaign masters during Shopify CLI sync
+*.html
+*.backup
+.DS_Store
+backups/*
+isolated-themes/*
+assets/campaigns/*
+.agents/*
+.env*
+scratch/*
+
+.env.shopify
+.env.social
+tools/*
+
+# Additional non-theme local artifacts
+exports/*
+banner-update-20261127/*
+topwear-audit.vcTMx1/*
+topwear-fix.uj9DVt/*
+deploy/*
+*.py
+*.pdf
+*.zip
+*.db
+*.md
+*.jsonl
+__pycache__/*
+.dockerignore
+GRPHX_DTF_Roll_Files/*

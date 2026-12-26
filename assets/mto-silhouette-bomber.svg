@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="100%" height="100%">
+  <rect width="800" height="1000" fill="#141414"/>
+  <!-- Subtle Technical Grid Lines -->
+  <line x1="100" y1="100" x2="700" y2="100" stroke="#222222" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="100" y1="500" x2="700" y2="500" stroke="#222222" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="100" y1="900" x2="700" y2="900" stroke="#222222" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="400" y1="80" x2="400" y2="920" stroke="#222222" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <!-- Technical Labeling -->
+  <text x="50" y="70" fill="#666666" font-family="monospace, Arial" font-size="12" letter-spacing="2">GRPHX ARCHIVE // PATTERN STUDY 02</text>
+  <text x="750" y="70" text-anchor="end" fill="#666666" font-family="monospace, Arial" font-size="12" letter-spacing="2">SPEC: BOMBER // THERMAL SHIFT</text>
+  
+  <text x="50" y="940" fill="#888888" font-family="monospace, Arial" font-size="11" letter-spacing="1.5">CONCEPT STUDY — FINAL PRODUCT MAY DIFFER</text>
+  <text x="750" y="940" text-anchor="end" fill="#888888" font-family="monospace, Arial" font-size="11" letter-spacing="1.5">PROVISIONAL SILHOUETTE · SPEC TBC</text>
+
+  <!-- Bomber Silhouette Drawing -->
+  <g transform="translate(0, 70)" stroke="#e0e0dc" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Ribbed Low Flight Collar -->
+    <path d="M 345 220 C 370 200, 430 200, 455 220 L 445 250 C 425 240, 375 240, 355 250 Z" fill="#1d1d1d" stroke="#ffffff"/>
+    <!-- Collar Ribbing Details -->
+    <line x1="375" y1="210" x2="380" y2="242" stroke="#666666" stroke-width="1"/>
+    <line x1="400" y1="205" x2="400" y2="240" stroke="#666666" stroke-width="1"/>
+    <line x1="425" y1="210" x2="420" y2="242" stroke="#666666" stroke-width="1"/>
+
+    <!-- Left Dropped Shoulder & Barrel Sleeve -->
+    <path d="M 345 220 L 200 270 L 130 500 L 190 530 L 235 410 L 245 590" fill="#161616"/>
+    <!-- Sleeve Ribbed Cuff -->
+    <path d="M 130 500 L 115 540 L 175 565 L 190 530 Z" fill="#1f1f1f" stroke="#888888"/>
+
+    <!-- Right Dropped Shoulder & Barrel Sleeve -->
+    <path d="M 455 220 L 600 270 L 670 500 L 610 530 L 565 410 L 555 590" fill="#161616"/>
+    <!-- Sleeve Ribbed Cuff -->
+    <path d="M 670 500 L 685 540 L 625 565 L 610 530 Z" fill="#1f1f1f" stroke="#888888"/>
+
+    <!-- Left Sleeve Utility Pocket -->
+    <rect x="150" y="380" width="35" height="55" stroke="#888888" stroke-width="1.2" fill="#141414" transform="rotate(-15 150 380)"/>
+
+    <!-- Main Cropped Torso Body (Boxy Volume) -->
+    <path d="M 245 400 L 240 600 L 560 600 L 555 400 Z" fill="#1a1a1a" stroke="#ffffff"/>
+
+    <!-- Center Heavyweight Front Zipper -->
+    <line x1="400" y1="250" x2="400" y2="600" stroke="#ffffff" stroke-width="2.2"/>
+    <line x1="392" y1="250" x2="392" y2="600" stroke="#555555" stroke-width="1" stroke-dasharray="6 4"/>
+
+    <!-- Angled Welt Pockets -->
+    <line x1="285" y1="490" x2="350" y2="540" stroke="#ffffff" stroke-width="2"/>
+    <path d="M 285 490 L 295 500 L 360 550 L 350 540 Z" fill="#181818" stroke="#888888"/>
+
+    <line x1="515" y1="490" x2="450" y2="540" stroke="#ffffff" stroke-width="2"/>
+    <path d="M 515 490 L 505 500 L 440 550 L 450 540 Z" fill="#181818" stroke="#888888"/>
+
+    <!-- Thick Ribbed Waistband Band -->
+    <rect x="235" y="600" width="330" height="50" fill="#1d1d1d" stroke="#ffffff" stroke-width="1.8"/>
+    <!-- Waistband Ribbing Texture -->
+    <line x1="260" y1="600" x2="260" y2="650" stroke="#444444" stroke-width="1"/>
+    <line x1="300" y1="600" x2="300" y2="650" stroke="#444444" stroke-width="1"/>
+    <line x1="350" y1="600" x2="350" y2="650" stroke="#444444" stroke-width="1"/>
+    <line x1="400" y1="600" x2="400" y2="650" stroke="#444444" stroke-width="1"/>
+    <line x1="450" y1="600" x2="450" y2="650" stroke="#444444" stroke-width="1"/>
+    <line x1="500" y1="600" x2="500" y2="650" stroke="#444444" stroke-width="1"/>
+    <line x1="540" y1="600" x2="540" y2="650" stroke="#444444" stroke-width="1"/>
+
+    <!-- Technical Points -->
+    <circle cx="200" cy="270" r="3" fill="#ffffff"/>
+    <circle cx="600" cy="270" r="3" fill="#ffffff"/>
+    <circle cx="400" cy="250" r="3" fill="#ffffff"/>
+  </g>
+</svg>

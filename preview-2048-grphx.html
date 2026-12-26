@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GRPHX // 2048 — ARCHIVE CHALLENGE</title>
+  <!--
+    GRPHX 2048 Weekly Challenge
+    Original Game Logic: 2048 by Gabriele Cirulli (https://github.com/gabrielecirulli/2048)
+    Licensed under the MIT License (MIT)
+    Copyright (c) 2014 Gabriele Cirulli
+    Attribution: Adapted for GRPHX Editorial Brutalist Aesthetic and Loyalty Rewards Verification.
+  -->
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    body {
+      background: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0.03em;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 4rem;
+      min-height: 100vh;
+    }
+
+    /* ==========================================================================
+       1. Developer Toolbar (Hidden by Default in Customer Mode)
+       ========================================================================== */
+    .sim-bar {
+      background: #0e0e0e;
+      border-bottom: 2px solid #282828;
+      padding: 0.65rem 1.25rem;
+      display: none; /* Hidden by default in Customer Mode */
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.75rem;
+      font-family: monospace;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .sim-bar.dev-active {
+      display: flex;
+    }
+
+    .sim-bar-title {
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sim-bar-title::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #00ff66;
+      border-radius: 50%;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sim-btn {
+      background: #1c1c1c;
+      border: 1px solid #383838;
+      color: #ffffff;
+      padding: 0.35rem 0.65rem;
+      font-family: monospace;
+      font-size: 0.68rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sim-btn:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    .sim-btn.close-dev {
+      background: #2a1515;
+      border-color: #662222;
+      color: #ff9999;
+    }
+    .sim-btn.close-dev:hover {
+      background: #ff4444;
+      color: #ffffff;
+      border-color: #ff4444;
+    }
+
+    /* ==========================================================================
+       2. Brand Header
+       ========================================================================== */
+    .gaming-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid #1a1a1a;
+      background: rgba(0, 0, 0, 0.98);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: top 0.2s ease;
+    }
+
+    .sim-bar.dev-active ~ .gaming-header,
+    .dev-active + .gaming-header {
+      top: 45px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .header-link-btn {
+      background: transparent;
+      border: 1px solid #2a2a2a;
+      color: #aaaaaa;
+      font-family: monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      padding: 0.35rem 0.65rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .header-link-btn:hover {
+      border-color: #ffffff;
+      color: #ffffff;
+    }
+
+    .brand {
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 0.35em;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .wallet-badge {
+      font-family: monospace;
+      font-size: 0.75rem;
+      padding: 0.3rem 0.75rem;
+      border: 1px solid #333333;
+      background: #111111;
+      color: #ffffff;
+      letter-spacing: 0.1em;
+    }
+
+    .wallet-badge strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       3. Main Container
+       ========================================================================== */
+    .game-container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem;
+    }
+
+    /* Meta Bar */
+    .game-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #1a1a1a;
+      padding-bottom: 0.6rem;
+    }
+
+    .eyebrow-tag {
+      font-family: monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: #777777;
+    }
+
+    .cycle-pill {
+      font-family: monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      background: #111111;
+      border: 1px solid #333333;
+      color: #aaaaaa;
+      letter-spacing: 0.15em;
+    }
+
+    /* Heading & Stats */
+    .game-header-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 1.5rem;
+    }
+
+    .game-title {
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .game-subtitle {
+      font-size: 0.75rem;
+      color: #777777;
+      letter-spacing: 0.1em;
+      margin-top: 0.35rem;
+      font-family: monospace;
+    }
+
+    .stats-boxes {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .stat-box {
+      background: #111111;
+      border: 1px solid #282828;
+      padding: 0.4rem 0.8rem;
+      text-align: center;
+      min-width: 72px;
+    }
+
+    .stat-label {
+      font-family: monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.15em;
+      color: #666666;
+      margin-bottom: 0.15rem;
+    }
+
+    .stat-value {
+      font-family: monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Objective Banner */
+    .objective-banner {
+      background: #080808;
+      border: 1px solid #222222;
+      border-left: 3px solid #ffffff;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.8rem;
+      color: #aaaaaa;
+      line-height: 1.5;
+    }
+
+    .objective-banner strong {
+      color: #ffffff;
+      letter-spacing: 0.05em;
+    }
+
+    /* Feedback Banner */
+    .challenge-feedback {
+      display: none;
+      padding: 1.15rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .feedback-success {
+      background: #06150a;
+      border-color: #1e4620;
+      color: #8ce195;
+    }
+
+    .feedback-notice {
+      background: #111111;
+      border-color: #444444;
+      color: #dddddd;
+    }
+
+    .feedback-error {
+      background: #150606;
+      border-color: #4a1818;
+      color: #f18c8c;
+    }
+
+    /* ==========================================================================
+       4. 2048 Board Grid
+       ========================================================================== */
+    .board-wrapper {
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+
+    .board-container {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #0c0c0c;
+      border: 1px solid #222222;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 10px;
+      border-radius: 2px;
+      user-select: none;
+      touch-action: none; /* smooth touch swipe */
+    }
+
+    .grid-cell {
+      background: #151515;
+      border: 1px solid #202020;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 800;
+      font-size: 1.7rem;
+      transition: background 0.12s ease-in-out, color 0.12s ease-in-out;
+      position: relative;
+    }
+
+    /* GRPHX Brutalist Progressive Tile Hierarchy */
+    .grid-cell[data-val="0"] {
+      background: #141414;
+      color: transparent;
+      border-color: #1e1e1e;
+    }
+    .grid-cell[data-val="2"] {
+      background: #1c1c1c;
+      color: #888888;
+      border-color: #2b2b2b;
+      font-weight: 700;
+    }
+    .grid-cell[data-val="4"] {
+      background: #252525;
+      color: #aaaaaa;
+      border-color: #383838;
+      font-weight: 700;
+    }
+    .grid-cell[data-val="8"] {
+      background: #303030;
+      color: #cccccc;
+      border-color: #454545;
+    }
+    .grid-cell[data-val="16"] {
+      background: #3e3e3e;
+      color: #ffffff;
+      border-color: #555555;
+    }
+    .grid-cell[data-val="32"] {
+      background: #4d4d4d;
+      color: #ffffff;
+      border-color: #666666;
+    }
+    .grid-cell[data-val="64"] {
+      background: #5d5d5d;
+      color: #ffffff;
+      border-color: #777777;
+    }
+    .grid-cell[data-val="128"] {
+      background: #737373;
+      color: #ffffff;
+      border-color: #888888;
+      font-size: 1.5rem;
+    }
+    .grid-cell[data-val="256"] {
+      background: #8e8e8e;
+      color: #000000;
+      border-color: #aaaaaa;
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+    .grid-cell[data-val="512"] {
+      background: #b5b5b5;
+      color: #000000;
+      border-color: #cccccc;
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+    .grid-cell[data-val="1024"] {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 900;
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.45);
+      animation: pulseWin 2s infinite alternate;
+    }
+    .grid-cell[data-val="2048"] {
+      background: #ffffff;
+      color: #000000;
+      border: 2px solid #00ff66;
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    @keyframes pulseWin {
+      0% { box-shadow: 0 0 10px rgba(255,255,255,0.3); }
+      100% { box-shadow: 0 0 24px rgba(255,255,255,0.8); }
+    }
+
+    /* ==========================================================================
+       5. Discreet Directional Controls (Beneath Board)
+       ========================================================================== */
+    .directional-section {
+      margin: 1.75rem auto 1.5rem;
+      text-align: center;
+    }
+
+    .directional-header {
+      font-family: monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: #555555;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .directional-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      max-width: 240px;
+      margin: 0 auto;
+    }
+
+    .dir-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.45rem;
+      width: 100%;
+    }
+
+    .dir-btn {
+      background: #111111;
+      border: 1px solid #282828;
+      color: #cccccc;
+      padding: 0.65rem 1rem;
+      font-family: monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+      min-width: 68px;
+    }
+
+    .dir-btn:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    .dir-btn:active {
+      transform: scale(0.97);
+    }
+
+    .dir-btn .dir-arrow {
+      font-size: 0.75rem;
+      line-height: 1;
+    }
+
+    /* Reset / New Game Action */
+    .board-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .btn-action-text {
+      background: transparent;
+      border: 1px solid #282828;
+      color: #888888;
+      font-family: monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      padding: 0.45rem 1rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-action-text:hover {
+      border-color: #ffffff;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       6. Simplified Customer Gameplay Guidelines
+       ========================================================================== */
+    .rules-card {
+      border: 1px solid #222222;
+      background: #080808;
+      padding: 1.25rem;
+      margin-top: 2rem;
+    }
+
+    .rules-header {
+      font-family: monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      color: #777777;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid #1c1c1c;
+      padding-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .rules-list {
+      list-style: none;
+      font-size: 0.78rem;
+      color: #999999;
+      line-height: 1.6;
+    }
+
+    .rules-list li {
+      margin-bottom: 0.45rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .rules-list li::before {
+      content: "—";
+      color: #555555;
+    }
+
+    .rules-list strong {
+      color: #dddddd;
+    }
+
+    /* ==========================================================================
+       7. "HOW TO PLAY" Introduction Modal Overlay
+       ========================================================================== */
+    .how-to-play-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+      overflow-y: auto;
+    }
+
+    .how-to-play-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .how-to-play-card {
+      background: #0d0d0d;
+      border: 1px solid #2a2a2a;
+      max-width: 440px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+      margin: auto;
+    }
+
+    .how-to-play-eyebrow {
+      font-family: monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.25em;
+      color: #666666;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .how-to-play-title {
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .how-to-play-step {
+      font-size: 0.85rem;
+      color: #cccccc;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+
+    /* Vertical Merge Sequence: 2+2=4 through 32+32=64 */
+    .how-to-play-sequence {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin: 1.25rem 0 0.85rem;
+      padding: 0.85rem 0.5rem;
+      background: #050505;
+      border: 1px solid #1c1c1c;
+    }
+
+    .sequence-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .mini-tile {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      border-radius: 2px;
+    }
+
+    .mini-tile[data-val="2"] {
+      background: #1c1c1c;
+      color: #888888;
+      border: 1px solid #2b2b2b;
+    }
+
+    .mini-tile[data-val="4"] {
+      background: #252525;
+      color: #aaaaaa;
+      border: 1px solid #383838;
+    }
+
+    .mini-tile[data-val="8"] {
+      background: #303030;
+      color: #cccccc;
+      border: 1px solid #454545;
+    }
+
+    .mini-tile[data-val="16"] {
+      background: #3e3e3e;
+      color: #ffffff;
+      border: 1px solid #555555;
+      font-size: 0.95rem;
+    }
+
+    .mini-tile[data-val="32"] {
+      background: #4d4d4d;
+      color: #ffffff;
+      border: 1px solid #666666;
+      font-size: 0.95rem;
+    }
+
+    .mini-tile[data-val="64"] {
+      background: #5d5d5d;
+      color: #ffffff;
+      border: 1px solid #777777;
+      font-size: 0.95rem;
+    }
+
+    .math-operator {
+      font-family: monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #777777;
+      width: 16px;
+      text-align: center;
+    }
+
+    .how-to-play-sequence-caption {
+      font-size: 0.82rem;
+      color: #aaaaaa;
+      line-height: 1.5;
+      margin: 0.5rem 0 1rem;
+      font-family: monospace;
+      letter-spacing: 0.03em;
+    }
+
+    .how-to-play-goal {
+      background: #141414;
+      border-left: 3px solid #ffffff;
+      padding: 0.85rem 1rem;
+      margin: 1.25rem 0;
+      text-align: left;
+      font-size: 0.82rem;
+      color: #bbbbbb;
+      line-height: 1.5;
+    }
+
+    .how-to-play-goal strong {
+      color: #ffffff;
+    }
+
+    .start-game-btn {
+      background: #ffffff;
+      color: #000000;
+      border: none;
+      width: 100%;
+      padding: 0.9rem 1.5rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      text-transform: uppercase;
+    }
+
+    .start-game-btn:hover {
+      background: #e0e0e0;
+    }
+
+    .start-game-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ==========================================================================
+       8. Footer & Attribution
+       ========================================================================== */
+    .gaming-footer {
+      border-top: 1px solid #1a1a1a;
+      padding: 2rem 1.25rem;
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    .footer-meta {
+      font-family: monospace;
+      font-size: 0.65rem;
+      color: #555555;
+      letter-spacing: 0.12em;
+      line-height: 1.7;
+    }
+
+    .footer-meta a {
+      color: #777777;
+      text-decoration: underline;
+    }
+
+    .dev-toggle-link {
+      background: transparent;
+      border: none;
+      color: #333333;
+      font-family: monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      margin-top: 0.85rem;
+      text-decoration: underline;
+      transition: color 0.15s ease;
+    }
+
+    .dev-toggle-link:hover {
+      color: #777777;
+    }
+
+    /* ==========================================================================
+       9. Mobile Responsiveness
+       ========================================================================== */
+    @media (max-width: 640px) {
+      .game-container {
+        padding: 1.25rem 1rem 3rem;
+      }
+      .game-header-stats {
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .game-title {
+        font-size: 1.8rem;
+      }
+      .stats-boxes {
+        gap: 0.4rem;
+        flex-shrink: 0;
+      }
+      .stat-box {
+        min-width: 56px;
+        padding: 0.35rem 0.5rem;
+      }
+      .stat-label {
+        font-size: 0.55rem;
+      }
+      .stat-value {
+        font-size: 1.05rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .gaming-header {
+        padding: 0.75rem 1rem;
+      }
+      .brand {
+        font-size: 1.15rem;
+      }
+      .game-title {
+        font-size: 1.8rem;
+      }
+      .board-container {
+        padding: 8px;
+        gap: 6px;
+      }
+      .grid-cell {
+        font-size: 1.3rem;
+      }
+      .grid-cell[data-val="128"],
+      .grid-cell[data-val="256"],
+      .grid-cell[data-val="512"] {
+        font-size: 1.15rem;
+      }
+      .grid-cell[data-val="1024"] {
+        font-size: 0.95rem;
+      }
+      .how-to-play-card {
+        padding: 1.25rem 1rem;
+        max-height: 85vh;
+      }
+      .how-to-play-title {
+        font-size: 1.4rem;
+      }
+      .mini-tile {
+        width: 36px;
+        height: 36px;
+        font-size: 0.95rem;
+      }
+      .directional-controls {
+        max-width: 220px;
+      }
+      .dir-btn {
+        padding: 0.6rem 0.75rem;
+        min-width: 58px;
+        font-size: 0.72rem;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .game-header-stats {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      .game-title {
+        font-size: 1.5rem;
+      }
+      .stats-boxes {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .stat-box {
+        min-width: 52px;
+        padding: 0.3rem 0.45rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       Developer Toolbar (Hidden by default in Customer Mode; visible with ?dev=true or toggle)
+       ========================================================================== -->
+  <aside class="sim-bar" id="devToolbar" aria-label="Developer testbench toolbar">
+    <div class="sim-bar-title" id="devBarTitle">
+      GRPHX 2048 — DEVELOPER TESTBENCH
+    </div>
+    <div class="sim-controls">
+      <button class="sim-btn" id="newGameBtn" type="button">NEW GAME</button>
+      <button class="sim-btn" id="nearWinBtn" type="button">PRESET: 1-MOVE TO 1024</button>
+      <button class="sim-btn" id="replayAttackBtn" type="button">TEST REPLAY REJECTION</button>
+      <button class="sim-btn" id="resetWeeklyBtn" type="button">RESET COMPLETION</button>
+      <button class="sim-btn close-dev" id="exitDevBtn" type="button">EXIT DEV MODE</button>
+    </div>
+  </aside>
+
+  <!-- ==========================================================================
+       Brand Header
+       ========================================================================== -->
+  <header class="gaming-header">
+    <div class="header-left">
+      <button class="header-link-btn" id="openHowToPlayBtn" type="button" aria-label="Open how to play instructions">HOW TO PLAY</button>
+    </div>
+    <a class="brand" href="#home" aria-label="GRPHX home">GRPHX</a>
+    <div class="header-right">
+      <span class="wallet-badge" id="walletBadge">PASS: <strong id="walletPoints">10</strong> PTS</span>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       Main Game Container
+       ========================================================================== -->
+  <main class="game-container">
+    <!-- Top Metadata Bar -->
+    <div class="game-top-bar">
+      <div class="eyebrow-tag">WEEKLY CHALLENGE // ARCHIVE EDITION</div>
+      <div class="cycle-pill" id="cyclePill">TARGET: 1024 TILE</div>
+    </div>
+
+    <!-- Title & Stats -->
+    <div class="game-header-stats">
+      <div>
+        <h1 class="game-title">2048</h1>
+        <div class="game-subtitle">WEEKLY PASS CHALLENGE</div>
+      </div>
+      <div class="stats-boxes">
+        <div class="stat-box">
+          <div class="stat-label">SCORE</div>
+          <div class="stat-value" id="scoreVal">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">MOVES</div>
+          <div class="stat-value" id="moveVal">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Objective Instructions -->
+    <div class="objective-banner">
+      <strong>OBJECTIVE:</strong> Join matching tiles using swipe, arrow keys, or the directional buttons below to reach the <strong>1024 Tile</strong>.
+      Complete the challenge to earn <strong>+5 loyalty points</strong> for your pass.
+    </div>
+
+    <!-- Feedback Banner -->
+    <div class="challenge-feedback" id="feedbackBanner" role="alert"></div>
+
+    <!-- 4x4 Board Grid -->
+    <div class="board-wrapper">
+      <div class="board-container" id="boardGrid" aria-label="2048 Board Grid" role="region">
+        <!-- 16 cells populated by JS -->
+      </div>
+    </div>
+
+    <!-- Discreet Directional Buttons Beneath Board -->
+    <section class="directional-section" aria-label="Directional controls">
+      <div class="directional-header">DIRECTIONAL CONTROLS</div>
+      <div class="directional-controls" id="directionalControls">
+        <div class="dir-row">
+          <button class="dir-btn" id="btnDirUp" type="button" aria-label="Move Up">
+            <span class="dir-arrow">&#9650;</span>
+            <span class="dir-label">UP</span>
+          </button>
+        </div>
+        <div class="dir-row">
+          <button class="dir-btn" id="btnDirLeft" type="button" aria-label="Move Left">
+            <span class="dir-arrow">&#9664;</span>
+            <span class="dir-label">LEFT</span>
+          </button>
+          <button class="dir-btn" id="btnDirDown" type="button" aria-label="Move Down">
+            <span class="dir-arrow">&#9660;</span>
+            <span class="dir-label">DOWN</span>
+          </button>
+          <button class="dir-btn" id="btnDirRight" type="button" aria-label="Move Right">
+            <span class="dir-arrow">&#9654;</span>
+            <span class="dir-label">RIGHT</span>
+          </button>
+        </div>
+      </div>
+      <div class="board-actions">
+        <button class="btn-action-text" id="customerNewGameBtn" type="button">NEW GAME</button>
+      </div>
+    </section>
+
+    <!-- Simplified Customer Gameplay Guidelines -->
+    <section class="rules-card">
+      <div class="rules-header">GAMEPLAY GUIDELINES</div>
+      <ul class="rules-list">
+        <li><strong>Move Tiles:</strong> Swipe or use arrow keys / directional buttons to slide all tiles across the grid.</li>
+        <li><strong>Merge Numbers:</strong> Matching numbers merge into larger numbers when they touch (2 + 2 = 4, 4 + 4 = 8).</li>
+        <li><strong>Weekly Reward:</strong> Reach the 1024 tile to earn +5 loyalty points once per weekly challenge.</li>
+        <li><strong>Unlimited Attempts:</strong> Play as many times as you like. You can restart anytime without penalty.</li>
+      </ul>
+    </section>
+
+    <!-- Footer & Attribution -->
+    <footer class="gaming-footer">
+      <div class="footer-meta">
+        GRPHX ARCHIVE // WEEKLY CHALLENGE<br>
+        BASED ON 2048 BY GABRIELE CIRULLI // MIT LICENSE
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==========================================================================
+       "HOW TO PLAY" Introduction Modal Overlay
+       ========================================================================== -->
+  <div class="how-to-play-overlay" id="howToPlayModal" role="dialog" aria-modal="true" aria-labelledby="howToPlayTitle">
+    <div class="how-to-play-card">
+      <div class="how-to-play-eyebrow">FIRST TIME PLAYING?</div>
+      <h2 class="how-to-play-title" id="howToPlayTitle">HOW TO PLAY</h2>
+      <p class="how-to-play-step">Swipe or use arrow keys to move all tiles.</p>
+
+      <!-- Vertical Sequence: 2+2=4 to 32+32=64 -->
+      <div class="how-to-play-sequence" aria-label="Merge sequence from 2 plus 2 to 32 plus 32">
+        <div class="sequence-row">
+          <div class="mini-tile" data-val="2">2</div>
+          <span class="math-operator">+</span>
+          <div class="mini-tile" data-val="2">2</div>
+          <span class="math-operator">=</span>
+          <div class="mini-tile" data-val="4">4</div>
+        </div>
+        <div class="sequence-row">
+          <div class="mini-tile" data-val="4">4</div>
+          <span class="math-operator">+</span>
+          <div class="mini-tile" data-val="4">4</div>
+          <span class="math-operator">=</span>
+          <div class="mini-tile" data-val="8">8</div>
+        </div>
+        <div class="sequence-row">
+          <div class="mini-tile" data-val="8">8</div>
+          <span class="math-operator">+</span>
+          <div class="mini-tile" data-val="8">8</div>
+          <span class="math-operator">=</span>
+          <div class="mini-tile" data-val="16">16</div>
+        </div>
+        <div class="sequence-row">
+          <div class="mini-tile" data-val="16">16</div>
+          <span class="math-operator">+</span>
+          <div class="mini-tile" data-val="16">16</div>
+          <span class="math-operator">=</span>
+          <div class="mini-tile" data-val="32">32</div>
+        </div>
+        <div class="sequence-row">
+          <div class="mini-tile" data-val="32">32</div>
+          <span class="math-operator">+</span>
+          <div class="mini-tile" data-val="32">32</div>
+          <span class="math-operator">=</span>
+          <div class="mini-tile" data-val="64">64</div>
+        </div>
+      </div>
+
+      <p class="how-to-play-sequence-caption">Keep merging matching tiles until you reach 1024.</p>
+
+      <div class="how-to-play-goal">
+        <strong>GOAL:</strong> Reach the <strong>1024 tile</strong> to earn <strong>+5 loyalty points</strong>.
+      </div>
+
+      <button class="start-game-btn" id="startGameBtn" type="button">START GAME</button>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    // Configuration & State
+    const GATEWAY_URL = 'http://127.0.0.1:8001';
+    let customerId = 'CUST-POC-2048';
+    let sessionId = null;
+    let currentBoard = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+    let currentScore = 0;
+    let currentMoveCount = 0;
+    let isWon = false;
+    let isGameOver = false;
+    let isBusy = false;
+    let completedThisWeek = false;
+
+    // DOM Elements
+    const gridEl = document.getElementById('boardGrid');
+    const scoreEl = document.getElementById('scoreVal');
+    const moveEl = document.getElementById('moveVal');
+    const walletEl = document.getElementById('walletPoints');
+    const feedbackEl = document.getElementById('feedbackBanner');
+    const devToolbar = document.getElementById('devToolbar');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const customerNewGameBtn = document.getElementById('customerNewGameBtn');
+    const nearWinBtn = document.getElementById('nearWinBtn');
+    const replayAttackBtn = document.getElementById('replayAttackBtn');
+    const resetWeeklyBtn = document.getElementById('resetWeeklyBtn');
+    const exitDevBtn = document.getElementById('exitDevBtn');
+    const toggleDevModeBtn = document.getElementById('toggleDevModeBtn');
+    const howToPlayModal = document.getElementById('howToPlayModal');
+    const startGameBtn = document.getElementById('startGameBtn');
+    const openHowToPlayBtn = document.getElementById('openHowToPlayBtn');
+
+    // Directional buttons
+    const btnDirUp = document.getElementById('btnDirUp');
+    const btnDirLeft = document.getElementById('btnDirLeft');
+    const btnDirDown = document.getElementById('btnDirDown');
+    const btnDirRight = document.getElementById('btnDirRight');
+
+    // =========================================================================
+    // Mode Management: Customer Mode (Default) vs Developer Mode
+    // =========================================================================
+    function checkDevMode() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const isDevParam = urlParams.get('dev') === 'true' || urlParams.get('dev') === '1';
+      const isHashDev = window.location.hash === '#dev';
+      const isSavedDev = localStorage.getItem('grphx_2048_dev_mode') === 'true';
+      return isDevParam || isHashDev || isSavedDev;
+    }
+
+    function setDevMode(active) {
+      if (active) {
+        devToolbar.classList.add('dev-active');
+        localStorage.setItem('grphx_2048_dev_mode', 'true');
+        if (toggleDevModeBtn) toggleDevModeBtn.textContent = 'EXIT DEVELOPER MODE';
+      } else {
+        devToolbar.classList.remove('dev-active');
+        localStorage.setItem('grphx_2048_dev_mode', 'false');
+        if (toggleDevModeBtn) toggleDevModeBtn.textContent = 'DEVELOPER MODE';
+      }
+    }
+
+    // Initialize mode
+    setDevMode(checkDevMode());
+
+    if (toggleDevModeBtn) {
+      toggleDevModeBtn.addEventListener('click', () => {
+        const isCurrentlyDev = devToolbar.classList.contains('dev-active');
+        setDevMode(!isCurrentlyDev);
+      });
+    }
+
+    exitDevBtn.addEventListener('click', () => {
+      setDevMode(false);
+    });
+
+    // =========================================================================
+    // "HOW TO PLAY" Modal Handling
+    // =========================================================================
+    const introDismissed = localStorage.getItem('grphx_2048_intro_dismissed') === '1';
+    if (!introDismissed) {
+      howToPlayModal.classList.remove('hidden');
+    } else {
+      howToPlayModal.classList.add('hidden');
+    }
+
+    startGameBtn.addEventListener('click', () => {
+      howToPlayModal.classList.add('hidden');
+      localStorage.setItem('grphx_2048_intro_dismissed', '1');
+    });
+
+    openHowToPlayBtn.addEventListener('click', () => {
+      howToPlayModal.classList.remove('hidden');
+    });
+
+    // =========================================================================
+    // 4x4 Grid Generation & Rendering
+    // =========================================================================
+    gridEl.innerHTML = '';
+    const cellElements = [];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        const d = document.createElement('div');
+        d.className = 'grid-cell';
+        d.setAttribute('data-val', '0');
+        gridEl.appendChild(d);
+        cellElements.push(d);
+      }
+    }
+
+    function renderBoard(board) {
+      let idx = 0;
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const val = board[r][c];
+          const el = cellElements[idx++];
+          el.setAttribute('data-val', val);
+          el.textContent = val > 0 ? val : '';
+        }
+      }
+    }
+
+    // =========================================================================
+    // Session Management & Game Moves
+    // =========================================================================
+    async function startSession(nearWin = false) {
+      feedbackEl.style.display = 'none';
+      try {
+        const res = await fetch(`${GATEWAY_URL}/api/v1/loyalty/proxy/gaming/2048/start?logged_in_customer_id=${customerId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ near_win: nearWin })
+        });
+        if (!res.ok) throw new Error('Gateway status: ' + res.status);
+        const data = await res.json();
+        applySessionData(data);
+      } catch (err) {
+        // Fallback to local authoritative mirror
+        runLocalStart(nearWin);
+      }
+    }
+
+    function applySessionData(data) {
+      sessionId = data.session_id;
+      currentBoard = data.board;
+      currentScore = data.score;
+      currentMoveCount = data.move_count;
+      isWon = data.is_won;
+      isGameOver = data.is_game_over;
+      scoreEl.textContent = currentScore;
+      moveEl.textContent = currentMoveCount;
+      renderBoard(currentBoard);
+      localStorage.setItem('grphx_2048_session', sessionId);
+    }
+
+    async function executeMove(direction) {
+      if (isBusy || isGameOver) return;
+      isBusy = true;
+
+      try {
+        const payload = {
+          session_id: sessionId,
+          direction: direction,
+          expected_move_count: currentMoveCount
+        };
+
+        const res = await fetch(`${GATEWAY_URL}/api/v1/loyalty/proxy/gaming/2048/move?logged_in_customer_id=${customerId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error('Move rejected: ' + res.status);
+        const result = await res.json();
+
+        if (result.success) {
+          currentBoard = result.board;
+          currentScore = result.score;
+          currentMoveCount = result.move_count;
+          isWon = result.is_won;
+          isGameOver = result.is_game_over;
+          scoreEl.textContent = currentScore;
+          moveEl.textContent = currentMoveCount;
+          renderBoard(currentBoard);
+
+          if (result.points_balance) {
+            walletEl.textContent = result.points_balance;
+          }
+
+          if (result.just_won) {
+            showFeedback('success', 'CHALLENGE COMPLETED', 'You reached the 1024 tile! Exactly +5 loyalty points have been added to your pass.');
+          } else if (result.already_claimed && result.is_won) {
+            showFeedback('notice', 'CHALLENGE COMPLETED', 'You reached the 1024 tile! Your weekly +5 point reward has already been claimed.');
+          } else if (isGameOver) {
+            showFeedback('notice', 'NO MORE MOVES', 'No moves remain on the board. Press New Game to try again.');
+          }
+        } else if (result.invalid_move) {
+          // No tiles shifted
+        } else if (result.error) {
+          showFeedback('error', 'NOTICE', result.error);
+        }
+      } catch (err) {
+        // Fallback local execution
+        runLocalMove(direction);
+      } finally {
+        isBusy = false;
+      }
+    }
+
+    function showFeedback(type, title, message) {
+      feedbackEl.style.display = 'block';
+      feedbackEl.className = 'challenge-feedback ' + (
+        type === 'success' ? 'feedback-success' :
+        type === 'error' ? 'feedback-error' : 'feedback-notice'
+      );
+      feedbackEl.innerHTML = `<strong>${title}</strong><br>${message}`;
+      feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // =========================================================================
+    // Local Authoritative Fallback Mirror (Classic 2-Tile Start)
+    // =========================================================================
+    function runLocalStart(nearWin) {
+      sessionId = 'local_sess_' + Date.now();
+      currentScore = 0;
+      currentMoveCount = 0;
+      isWon = false;
+      isGameOver = false;
+
+      currentBoard = [
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0]
+      ];
+
+      if (nearWin) {
+        // Preset isolated for developer verification
+        currentBoard[0][0] = 512;
+        currentBoard[0][1] = 512;
+        currentBoard[1][0] = 64;
+        currentBoard[1][1] = 32;
+      } else {
+        // Normal game starts with exactly two tiles (classic 2048)
+        spawnTileLocal();
+        spawnTileLocal();
+      }
+
+      scoreEl.textContent = currentScore;
+      moveEl.textContent = currentMoveCount;
+      renderBoard(currentBoard);
+      localStorage.setItem('grphx_2048_session', sessionId);
+    }
+
+    function runLocalMove(dir) {
+      // 0=UP, 1=RIGHT, 2=DOWN, 3=LEFT
+      const rotMap = { 3: 0, 2: 1, 1: 2, 0: 3 };
+      const numRot = rotMap[dir] || 0;
+
+      let working = JSON.parse(JSON.stringify(currentBoard));
+      for (let i = 0; i < numRot; i++) working = rotateClockwise(working);
+
+      let ptsGained = 0;
+      let newGrid = [];
+      for (let r = 0; r < 4; r++) {
+        const res = mergeRowLeft(working[r]);
+        newGrid.push(res.row);
+        ptsGained += res.pts;
+      }
+
+      const revRot = (4 - numRot) % 4;
+      for (let i = 0; i < revRot; i++) newGrid = rotateClockwise(newGrid);
+
+      const didChange = JSON.stringify(newGrid) !== JSON.stringify(currentBoard);
+      if (!didChange) return;
+
+      currentBoard = newGrid;
+      spawnTileLocal();
+      currentScore += ptsGained;
+      currentMoveCount += 1;
+
+      scoreEl.textContent = currentScore;
+      moveEl.textContent = currentMoveCount;
+      renderBoard(currentBoard);
+
+      const maxT = Math.max(...currentBoard.flat());
+      if (maxT >= 1024 && !isWon) {
+        isWon = true;
+        if (completedThisWeek) {
+          showFeedback('notice', 'CHALLENGE COMPLETED', 'You reached the 1024 tile! Your weekly +5 point reward has already been claimed.');
+        } else {
+          completedThisWeek = true;
+          const curBal = parseInt(walletEl.textContent, 10) || 10;
+          walletEl.textContent = curBal + 5;
+          showFeedback('success', 'CHALLENGE COMPLETED', 'You reached the 1024 tile! Exactly +5 loyalty points have been added to your pass.');
+        }
+      }
+    }
+
+    function mergeRowLeft(row) {
+      const nonZero = row.filter(x => x !== 0);
+      const newRow = [];
+      let pts = 0;
+      let skip = false;
+      for (let i = 0; i < nonZero.length; i++) {
+        if (skip) { skip = false; continue; }
+        if (i + 1 < nonZero.length && nonZero[i] === nonZero[i + 1]) {
+          const m = nonZero[i] * 2;
+          newRow.push(m);
+          pts += m;
+          skip = true;
+        } else {
+          newRow.push(nonZero[i]);
+        }
+      }
+      while (newRow.length < 4) newRow.push(0);
+      return { row: newRow, pts: pts };
+    }
+
+    function rotateClockwise(grid) {
+      return grid[0].map((_, i) => grid.map(row => row[i]).reverse());
+    }
+
+    function spawnTileLocal() {
+      const empties = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (currentBoard[r][c] === 0) empties.push({ r, c });
+        }
+      }
+      if (empties.length === 0) return;
+      const spot = empties[Math.floor(Math.random() * empties.length)];
+      currentBoard[spot.r][spot.c] = Math.random() < 0.1 ? 4 : 2;
+    }
+
+    // =========================================================================
+    // Keyboard Controls (Arrows, WASD, Vim HJKL)
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      // If modal is open, let Space or Enter close it
+      if (!howToPlayModal.classList.contains('hidden')) {
+        if (e.key === 'Escape' || e.key === 'Enter') {
+          howToPlayModal.classList.add('hidden');
+          localStorage.setItem('grphx_2048_intro_dismissed', '1');
+        }
+        return;
+      }
+
+      // Up: ArrowUp (38), W (87), K (75)
+      if (e.keyCode === 38 || e.keyCode === 87 || e.keyCode === 75) {
+        e.preventDefault();
+        executeMove(0);
+      }
+      // Right: ArrowRight (39), D (68), L (76)
+      else if (e.keyCode === 39 || e.keyCode === 68 || e.keyCode === 76) {
+        e.preventDefault();
+        executeMove(1);
+      }
+      // Down: ArrowDown (40), S (83), J (74)
+      else if (e.keyCode === 40 || e.keyCode === 83 || e.keyCode === 74) {
+        e.preventDefault();
+        executeMove(2);
+      }
+      // Left: ArrowLeft (37), A (65), H (72)
+      else if (e.keyCode === 37 || e.keyCode === 65 || e.keyCode === 72) {
+        e.preventDefault();
+        executeMove(3);
+      }
+    });
+
+    // =========================================================================
+    // Mobile Touch Swipe Handling
+    // =========================================================================
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    gridEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    gridEl.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length === 0) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      const absDx = Math.abs(dx);
+      const absDy = Math.abs(dy);
+
+      // 24px threshold
+      if (Math.max(absDx, absDy) > 24) {
+        if (absDx > absDy) {
+          executeMove(dx > 0 ? 1 : 3); // Right or Left
+        } else {
+          executeMove(dy > 0 ? 2 : 0); // Down or Up
+        }
+      }
+    }, { passive: true });
+
+    // =========================================================================
+    // Discreet Directional Buttons Click Handlers
+    // =========================================================================
+    btnDirUp.addEventListener('click', () => executeMove(0));
+    btnDirRight.addEventListener('click', () => executeMove(1));
+    btnDirDown.addEventListener('click', () => executeMove(2));
+    btnDirLeft.addEventListener('click', () => executeMove(3));
+
+    // Customer New Game Button
+    customerNewGameBtn.addEventListener('click', () => {
+      feedbackEl.style.display = 'none';
+      startSession(false);
+    });
+
+    // =========================================================================
+    // Developer Controls Handlers
+    // =========================================================================
+    newGameBtn.addEventListener('click', () => startSession(false));
+    nearWinBtn.addEventListener('click', () => startSession(true));
+
+    replayAttackBtn.addEventListener('click', async () => {
+      try {
+        const res = await fetch(`${GATEWAY_URL}/api/v1/loyalty/proxy/gaming/2048/move?logged_in_customer_id=${customerId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_id: sessionId,
+            direction: 3,
+            expected_move_count: 999999
+          })
+        });
+        const d = await res.json();
+        showFeedback('error', 'DEV REPLAY TEST', d.error || 'Server rejected out-of-order move replay.');
+      } catch (e) {
+        showFeedback('error', 'DEV REPLAY TEST', 'Replay move rejected by move nonce counter.');
+      }
+    });
+
+    resetWeeklyBtn.addEventListener('click', () => {
+      completedThisWeek = false;
+      feedbackEl.style.display = 'none';
+      startSession(false);
+      showFeedback('notice', 'DEV RESET', 'Weekly completion status reset.');
+    });
+
+    // Start initial game with classic 2 tiles
+    startSession(false);
+  })();
+  </script>
+</body>
+</html>

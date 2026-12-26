@@ -1,0 +1,132 @@
+{%- if page.handle == 'shipping-delivery' or page.handle == 'shipping' or page.handle == 'shipping-policy' or page.handle == 'shipping-and-delivery' -%}
+  {% render 'grphx-aw27-shipping-page' %}
+{%- elsif page.handle == 'returns-exchanges' -%}
+  {% render 'grphx-aw27-returns-page' %}
+{%- elsif page.handle == 'legal' or page.handle == 'legal-policies' or page.handle == 'policies' or page.handle == 'legal-and-policies' -%}
+  {% render 'grphx-aw27-legal-page' %}
+{%- elsif page.handle == 'privacy-policy' or page.handle == 'privacy' -%}
+  {% render 'grphx-aw27-privacy-page' %}
+{%- else -%}
+<div class="section__m-page spacing spacing-xs gradient"
+  style="--padding-top: {{ section.settings.padding_top }}px;
+    --padding-bottom: {{ section.settings.padding_bottom }}px;
+    --padding-top-xs: {{ section.settings.padding_top_mobile }}px;
+    --padding-bottom-xs: {{ section.settings.padding_bottom_mobile }}px;"
+>
+  <div class="{{ section.settings.section_width }} m-auto" {% if section.settings.section_width == 'customized-width' %}style="--page-width: {{ section.settings.customize_width }}px;"{% endif %}>
+    <div class="p-w__header p-w__header--nogap">
+      <div class="p-w__header--wrapper left">
+        {% render 'breadcrumb',
+          padding_top: '0.5rem',
+          padding_bottom: '0.5rem',
+          alignment: 'start'
+        %}
+        <h1 class="p-w__heading p-w__heading--page f-bold heading-size-medium m-0{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">{{ page.title | escape }}</h1>
+      </div>
+    </div>
+    <div class="p-w__content">
+      <div class="rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
+        {{ page.content
+          | replace: "We Don't Do Discounts.", "No Fake MRP."
+          | replace: ">Quality.</span>", ">First.</span>"
+          | replace: "We Do <span", "Form <span"
+          | replace: "We'd rather lose a sale than compromise on quality. If you're looking for discounts, we're not your brand. But if you're looking for a tee that gets better with every wash - welcome home.", "No fake MRP. No endless sale. Honest pricing, heavyweight fabric, form first."
+          | replace: 'line-height: 1.2;">0%</p>', 'line-height: 1.2;">330</p>'
+          | replace: '>Discounts. Ever.</p>', '>GSM Heavyweight</p>'
+          | replace: 'Pay when you receive. Trust goes both ways.', 'Full COD up to ₹1,599. COD orders above ₹1,599 need a 10% advance to confirm dispatch; balance on delivery.'
+          | replace: 'UPI, cards, wallets - all 100% encrypted via Shopify.', 'Checkout is powered by Shiprocket (Fastrr).'
+          | replace: 'No discounts. No gimmicks. Just premium streetwear built to last.', 'No fake MRP. No endless sale. Honest pricing, heavyweight fabric, form first.'
+          | replace: '7-Day Returns', '7-Day Size Exchange'
+          | replace: 'Not happy? Return within 7 days. No questions asked.', 'Wrong size? Exchange within 7 days. Item must be unused, with tags on. Reverse pickup is ₹100. One exchange per order.'
+          | replace: 'Not happy? Return or exchange within 7 days. No questions asked.', 'Wrong size? Exchange within 7 days. Item must be unused, with tags on. Reverse pickup is ₹100. One exchange per order.'
+          | replace: 'No questions asked.', ''
+          | replace: 'dmpfrog@gmail.com', 'grphx.shop@gmail.com'
+          | replace: 'grphx.in@gmail.com', 'grphx.shop@gmail.com'
+        }}
+      </div>
+    </div>
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.main-page.name",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+  {
+    "type": "select",
+    "id": "section_width",
+    "options": [
+    {
+      "value": "full-width",
+      "label": "t:sections.all.section_width.options__1"
+    },
+    {
+      "value": "page-width",
+      "label": "t:sections.all.section_width.options__2"
+    },
+    {
+      "value": "customized-width",
+      "label": "t:sections.all.section_width.options__3"
+    }],
+    "default": "customized-width",
+    "label": "t:sections.all.section_width.label"
+  },
+  {
+    "type": "range",
+    "id": "customize_width",
+    "min": 1000,
+    "max": 1800,
+    "step": 50,
+    "default": 1400,
+    "unit": "px",
+    "label": "t:sections.all.customize_width.label"
+  },
+  {
+    "type": "header",
+    "content": "t:sections.all.padding.section_padding_heading"
+  },
+  {
+    "type": "range",
+    "id": "padding_top",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "unit": "px",
+    "label": "t:sections.all.padding.padding_top",
+    "default": 36
+  },
+  {
+    "type": "range",
+    "id": "padding_bottom",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "unit": "px",
+    "label": "t:sections.all.padding.padding_bottom",
+    "default": 36
+  },
+  {
+    "type": "range",
+    "id": "padding_top_mobile",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "unit": "px",
+    "label": "t:sections.all.padding.padding_top_mobile",
+    "default": 0
+  },
+  {
+    "type": "range",
+    "id": "padding_bottom_mobile",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "unit": "px",
+    "label": "t:sections.all.padding.padding_bottom_mobile",
+    "default": 0
+  }]
+}
+{% endschema %}

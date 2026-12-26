@@ -1,0 +1,170 @@
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}">
+  <head>
+    {% render 'faq-schema' %}
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#111111">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    {%- unless settings.type_header_font.system? and settings.type_body_font.system? -%}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    {%- endunless -%}
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+    <title>
+      {%- if request.path contains '/collections/oversized-tees' -%}
+        Tees
+      {%- elsif request.path contains '/collections/bottoms' -%}
+        Bottoms
+      {%- else -%}
+        {%- if request.page_type == 'collection' and collection.handle == 'all' -%}
+          Shop All Streetwear &ndash; GRPHX | Premium Oversized Tees India
+          {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+        {%- elsif request.page_type == 'collection' and collection.handle == 'regular-tees' -%}
+          Regular Fit T-Shirts &ndash; Buy Online | GRPHX India
+          {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+        {%- else -%}
+          {{ page_title | strip_newlines | strip }}
+          {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+          {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+          {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+        {%- endif -%}
+      {%- endif -%}
+    </title>
+
+    {%- liquid
+      if request.page_type == 'index'
+        assign seo_description = 'GRPHX — THE RESET. Independent Indian heavyweight streetwear label crafting 240–330 GSM oversized tees, wide-leg trackpants, and considered silhouettes.'
+      elsif request.page_type == 'product' and product.description != blank
+        assign seo_description = product.description | strip_html | truncate: 160 | escape
+      elsif page_description != blank
+        assign seo_description = page_description | escape
+      else
+        assign seo_description = shop.description | default: shop.name | escape
+      endif
+    -%}
+    {% if seo_description != blank %}
+      <meta name="description" content="{{ seo_description }}">
+    {% endif %}
+
+    {% render 'meta-tags' %}
+    {% render 'seo-schema' %}
+    <link rel="alternate" hreflang="en-in" href="{{ canonical_url }}" />
+    <link rel="alternate" hreflang="x-default" href="{{ canonical_url }}" />
+    {% render 'global-style' %}
+    {{ content_for_header }}
+    {{ 'vendor.css' | asset_url | stylesheet_tag }}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script>
+    {%- if settings.animations_reveal_on_scroll -%}
+      <script src="{{ 'animations.js' | asset_url }}" defer="defer"></script>
+    {%- endif -%}
+
+    {% render 'global-script' %}
+    {% render 'sr-checkout' %}
+    {{ "grphx-design-system.css" | asset_url | stylesheet_tag }}
+  </head>
+  <body class="page-{{ request.page_type | replace: 'customers/', '' }} gradient {{ settings.text_size | prepend: 'text-size main-text-' }} {{ settings.heading_size | prepend: 'heading-size main-heading-' }}{% if settings.enable_animated_cursor and settings.animated_cursor_style == 'following' %} cursor-fixed__show{% endif %}{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
+    <a class="skip-to-content-link button visually-hidden" href="#MainContent">
+      {{ "accessibility.skip_to_text" | t }}
+    </a>
+    {% render 'preload-screen' %}
+    {%- if settings.enable_animated_cursor -%}
+      {% render 'cursor-fixed', style_cursor: settings.animated_cursor_style %}
+    {%- endif -%}
+    {%- assign is_hardware_product = false -%}
+    {%- if request.page_type == "page" and page.content contains "HUMAN HARDWARE ·" and page.content contains "gx-gallery-shell" -%}
+      {%- assign is_hardware_product = true -%}
+    {%- endif -%}
+    {%- assign is_aw27_standalone = false -%}
+    {%- if page.handle == "human-hardware" or is_hardware_product -%}
+      {%- assign is_aw27_standalone = true -%}
+    {%- endif -%}
+    {%- if template.suffix == 'shipping-delivery' or template.suffix == 'shipping' or template.suffix == 'shipping-and-delivery' or template.suffix == 'shipping-policy' or template.suffix == 'returns-exchanges' or template.suffix == 'legal' or template.suffix == 'legal-policies' or template.suffix == 'policies' or template.suffix == 'privacy-policy' -%}
+      {%- assign is_aw27_standalone = true -%}
+    {%- elsif page.handle == 'shipping-delivery' or page.handle == 'shipping' or page.handle == 'shipping-and-delivery' or page.handle == 'shipping-policy' or page.handle == 'returns-exchanges' or page.handle == 'legal' or page.handle == 'legal-policies' or page.handle == 'policies' or page.handle == 'legal-and-policies' or page.handle == 'privacy-policy' or page.handle == 'privacy' -%}
+      {%- assign is_aw27_standalone = true -%}
+    {%- elsif request.page_type == 'policy' or template.name == 'policy' -%}
+      {%- assign is_aw27_standalone = true -%}
+    {%- elsif request.page_type == 'index' or template.name == 'index' -%}
+      {%- assign is_aw27_standalone = true -%}
+    {%- endif -%}
+
+    {%- unless is_aw27_standalone -%}
+      {% sections 'header-group' %}
+    {%- endunless -%}
+    <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
+      {%- if request.page_type == 'index' -%}
+        {%- comment -%} Header already has H1 with logo — this p keeps the text accessible for SEO without creating a duplicate H1 {%- endcomment -%}
+        <p class="visually-hidden">GRPHX — Premium Heavyweight Streetwear &amp; Oversized Tees India</p>
+      {%- elsif request.page_type == 'collection' and collection.handle == 'all' -%}
+        {%- comment -%} The 'All Products' collection template has product-grid disabled, so no H1 renders from sections. Add one here for SEO. {%- endcomment -%}
+        <h1 class="visually-hidden">Shop All Products – GRPHX Premium Streetwear India</h1>
+      {%- endif -%}
+      {%- if request.page_type == 'policy' or template.name == 'policy' -%}
+        {%- capture policy_aw27_body -%}
+          {{ content_for_layout }}
+        {%- endcapture -%}
+        {% render 'grphx-aw27-policy-page', policy_body_rendered: policy_aw27_body, policy: policy %}
+      {%- else -%}
+        {% if page.handle == "human-hardware" or is_hardware_product %}
+          {% if is_hardware_product %}
+            {% render "grphx-hardware-product" %}
+          {% else %}
+          {% render "grphx-hardware-page" %}
+          {% endif %}
+        {% else %}
+        {{ content_for_layout }}
+        {% endif %}
+      {%- endif -%}
+    </main>
+    {%- unless is_aw27_standalone -%}
+      {% sections 'footer-group' %}
+      {%- sections 'popup-group' -%}
+      {% render 'multitasking-bar' %}
+    {%- endunless -%}
+    <ul hidden>
+      <li id="a11y-refresh-page-message">{{ 'accessibility.refresh_page' | t }}</li>
+      <li id="a11y-new-window-message">{{ 'accessibility.link_messages.new_window' | t }}</li>
+    </ul>
+    <script src="{{ 'vendor.js' | asset_url }}" defer="defer"></script>
+    
+
+<script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
+    {%- if settings.predictive_search_enabled -%}
+      <script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
+    {%- endif -%}
+    <link rel="stylesheet" href="{{ 'animation.css' | asset_url }}" media="print" onload="this.media='all'">
+    <style>
+      img {
+        -webkit-user-drag: none;
+        -khtml-user-drag: none;
+        -moz-user-drag: none;
+        -o-user-drag: none;
+        user-drag: none;
+        -webkit-touch-callout: none;
+      }
+    </style>
+    <script>
+      document.addEventListener('contextmenu', function(e) {
+        if (e.target.nodeName === 'IMG') {
+          e.preventDefault();
+        }
+      }, false);
+      document.addEventListener('dragstart', function(e) {
+        if (e.target.nodeName === 'IMG') {
+          e.preventDefault();
+        }
+      }, false);
+    </script>
+    {% if request.page_type == 'product' %}
+      {% render 'sticky-atc', product: product %}
+    {% endif %}
+  </body>
+</html>

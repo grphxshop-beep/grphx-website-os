@@ -1,0 +1,99 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "section_width": "customized-width",
+        "customize_width": 1400,
+        "padding_top": 30,
+        "padding_bottom": 60,
+        "padding_top_mobile": 10,
+        "padding_bottom_mobile": 30
+      }
+    },
+    "collection_list_dKA3Nd": {
+      "type": "collection-list",
+      "blocks": {
+        "collection_VRQHP6": {
+          "type": "collection",
+          "settings": {
+            "collection": "build-your-fit-set"
+          }
+        },
+        "collection_LDVKUg": {
+          "type": "collection",
+          "settings": {
+            "collection": "daily-rotation"
+          }
+        },
+        "collection_LHdr3Y": {
+          "type": "collection",
+          "settings": {
+            "collection": "essential-duo-pack"
+          }
+        },
+        "collection_MX44aF": {
+          "type": "collection",
+          "settings": {
+            "collection": "the-crop-rotation"
+          }
+        }
+      },
+      "block_order": [
+        "collection_VRQHP6",
+        "collection_LDVKUg",
+        "collection_LHdr3Y",
+        "collection_MX44aF"
+      ],
+      "name": "t:sections.collection-list.presets.name",
+      "settings": {
+        "type_style": "classic",
+        "heading": "Exclusive Bundles",
+        "heading_size": "small",
+        "heading_margin_bottom": 30,
+        "show_view_all": false,
+        "text_view_all": "",
+        "button_transparent": "transparent",
+        "show_line_separator": true,
+        "header_alignment": "left",
+        "image_width": "full",
+        "image_ratio": "portrait",
+        "height_odd_image": 150,
+        "height_even_image": 100,
+        "blocks_heading_size": "text-body",
+        "font_transform": "uppercase",
+        "text_alignment": "center",
+        "color_scheme": "",
+        "use_custom_color": false,
+        "colors_background": "",
+        "gradient_background": "",
+        "enable_carousel": false,
+        "carousel_gap": 25,
+        "arrows_type": "all",
+        "carousel_infinite_scroll": false,
+        "columns_desktop": 3,
+        "columns_mobile": "1",
+        "image_animation": "none",
+        "text_animation": "none",
+        "padding_top": 70,
+        "padding_bottom": 70,
+        "padding_top_mobile": 35,
+        "padding_bottom_mobile": 43
+      }
+    }
+  },
+  "order": [
+    "main",
+    "collection_list_dKA3Nd"
+  ]
+}

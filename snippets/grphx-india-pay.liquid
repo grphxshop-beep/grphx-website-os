@@ -1,0 +1,49 @@
+{%- comment -%}
+  India-only checkout trust. Use on PDP and cart.
+  compact: true = one line (cart). false = PDP block.
+{%- endcomment -%}
+{%- assign gx_wa_text = 'Hi GRPHX, I need size help. Height:  Weight:' | url_encode -%}
+{%- assign gx_wa = 'https://wa.me/917836972877?text=' | append: gx_wa_text -%}
+<div class="gx-india-pay{% if compact %} gx-india-pay--compact{% endif %}">
+  <ul class="gx-india-pay__list">
+    <li>Ships in <strong>India only</strong></li>
+    <li><strong>COD</strong> available</li>
+    <li>Free shipping</li>
+    <li>7-day size exchange</li>
+  </ul>
+  {%- unless compact -%}
+    <p class="gx-india-pay__wa">
+      Unsure of size?
+      <a href="{{ gx_wa }}">WhatsApp height &amp; weight</a>
+    </p>
+  {%- endunless -%}
+</div>
+<style>
+.gx-india-pay { margin: 12px 0 0; }
+.gx-india-pay__list {
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  border: 1px solid #111;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.gx-india-pay--compact .gx-india-pay__list {
+  grid-template-columns: 1fr 1fr;
+  padding: 8px 10px;
+  font-size: 11px;
+}
+.gx-india-pay__wa {
+  margin: 8px 0 0;
+  font-size: 12px;
+  opacity: .75;
+}
+.gx-india-pay__wa a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+</style>

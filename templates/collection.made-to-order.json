@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "grphx_mto_collection": {
+      "type": "grphx-made-to-order-collection",
+      "settings": {
+        "brand_text": "GRPHX",
+        "title": "GRPHX / MADE TO ORDER",
+        "subtitle": "Experimental garments. Produced on demand."
+      }
+    }
+  },
+  "order": [
+    "grphx_mto_collection"
+  ]
+}

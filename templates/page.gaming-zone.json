@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "grphx_gaming_zone": {
+      "type": "grphx-gaming-zone",
+      "settings": {
+        "brand_text": "GRPHX"
+      }
+    }
+  },
+  "order": [
+    "grphx_gaming_zone"
+  ]
+}

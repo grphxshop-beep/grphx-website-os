@@ -1,0 +1,58 @@
+{
+  "_meta": {
+    "name": "GRPHX VFX — SAM 2 + MatAnyone 2 Subject Foreground Alpha Pass",
+    "notes": "Extracts a crisp, temporally stable foreground subject alpha matte so kinetic typography (YAWK!, FRAME 404, GRPHX) can composite BEHIND the model/subject without covering their face. Requires --with-vfx."
+  },
+  "1": {
+    "class_type": "VHS_LoadVideo",
+    "inputs": {
+      "video": "{{INPUT_CLIP_MP4}}",
+      "force_rate": 0,
+      "force_size": "Disabled",
+      "frame_load_cap": 0,
+      "skip_first_frames": 0,
+      "select_every_nth": 1
+    }
+  },
+  "2": {
+    "class_type": "DownloadAndLoadSAM2Model",
+    "inputs": {
+      "model": "sam2.1_hiera_large-fp16.safetensors",
+      "segmentor": "video",
+      "device": "cuda",
+      "precision": "fp16"
+    }
+  },
+  "3": {
+    "class_type": "Sam2Segmentation",
+    "inputs": {
+      "sam2_model": ["2", 0],
+      "image": ["1", 0],
+      "coordinates_positive": "[{\"x\": 480, \"y\": 360}]",
+      "keep_model_loaded": false
+    }
+  },
+  "4": {
+    "class_type": "MatAnyoneVideoMatting",
+    "inputs": {
+      "src_video": ["1", 0],
+      "foreground_mask": ["3", 0],
+      "n_warmup": 10,
+      "erode_kernel": 10,
+      "dilate_kernel": 10
+    }
+  },
+  "5": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": ["4", 1],
+      "frame_rate": 25,
+      "loop_count": 0,
+      "filename_prefix": "vfx/subject_alpha_matte",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 14,
+      "save_output": true
+    }
+  }
+}

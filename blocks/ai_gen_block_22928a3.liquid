@@ -1,0 +1,460 @@
+{% doc %}
+  @prompt
+    Create a tabbed product information section with three tabs: "Details & Description", "Washcare", and "Shipping". The Details & Description tab should display a bold "Details" heading with bullet-style product specs (like material, weight, print type, fit) followed by a bold "Description" heading with paragraph text. The Washcare tab should show wash care instructions. The Shipping tab should show shipping information. The tabs should have an underline indicator for the active tab, with inactive tabs in a lighter gray color. The section content should be customizable through the theme editor so merchants can edit the text for each tab.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-product-tabs-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    padding: {{ block.settings.section_padding }}px 0;
+  }
+
+  .ai-product-tabs__container-{{ ai_gen_id }} {
+    width: 100%;
+  }
+
+  .ai-product-tabs__tab-list-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.tab_spacing }}px;
+    border-bottom: 1px solid {{ block.settings.tab_border_color }};
+    margin-bottom: {{ block.settings.content_spacing }}px;
+    list-style: none;
+    padding: 0;
+    margin-top: 0;
+  }
+
+  .ai-product-tabs__tab-button-{{ ai_gen_id }} {
+    background: none;
+    border: none;
+    padding: {{ block.settings.tab_padding }}px 0;
+    font-size: {{ block.settings.tab_font_size }}px;
+    color: {{ block.settings.inactive_tab_color }};
+    cursor: pointer;
+    position: relative;
+    transition: color 0.3s ease;
+    font-weight: 500;
+  }
+
+  .ai-product-tabs__tab-button-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.active_tab_color }};
+  }
+
+  .ai-product-tabs__tab-button-{{ ai_gen_id }}.active {
+    color: {{ block.settings.active_tab_color }};
+  }
+
+  .ai-product-tabs__tab-button-{{ ai_gen_id }}::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: {{ block.settings.underline_thickness }}px;
+    background-color: {{ block.settings.active_tab_color }};
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+
+  .ai-product-tabs__tab-button-{{ ai_gen_id }}.active::after {
+    transform: scaleX(1);
+  }
+
+  .ai-product-tabs__panel-{{ ai_gen_id }} {
+    display: none;
+    animation: ai-product-tabs-fade-in-{{ ai_gen_id }} 0.3s ease;
+  }
+
+  .ai-product-tabs__panel-{{ ai_gen_id }}.active {
+    display: block;
+  }
+
+  @keyframes ai-product-tabs-fade-in-{{ ai_gen_id }} {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .ai-product-tabs__content-{{ ai_gen_id }} {
+    color: {{ block.settings.content_text_color }};
+    font-size: {{ block.settings.content_font_size }}px;
+    line-height: 1.6;
+  }
+
+  .ai-product-tabs__heading-{{ ai_gen_id }} {
+    font-weight: bold;
+    margin-bottom: 12px;
+    margin-top: 0;
+    font-size: {{ block.settings.heading_font_size }}px;
+    color: {{ block.settings.content_text_color }};
+  }
+
+  .ai-product-tabs__specs-list-{{ ai_gen_id }} {
+    list-style: disc;
+    padding-left: 20px;
+    margin: 0 0 20px 0;
+  }
+
+  .ai-product-tabs__specs-list-{{ ai_gen_id }} li {
+    margin-bottom: 8px;
+  }
+
+  .ai-product-tabs__description-{{ ai_gen_id }} p {
+    margin: 0 0 12px 0;
+  }
+
+  .ai-product-tabs__description-{{ ai_gen_id }} p:last-child {
+    margin-bottom: 0;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-product-tabs__tab-list-{{ ai_gen_id }} {
+      gap: {{ block.settings.tab_spacing | times: 0.7 }}px;
+    }
+
+    .ai-product-tabs__tab-button-{{ ai_gen_id }} {
+      font-size: {{ block.settings.tab_font_size | times: 0.9 }}px;
+    }
+
+    .ai-product-tabs__content-{{ ai_gen_id }} {
+      font-size: {{ block.settings.content_font_size | times: 0.9 }}px;
+    }
+
+    .ai-product-tabs__heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_font_size | times: 0.9 }}px;
+    }
+  }
+{% endstyle %}
+
+<product-tabs-{{ ai_gen_id }} class="ai-product-tabs-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-product-tabs__container-{{ ai_gen_id }}">
+    <ul class="ai-product-tabs__tab-list-{{ ai_gen_id }}" role="tablist">
+      <li role="presentation">
+        <button
+          class="ai-product-tabs__tab-button-{{ ai_gen_id }} active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="ai-product-tabs-panel-1-{{ ai_gen_id }}"
+          id="ai-product-tabs-tab-1-{{ ai_gen_id }}"
+          data-tab="1"
+        >
+          {{ block.settings.tab_1_title }}
+        </button>
+      </li>
+      <li role="presentation">
+        <button
+          class="ai-product-tabs__tab-button-{{ ai_gen_id }}"
+          role="tab"
+          aria-selected="false"
+          aria-controls="ai-product-tabs-panel-2-{{ ai_gen_id }}"
+          id="ai-product-tabs-tab-2-{{ ai_gen_id }}"
+          data-tab="2"
+        >
+          {{ block.settings.tab_2_title }}
+        </button>
+      </li>
+      <li role="presentation">
+        <button
+          class="ai-product-tabs__tab-button-{{ ai_gen_id }}"
+          role="tab"
+          aria-selected="false"
+          aria-controls="ai-product-tabs-panel-3-{{ ai_gen_id }}"
+          id="ai-product-tabs-tab-3-{{ ai_gen_id }}"
+          data-tab="3"
+        >
+          {{ block.settings.tab_3_title }}
+        </button>
+      </li>
+    </ul>
+
+    <div
+      class="ai-product-tabs__panel-{{ ai_gen_id }} active"
+      role="tabpanel"
+      id="ai-product-tabs-panel-1-{{ ai_gen_id }}"
+      aria-labelledby="ai-product-tabs-tab-1-{{ ai_gen_id }}"
+    >
+      <div class="ai-product-tabs__content-{{ ai_gen_id }}">
+        {% if block.settings.details_content != blank %}
+          <h3 class="ai-product-tabs__heading-{{ ai_gen_id }}">Details</h3>
+          <ul class="ai-product-tabs__specs-list-{{ ai_gen_id }}">
+            {{ block.settings.details_content }}
+          </ul>
+        {% endif %}
+
+        {% if block.settings.description_content != blank %}
+          <h3 class="ai-product-tabs__heading-{{ ai_gen_id }}">Description</h3>
+          <div class="ai-product-tabs__description-{{ ai_gen_id }}">
+            {{ block.settings.description_content }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div
+      class="ai-product-tabs__panel-{{ ai_gen_id }}"
+      role="tabpanel"
+      id="ai-product-tabs-panel-2-{{ ai_gen_id }}"
+      aria-labelledby="ai-product-tabs-tab-2-{{ ai_gen_id }}"
+    >
+      <div class="ai-product-tabs__content-{{ ai_gen_id }}">
+        {{ block.settings.washcare_content }}
+      </div>
+    </div>
+
+    <div
+      class="ai-product-tabs__panel-{{ ai_gen_id }}"
+      role="tabpanel"
+      id="ai-product-tabs-panel-3-{{ ai_gen_id }}"
+      aria-labelledby="ai-product-tabs-tab-3-{{ ai_gen_id }}"
+    >
+      <div class="ai-product-tabs__content-{{ ai_gen_id }}">
+        {{ block.settings.shipping_content }}
+      </div>
+    </div>
+  </div>
+</product-tabs-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class ProductTabs{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.tabs = this.querySelectorAll('.ai-product-tabs__tab-button-{{ ai_gen_id }}');
+        this.panels = this.querySelectorAll('.ai-product-tabs__panel-{{ ai_gen_id }}');
+        
+        this.tabs.forEach((tab) => {
+          tab.addEventListener('click', () => this.switchTab(tab));
+        });
+      }
+
+      switchTab(selectedTab) {
+        const tabId = selectedTab.getAttribute('data-tab');
+        
+        this.tabs.forEach((tab) => {
+          tab.classList.remove('active');
+          tab.setAttribute('aria-selected', 'false');
+        });
+        
+        this.panels.forEach((panel) => {
+          panel.classList.remove('active');
+        });
+        
+        selectedTab.classList.add('active');
+        selectedTab.setAttribute('aria-selected', 'true');
+        
+        const selectedPanel = this.querySelector(`#ai-product-tabs-panel-${tabId}-{{ ai_gen_id }}`);
+        if (selectedPanel) {
+          selectedPanel.classList.add('active');
+        }
+      }
+    }
+
+    customElements.define('product-tabs-{{ ai_gen_id }}', ProductTabs{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product information tabs",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Tab titles"
+    },
+    {
+      "type": "text",
+      "id": "tab_1_title",
+      "label": "Tab 1 title",
+      "default": "Details & Description"
+    },
+    {
+      "type": "text",
+      "id": "tab_2_title",
+      "label": "Tab 2 title",
+      "default": "Washcare"
+    },
+    {
+      "type": "text",
+      "id": "tab_3_title",
+      "label": "Tab 3 title",
+      "default": "Shipping"
+    },
+    {
+      "type": "header",
+      "content": "Details & Description tab"
+    },
+    {
+      "type": "richtext",
+      "id": "details_content",
+      "label": "Details (bullet points)",
+      "default": "<ul><li>100% Cotton</li><li>Weight: 180 GSM</li><li>Screen Print</li><li>Regular Fit</li></ul>"
+    },
+    {
+      "type": "richtext",
+      "id": "description_content",
+      "label": "Description",
+      "default": "<p>This premium quality tee is made from 100% cotton fabric, ensuring maximum comfort and breathability. Perfect for everyday wear, it features a modern regular fit that suits all body types.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Washcare tab"
+    },
+    {
+      "type": "richtext",
+      "id": "washcare_content",
+      "label": "Washcare instructions",
+      "default": "<p>Machine wash cold with like colors. Do not bleach. Tumble dry low. Iron on low heat if needed. Do not dry clean.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Shipping tab"
+    },
+    {
+      "type": "richtext",
+      "id": "shipping_content",
+      "label": "Shipping information",
+      "default": "<p>Free shipping on orders over ₹999. Standard delivery takes 5-7 business days. Express shipping available at checkout. We ship worldwide.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Section padding",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "tab_spacing",
+      "label": "Tab spacing",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "content_spacing",
+      "label": "Content spacing",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "header",
+      "content": "Tab style"
+    },
+    {
+      "type": "range",
+      "id": "tab_font_size",
+      "label": "Tab font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "tab_padding",
+      "label": "Tab padding",
+      "min": 5,
+      "max": 25,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "underline_thickness",
+      "label": "Underline thickness",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "color",
+      "id": "active_tab_color",
+      "label": "Active tab color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "inactive_tab_color",
+      "label": "Inactive tab color",
+      "default": "#999999"
+    },
+    {
+      "type": "color",
+      "id": "tab_border_color",
+      "label": "Tab border color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "header",
+      "content": "Content style"
+    },
+    {
+      "type": "range",
+      "id": "content_font_size",
+      "label": "Content font size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size",
+      "label": "Heading font size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "content_text_color",
+      "label": "Content text color",
+      "default": "#333333"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product information tabs"
+    }
+  ]
+}
+{% endschema %}

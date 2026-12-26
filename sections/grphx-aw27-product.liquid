@@ -1,0 +1,1793 @@
+{% comment %}
+  GRPHX — AW27 Product Detail Section (V3 / Compact Style With)
+  Reproduces the approved design from GRPHX_AW27_Complete_Website_Partner_Preview
+  (pages.product) while binding dynamically to Shopify product, media, variant,
+  metafield, and cart data.
+{% endcomment %}
+
+{{ 'grphx-aw27-product.css' | asset_url | stylesheet_tag }}
+<style>
+.gx-model-visual{position:relative;width:100%;height:100%;}
+.gx-model-info{position:absolute;z-index:3;left:14px;bottom:48px;max-width:calc(100% - 28px);padding:10px 12px;background:rgba(0,0,0,.76);color:#fff;font:10px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.045em;pointer-events:none;text-align:left;}
+.gx-model-info .gx-model-reference{display:block;font-size:8px;letter-spacing:.08em;opacity:.8;margin-bottom:4px;}
+.gx-model-info .gx-model-line{display:block;width:max-content;max-width:100%;white-space:nowrap;clip-path:inset(0 0 0 0);animation:gx-model-type .85s steps(24,end) both;}
+.gx-model-info .gx-model-line:nth-child(2){animation-delay:.3s}.gx-model-info .gx-model-line:nth-child(3){animation-delay:1.15s}.gx-model-info .gx-model-line:nth-child(4){animation-delay:2s}
+@keyframes gx-model-type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media(max-width:480px){.gx-model-info{left:10px;bottom:44px;padding:8px 10px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.gx-model-info .gx-model-line{animation:none}}
+</style>
+
+
+{% liquid
+  assign aw27_coll = collections['the-reset'] | default: collections['aw27-the-beginning'] | default: collections['aw27'] | default: collections['the-beginning']
+  if aw27_coll != blank and aw27_coll.url != blank
+    assign aw27_coll_url = aw27_coll.url
+  else
+    assign aw27_coll_url = '/collections/the-reset'
+  endif
+  if aw27_coll_url contains '?'
+    assign aw27_filter_sep = '&filter='
+  else
+    assign aw27_filter_sep = '?filter='
+  endif
+
+  assign show_look01_gif = false
+  assign show_look02_gif = false
+  assign show_look03_gif = false
+  assign show_artisan_tee_video = false
+  assign show_signature_tee_video = false
+  assign show_tank_video = false
+  assign show_cargo_video = false
+  assign show_croptop_video = false
+  assign show_sculptural_video = false
+  assign show_utility_video = false
+  assign show_barrel_jeans_video = false
+  assign show_stripe_jeans_video = false
+  assign show_mockzip_video = false
+  assign show_bomber_shrug_video = false
+  assign show_zipbra_video = false
+  assign show_diagzip_tank_video = false
+  assign show_cap_video = false
+  if product.handle == 'minimal-black-relaxed-fit-track-pants'
+    assign show_look03_gif = true
+  endif
+  if product.handle == 'black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+    assign show_look01_gif = true
+  elsif product.handle == 'white-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+    assign show_look02_gif = true
+  elsif product.handle == 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white' or product.handle == 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential'
+    assign show_artisan_tee_video = true
+  elsif product.handle == 'the-signature-heavyweight-terry-tee-black' or product.handle == 'the-signature-heavyweight-terry-tee'
+    assign show_signature_tee_video = true
+  elsif product.handle == 'double-strap-crop-top'
+    assign show_tank_video = true
+  elsif product.handle == 'balloon-cargo-trackpant'
+    assign show_cargo_video = true
+  elsif product.id == 8164411211835 or product.handle == 'white-full-sleeve-crop-top'
+    assign show_croptop_video = true
+  elsif product.id == 8164349902907 or product.handle == 'sculptural-trackpant-black'
+    assign show_sculptural_video = true
+  elsif product.handle == '4-pocket-utility-shirt'
+    assign show_utility_video = true
+  elsif product.handle == 'sculptural-barrel-jeans-washed-black'
+    assign show_barrel_jeans_video = true
+  elsif product.handle == 'double-waist-stripe-cutout-jeans-ice-blue'
+    assign show_stripe_jeans_video = true
+  elsif product.handle == 'mock-neck-half-zip-top'
+    assign show_mockzip_video = true
+  elsif product.handle == 'cropped-bomber-shrug-black'
+    assign show_bomber_shrug_video = true
+  elsif product.handle == 'front-zip-racerback-sports-bra'
+    assign show_zipbra_video = true
+  elsif product.handle == 'asymmetric-zip-tank-black'
+    assign show_diagzip_tank_video = true
+  elsif product.handle == 'distressed-cotton-cap'
+    assign show_cap_video = true
+  endif
+
+  assign is_hygiene_non_returnable = false
+  assign is_accessory_non_returnable = false
+  if product.handle == 'front-zip-racerback-sports-bra' or product.handle == 'double-strap-crop-top'
+    assign is_hygiene_non_returnable = true
+  elsif product.handle == 'distressed-cotton-cap'
+    assign is_accessory_non_returnable = true
+  endif
+  assign is_non_returnable_item = false
+  if is_hygiene_non_returnable or is_accessory_non_returnable
+    assign is_non_returnable_item = true
+  endif
+  assign current_variant = product.selected_or_first_available_variant
+
+  assign color_pos = 0
+  assign size_pos = 0
+  assign color_values = blank
+  assign size_values = blank
+
+  if product != blank and product.options_with_values.size > 0
+    for option in product.options_with_values
+      assign opt_down = option.name | downcase
+      if opt_down == 'color' or opt_down == 'colour'
+        assign color_pos = option.position
+        assign color_values = option.values
+      elsif opt_down == 'size'
+        assign size_pos = option.position
+        assign size_values = option.values
+      endif
+    endfor
+    if size_pos == 0 and product.options_with_values.size == 1 and color_pos == 0
+      assign size_pos = 1
+      assign size_values = product.options_with_values.first.values
+    endif
+  endif
+
+  assign detected_color = product.metafields.custom.color | default: ''
+  if color_pos > 0 and current_variant != blank
+    if color_pos == 1
+      assign detected_color = current_variant.option1
+    elsif color_pos == 2
+      assign detected_color = current_variant.option2
+    elsif color_pos == 3
+      assign detected_color = current_variant.option3
+    endif
+  endif
+  if detected_color == blank and product != blank
+    assign title_down = product.title | downcase
+    if title_down contains 'cream'
+      assign detected_color = 'CREAM'
+    elsif title_down contains 'white'
+      assign detected_color = 'WHITE'
+    elsif title_down contains 'ice blue' or title_down contains 'blue'
+      assign detected_color = 'ICE BLUE'
+    elsif title_down contains 'washed black'
+      assign detected_color = 'WASHED BLACK'
+    elsif title_down contains 'grey' or title_down contains 'gray'
+      assign detected_color = 'GREY'
+    else
+      assign detected_color = 'BLACK'
+    endif
+  endif
+  if detected_color == blank
+    assign detected_color = 'BLACK'
+  endif
+
+  assign gallery_labels = '01 / EDITORIAL,02 / SILHOUETTE,03 / DETAIL,04 / STYLING,05 / FORM,06 / VIEW,07 / VIEW,08 / VIEW' | split: ','
+  assign temp_gallery_assets = 'grphx-aw27-product-01.png,grphx-aw27-product-02.png,grphx-aw27-product-03.png,grphx-aw27-product-04.png,grphx-aw27-product-05.png' | split: ','
+  assign temp_gallery_alts = 'Model wearing an oversized black cropped hoodie and wide-leg trousers|Close crop of garment and silhouette|Alternate crop of the garment|Lower outfit styling|Upper garment closeup' | split: '|'
+
+  assign use_demo_gallery = false
+  if product == blank or product.images.size == 0 or section.settings.force_temp_gallery
+    assign use_demo_gallery = true
+  endif
+
+  assign fit_note_meta = product.metafields.custom.fit_note.value | default: product.metafields.custom.subtitle.value | strip
+  assign gsm_meta = product.metafields.custom.gsm.value | default: product.metafields.custom.fabric_weight.value | strip
+  assign fabric_meta = product.metafields.custom.fabric.value | default: product.metafields.custom.composition.value | strip
+  assign care_meta = product.metafields.custom.care.value | default: product.metafields.descriptors.care_guide.value | strip
+  assign fit_meta = product.metafields.custom.fit.value | default: product.metafields.custom.measurements.value | strip
+  assign is_coming_soon = false
+  if product.tags contains 'coming-soon'
+    assign is_coming_soon = true
+  endif
+
+  assign style_products = section.settings.style_with_products
+  if style_products == blank or style_products.size == 0
+    assign style_products = product.metafields.custom.style_with.value | default: product.metafields['shopify--discovery--product_recommendation'].complementary_products.value
+  endif
+
+  assign also_products = section.settings.also_like_products
+  if also_products == blank or also_products.size == 0
+    assign also_products = product.metafields.custom.you_may_also_like.value | default: product.metafields['shopify--discovery--product_recommendation'].related_products.value
+  endif
+
+  assign has_real_style_products = false
+  if style_products != blank and style_products.size > 0
+    assign has_real_style_products = true
+  elsif section.blocks.size > 0
+    for block in section.blocks
+      if block.settings.product != blank
+        assign has_real_style_products = true
+      endif
+    endfor
+  endif
+
+  assign has_real_also_products = false
+  if also_products != blank and also_products.size > 0
+    assign has_real_also_products = true
+  endif
+%}
+
+<div class="grphx-aw27-product-page">
+  {% render 'grphx-reset-bar', fixed_top: false %}
+  <header>
+    <button aria-label="Open menu" class="menu" id="menuBtn" type="button">☰ &nbsp; MENU</button>
+    <a class="brand" href="{{ routes.root_url }}">{{ section.settings.brand_text | default: 'GRPHX' }}</a>
+    <div class="icons">
+      <button aria-label="Search" class="iconbtn" id="searchBtn" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 6 6"></path></svg>
+      </button>
+      <button aria-label="Shopping bag" class="iconbtn" id="bagBtn" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 8h16l-1 14H5L4 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
+        <span class="bag-count" id="bagCount">{% if cart.item_count > 0 %}({{ cart.item_count }}){% endif %}</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="searchpanel" id="searchPanel">
+    <form action="{{ routes.search_url }}" method="get" role="search">
+      <input name="q" type="search" aria-label="Search GRPHX" placeholder="SEARCH GRPHX" value="{{ search.terms | escape }}">
+    </form>
+    <p class="tag">PRESS ENTER TO SEARCH THE GRPHX ARCHIVE</p>
+  </div>
+
+  <div class="crumb"><a href="/collections/the-reset" onclick="try{var r=new URL(document.referrer);if(r.origin===location.origin && r.pathname.startsWith(&quot;/collections/&quot;)){this.href=r.href}}catch(e){}" style="display:inline-block;font-weight:700;color:#171717;margin-right:18px;padding:8px 0;">&larr; BACK</a>
+    <a href="{{ routes.root_url }}">HOME</a> / <a href="{{ aw27_coll_url }}">THE RESET</a> / {{ product.title | default: 'PRODUCT 001' | upcase }}
+  </div>
+
+  <div class="layout">
+    <div class="gx-gallery-shell">
+    <section
+      aria-label="Product photography"
+      class="gallery{% if use_demo_gallery %} is-demo-crops{% endif %}"
+    >
+      {% if show_look01_gif %}
+        {% assign look01_active_col = detected_color | handle %}
+        {% if look01_active_col == blank %}{% assign look01_active_col = 'black' %}{% endif %}
+        {% if look01_active_col contains 'white' or look01_active_col contains 'off' or look01_active_col contains 'cream' %}{% assign look01_active_col = 'off-white' %}{% else %}{% assign look01_active_col = 'black' %}{% endif %}
+        <div class="photo" data-gallery-colour="black"{% if look01_active_col != 'black' %} hidden{% endif %}><div class="gx-model-visual"><video autoplay loop muted playsinline disablepictureinpicture preload="{% if look01_active_col == 'black' %}metadata{% else %}none{% endif %}" poster="{{ 'grphx-look01-360-poster.jpg' | asset_url }}" width="640" height="800" aria-label="{{ product.title | escape }} Black — 360 view"><source src="{{ 'grphx-look01-360.mp4' | asset_url }}" type="video/mp4"></video><div class="gx-model-info" aria-label="Model styling information: Kai, illustrative height 188 centimeters, suggested size L"><span class="gx-model-line">MODEL — KAI</span><span class="gx-model-line">HEIGHT — 188 CM / 6'2&quot;</span><span class="gx-model-line">SUGGESTED SIZE — L</span></div></div><small>01 / 360 VIEW</small></div>
+        <div class="photo" data-gallery-colour="black"{% if look01_active_col != 'black' %} hidden{% endif %}><img loading="lazy" src="{{ 'grphx-look01-front.png' | asset_url }}" width="1122" height="1402" alt="Trackpants front view"><small>02 / FRONT</small></div>
+        <div class="photo" data-gallery-colour="black"{% if look01_active_col != 'black' %} hidden{% endif %}><img loading="lazy" src="{{ 'grphx-look01-black-fabric-detail.png' | asset_url }}" width="1122" height="1402" alt="GRPHX trackpants detail on black fabric"><small>03 / DETAIL</small></div>
+        <div class="photo" data-gallery-colour="black"{% if look01_active_col != 'black' %} hidden{% endif %}><img loading="lazy" src="{{ 'grphx-look01-white-studio.png' | asset_url }}" width="1122" height="1402" alt="Streetwear in white studio light"><small>04 / EDITORIAL</small></div>
+        <div class="photo" data-gallery-colour="black"{% if look01_active_col != 'black' %} hidden{% endif %}><img loading="lazy" src="{{ 'grphx-look01-contrast-stitch-spec.png' | asset_url }}" width="1122" height="1402" alt="Contrast stitch trackpants spec sheet"><small>05 / PRODUCT DETAILS</small></div>
+        <div class="photo" data-gallery-colour="off-white"{% if look01_active_col != 'off-white' %} hidden{% endif %}><div class="gx-model-visual"><video autoplay loop muted playsinline disablepictureinpicture preload="{% if look01_active_col == 'off-white' %}metadata{% else %}none{% endif %}" poster="{{ 'grphx-look02-360-poster.jpg' | asset_url }}" width="900" height="1124" aria-label="{{ product.title | escape }} Off-White — 360 view"><source src="{{ 'grphx-look02-360.mp4' | asset_url }}" type="video/mp4"></video><div class="gx-model-info" aria-label="Model styling information: Kai, illustrative height 188 centimeters, suggested size L"><span class="gx-model-line">MODEL — KAI</span><span class="gx-model-line">HEIGHT — 188 CM / 6'2&quot;</span><span class="gx-model-line">SUGGESTED SIZE — L</span></div></div><small>01 / 360 VIEW</small></div>
+        <div class="photo" data-gallery-colour="off-white"{% if look01_active_col != 'off-white' %} hidden{% endif %}><img loading="lazy" src="{{ 'grphx-look02-cream-flatlay.png' | asset_url }}" width="1122" height="1402" alt="Cream GX logo track pants flatlay"><small>02 / PRODUCT DETAILS</small></div>
+        <div class="photo" data-gallery-colour="off-white"{% if look01_active_col != 'off-white' %} hidden{% endif %}><img loading="lazy" src="{{ 'grphx-look02-sweatpants-zigzag.png' | asset_url }}" width="1122" height="1402" alt="Cream sweatpants with zigzag stitching"><small>03 / DETAIL</small></div>
+        <div class="photo" data-gallery-colour="off-white"{% if look01_active_col != 'off-white' %} hidden{% endif %}><img loading="lazy" src="{{ 'grphx-look02-curved-stitching.png' | asset_url }}" width="1122" height="1402" alt="Curved stitching in off-white"><small>04 / DETAIL</small></div>
+        <div class="photo" data-gallery-colour="off-white"{% if look01_active_col != 'off-white' %} hidden{% endif %}><img loading="lazy" src="{{ 'grphx-look02-contrast-stitch-study.png' | asset_url }}" width="1122" height="1402" alt="Off-white contrast stitch trackpants study"><small>05 / PRODUCT STUDY</small></div>
+      {% elsif show_look02_gif %}
+        <div class="photo"><div class="gx-model-visual"><video autoplay loop muted playsinline disablepictureinpicture preload="metadata" poster="{{ 'grphx-look02-360-poster.jpg' | asset_url }}" width="900" height="1124" aria-label="{{ product.title | escape }} — 360 view"><source src="{{ 'grphx-look02-360.mp4' | asset_url }}" type="video/mp4"></video><div class="gx-model-info" aria-label="Model styling information: Kai, illustrative height 188 centimeters, suggested size L"><span class="gx-model-line">MODEL — KAI</span><span class="gx-model-line">HEIGHT — 188 CM / 6'2&quot;</span><span class="gx-model-line">SUGGESTED SIZE — L</span></div></div><small>01 / 360 VIEW</small></div>
+        <div class="photo"><img loading="lazy" src="{{ 'grphx-look02-cream-flatlay.png' | asset_url }}" width="1122" height="1402" alt="Cream GX logo track pants flatlay"><small>02 / PRODUCT DETAILS</small></div>
+        <div class="photo"><img loading="lazy" src="{{ 'grphx-look02-sweatpants-zigzag.png' | asset_url }}" width="1122" height="1402" alt="Cream sweatpants with zigzag stitching"><small>03 / DETAIL</small></div>
+        <div class="photo"><img loading="lazy" src="{{ 'grphx-look02-curved-stitching.png' | asset_url }}" width="1122" height="1402" alt="Curved stitching in blue and off-white"><small>04 / DETAIL</small></div>
+        <div class="photo"><img loading="lazy" src="{{ 'grphx-look02-contrast-stitch-study.png' | asset_url }}" width="1122" height="1402" alt="Off-white contrast stitch trackpants study"><small>05 / PRODUCT STUDY</small></div>
+      {% elsif show_look03_gif %}
+        <div class="photo"><div class="gx-model-visual"><video autoplay loop muted playsinline disablepictureinpicture preload="metadata" poster="{{ 'grphx-look03-360-enhanced-poster.jpg' | asset_url }}" width="900" height="1126" style="object-fit:contain;object-position:center" aria-label="{{ product.title | escape }} — 360 view"><source src="{{ 'grphx-look03-360-enhanced.mp4' | asset_url }}" type="video/mp4"></video><div class="gx-model-info" aria-label="Model styling information: Kai, illustrative height 188 centimeters, suggested size L"><span class="gx-model-line">MODEL — KAI</span><span class="gx-model-line">HEIGHT — 188 CM / 6'2&quot;</span><span class="gx-model-line">SUGGESTED SIZE — L</span></div></div><small>01 / 360 VIEW</small></div>
+        <div class="photo"><img loading="lazy" src="{{ 'grphx-look03-gk-flatlay.png' | asset_url }}" width="1126" height="1397" alt="GK logo track pants flat lay"><small>02 / PRODUCT DETAILS</small></div>
+        <div class="photo"><img loading="lazy" src="{{ 'grphx-look03-image03.png' | asset_url }}" width="896" height="1120" alt="GRPHX LOOK 03 trackpants"><small>03 / PRODUCT VIEW</small></div>
+        <div class="photo"><img loading="lazy" src="{{ 'grphx-look03-image04.png' | asset_url }}" width="896" height="1120" alt="GRPHX LOOK 03 editorial"><small>04 / EDITORIAL</small></div>
+        <div class="photo"><img loading="lazy" src="{{ 'grphx-look03-gx-catalog.png' | asset_url }}" width="1126" height="1397" alt="GX trackpants product catalog mockup"><small>05 / PRODUCT DETAILS</small></div>
+      {% else %}
+        {% if product.handle == "the-signature-heavyweight-terry-tee-black" or product.handle == "grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white" or product.id == 8164411211835 or product.handle == "double-strap-crop-top" or product.handle == "balloon-cargo-trackpant" or product.handle == "4-pocket-utility-shirt" or product.handle == "sculptural-barrel-jeans-washed-black" or product.handle == "double-waist-stripe-cutout-jeans-ice-blue" or product.handle == "mock-neck-half-zip-top" or product.handle == "cropped-bomber-shrug-black" or product.handle == "front-zip-racerback-sports-bra" or product.handle == "asymmetric-zip-tank-black" or product.handle == "distressed-cotton-cap" %}
+          {% render "grphx-colour-gallery", product: product, color_values: color_values, detected_color: detected_color %}
+        {% else %}
+        {% assign gx_gallery_images = product.images %}         {% if product.id == 8164349902907 and product.images.size > 1 %}           {% assign gx_first = product.images | slice: 0, 1 %}           {% assign gx_second = product.images | slice: 1, 1 %}           {% assign gx_remaining = product.images | slice: 2, product.images.size %}           {% assign gx_gallery_images = gx_second | concat: gx_first | concat: gx_remaining %}           {% assign gallery_labels = "01 / 360 VIEW,02 / EDITORIAL,03 / FRONT,04 / BACK" | split: "," %}         {% endif %}         {% if product.id == 8164411211835 %}{% assign gallery_labels = "01 / 360 VIEW,02 / EDITORIAL,03 / DETAIL,04 / FRONT,05 / BACK" | split: "," %}{% endif %}{% for image in gx_gallery_images %}
+          {% assign gx_tee_overlay = false %}{% if forloop.first %}{% case product.id %}{% when 7609282265147, 7589450711099, 7589349195835, 7831703912507 %}{% assign gx_tee_overlay = true %}{% endcase %}{% endif %}
+          <div class="photo" data-media-id="{{ image.id }}">{% if gx_tee_overlay %}<div class="gx-model-visual">{% endif %}{% if product.id == 8164349902907 and forloop.first %}<video autoplay loop muted playsinline disablepictureinpicture preload="metadata" poster="{{ 'grphx-sculptural-360-poster.jpg' | asset_url }}" width="900" height="1125" aria-label="{{ product.title | escape }} — 360 view"><source src="{{ 'grphx-sculptural-360.mp4' | asset_url }}" type="video/mp4"></video>{% else %}<img loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" src="{{ image | image_url: width: 1400 }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ image.alt | default: product.title | escape }}">{% endif %}{% if gx_tee_overlay %}<div class="gx-model-info" aria-label="Model styling information: Kai, illustrative height 188 centimeters, wearing size L"><span class="gx-model-line">MODEL — KAI</span><span class="gx-model-line">HEIGHT — 188 CM / 6'2&quot;</span><span class="gx-model-line">WEARING SIZE — L</span></div></div>{% endif %}<small>{{ gallery_labels[forloop.index0] | default: 'VIEW' }}</small></div>
+        {% else %}
+          <div class="photo"><p>Product photography coming soon.</p></div>
+        {% endfor %}
+        {% endif %}
+      {% endif %}
+    </section>
+    <div class="gx-gallery-nav" aria-label="Product image navigation"><button type="button" data-gx-prev aria-label="Previous image">←</button><span data-gx-count aria-live="polite"></span><button type="button" data-gx-next aria-label="Next image">→</button></div>
+    </div>
+    <script>
+    (()=>{const shell=document.currentScript.previousElementSibling;const gallery=shell.querySelector(".gallery");const counter=shell.querySelector("[data-gx-count]");const photos=()=>Array.from(gallery.querySelectorAll(".photo:not([hidden])"));let active=0;const update=()=>{const r=gallery.getBoundingClientRect();let best=Infinity;photos().forEach((p,i)=>{const d=Math.abs(p.getBoundingClientRect().left-r.left);if(d<best){best=d;active=i}});counter.textContent=String(active+1).padStart(2,"0")+" / "+String(photos().length).padStart(2,"0")};const go=d=>{const p=photos();const i=Math.max(0,Math.min(p.length-1,active+d));if(p[i])gallery.scrollTo({left:p[i].offsetLeft-p[0].offsetLeft,behavior:"smooth"})};shell.querySelector("[data-gx-prev]").addEventListener("click",()=>go(-1));shell.querySelector("[data-gx-next]").addEventListener("click",()=>go(1));gallery.addEventListener("scroll",update,{passive:true});document.addEventListener("click",e=>{const s=e.target.closest("#colorSwatches .swatch");if(!s||!gallery.querySelector("[data-gallery-colour]"))return;gallery.querySelectorAll("[data-gallery-colour]").forEach(p=>{const hide=p.dataset.galleryColour!==s.dataset.color;p.hidden=hide;const v=p.querySelector("video");if(v){if(hide)v.pause();else{v.preload="metadata";v.play().catch(()=>{})}}});active=0;gallery.scrollLeft=0;update()});const urlCol=new URLSearchParams(location.search).get("color");if(urlCol){window.addEventListener("DOMContentLoaded",()=>{const sw=document.querySelector('#colorSwatches .swatch[data-color="'+urlCol.toLowerCase()+'"]');if(sw)sw.click()})}update()})()
+    </script>
+
+    <section class="purchase">
+      <div class="eyebrow">
+        {% if show_look01_gif or show_look02_gif or show_look03_gif %}THE RESET{% else %}{{ section.settings.eyebrow_prefix | default: 'THE RESET' }}{% endif %} &nbsp; · &nbsp; {{ product.type | default: 'PRODUCT 001' | upcase }}{% if product.tags contains 'pre-order' %} &nbsp; · &nbsp; DROPS 01.01.2027{% endif %}
+      </div>
+
+      <h1>{{ product.title | default: 'GRPHX Product' }}</h1>
+
+      <p class="price" id="productPrice">
+        {% if is_coming_soon %}COMING SOON{% elsif product != blank and current_variant != blank and current_variant.price > 0 %}
+          {% if current_variant.compare_at_price > current_variant.price %}
+            <s>{{ current_variant.compare_at_price | money }}</s>
+          {% endif %}
+          <span>{{ current_variant.price | money }}</span>
+          {% unless product.available %}
+            <span class="badge-soldout">SOLD OUT</span>
+          {% endunless %}
+        {% else %}
+          PRICE TBC
+        {% endif %}
+      </p>
+
+      <div class="rule"></div>
+
+      {% liquid
+        assign has_crop_grey_extra = false
+        if product.id == 8164411211835
+          assign has_crop_grey_extra = true
+          for c_val in color_values
+            assign c_low = c_val | downcase
+            if c_low contains 'grey' or c_low contains 'gray'
+              assign has_crop_grey_extra = false
+            endif
+          endfor
+        endif
+        assign total_colors = 1
+        if show_look02_gif
+          assign total_colors = 2
+        elsif color_values != blank and color_values.size > 0
+          assign total_colors = color_values.size
+          if has_crop_grey_extra
+            assign total_colors = total_colors | plus: 1
+          endif
+        endif
+        assign total_colors_str = total_colors | prepend: '0' | slice: -2, 2
+        assign active_color_idx = '01'
+        if show_look02_gif
+          assign active_color_idx = '02'
+        endif
+      %}
+      <div class="labelrow">
+        <span>COLOUR / <span id="selectedColorName">{% if show_look02_gif %}OFF-WHITE{% else %}{{ detected_color | upcase }}{% endif %}</span></span>
+        <span class="muted" id="colorCounter">{{ active_color_idx }} / {{ total_colors_str }}</span>
+      </div>
+      <div class="swatches" id="colorSwatches">
+        {% if show_look02_gif %}
+          <a
+            aria-label="Black colour"
+            class="swatch swatch-link"
+            data-color="black"
+            href="/products/black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit?color=black"
+            title="Black"
+          ></a>
+          <a
+            aria-label="Off-White colour selected"
+            class="swatch swatch-link active"
+            data-color="off-white"
+            href="/products/black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit?color=off-white"
+            title="Off-White"
+            style="background:#ece8df"
+          ></a>
+        {% elsif color_values != blank and color_values.size > 0 %}
+          {% for c_val in color_values %}
+            {% assign c_up = c_val | upcase %}
+            {% assign d_up = detected_color | upcase %}
+            <button
+              aria-label="{{ c_val | escape }} colour"
+              class="swatch{% if c_up == d_up or forloop.first and detected_color == blank %} active{% endif %}"
+              data-color="{{ c_val | handle }}"
+              data-color-value="{{ c_val | escape }}"
+              data-color-index="{{ forloop.index | prepend: '0' | slice: -2, 2 }}"
+              data-color-total="{{ total_colors_str }}"
+              title="{{ c_val | escape }}"
+              type="button"
+            ></button>
+          {% endfor %}
+          {% if has_crop_grey_extra %}
+            <button
+              aria-label="Heather Grey colour"
+              class="swatch"
+              data-color="grey"
+              data-color-value="Heather Grey"
+              data-color-index="{{ total_colors_str }}"
+              data-color-total="{{ total_colors_str }}"
+              title="Heather Grey"
+              type="button"
+              style="background:#9d9fa3"
+            ></button>
+          {% endif %}
+        {% else %}
+          <button
+            aria-label="{{ detected_color | escape }} colour selected"
+            class="swatch active"
+            data-color="{{ detected_color | handle }}"
+            data-color-value="{{ detected_color | escape }}"
+            data-color-index="01"
+            data-color-total="01"
+            title="{{ detected_color | escape }}"
+            type="button"
+          ></button>
+        {% endif %}
+      </div>
+
+      <div class="rule"></div>
+
+      {% if is_coming_soon %}
+        {% if product.handle == 'double-strap-crop-top' %}
+          <div class="labelrow" style="margin-top:16px">
+            <span>SIZE / ONE SIZE</span>
+            <span class="muted">FITS XS–M · 40–65 KG</span>
+          </div>
+          <div role="group" aria-label="One size" style="display:flex;margin:10px 0 18px">
+            <button type="button" class="size active" style="display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:136px;height:42px;padding:0 22px;white-space:nowrap;border:1px solid #111;background:#111;color:#fff;font-size:11px;font-weight:600;letter-spacing:.1em;cursor:default" aria-pressed="true">ONE SIZE (F)</button>
+          </div>
+        {% endif %}
+        <div class="gx-drop-notify">
+          <button class="add" id="addBtn" type="button" disabled>COMING SOON</button>
+          <p class="gx-drop-notify-copy">Limited release. Leave your email to get notified the moment this piece drops.</p>
+          {% form 'customer', id: 'gx-pdp-notify-form', class: 'gx-drop-notify-form' %}
+            <input type="hidden" name="contact[tags]" value="drop-notify,{{ product.handle | escape }}">
+            {% if form.posted_successfully? %}
+              <p class="gx-drop-notify-status" role="status">You are on the list. We will email you first when this piece drops.</p>
+            {% else %}
+              {% if form.errors %}<div class="gx-drop-notify-err" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+              <label for="gx-notify-email" class="visually-hidden">Email address for drop notification</label>
+              <div class="gx-drop-notify-row">
+                <input id="gx-notify-email" name="contact[email]" type="email" required autocomplete="email" placeholder="ENTER YOUR EMAIL">
+                <button type="submit">NOTIFY ME</button>
+              </div>
+            {% endif %}
+          {% endform %}
+        </div>
+      {% else %}
+      <div class="labelrow">
+        <span>{% if product.handle == 'double-strap-crop-top' %}SIZE / ONE SIZE (XS–M){% elsif product.handle == 'distressed-cotton-cap' %}SIZE / ONE SIZE (ADJUSTABLE){% elsif product.tags contains 'pre-order' %}PREFERRED SIZE (01.01 DROP){% else %}SELECT SIZE{% endif %}</span>
+        <div style="display:flex;align-items:center;gap:14px">
+          {% unless product.handle == 'double-strap-crop-top' or product.handle == 'distressed-cotton-cap' %}
+            <button class="sizeguide gx-fit-trigger" id="fitFinderBtn" type="button">FIND MY FIT ↗</button>
+          {% endunless %}
+          <button class="sizeguide" id="guideBtn" type="button">SIZE GUIDE ↗</button>
+        </div>
+      </div>
+
+      <form action="{{ routes.cart_add_url }}" method="post" id="productForm" novalidate>
+        <input type="hidden" name="id" id="selectedVariantId" value="{{ current_variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+
+        <div class="sizes" id="sizes" role="group" aria-label="Select size"{% if product.handle == 'double-strap-crop-top' or product.handle == 'distressed-cotton-cap' %} style="display:flex"{% elsif product.handle == 'balloon-cargo-trackpant' or product.handle == 'mock-neck-half-zip-top' or product.handle == 'cropped-bomber-shrug-black' or product.handle == 'asymmetric-zip-tank-black' %} style="grid-template-columns:repeat(3,1fr)"{% elsif product.id == 8164349902907 or product.id == 8164411211835 or product.handle == '4-pocket-utility-shirt' or product.handle == 'sculptural-barrel-jeans-washed-black' or product.handle == 'double-waist-stripe-cutout-jeans-ice-blue' or product.handle == 'front-zip-racerback-sports-bra' %} style="grid-template-columns:repeat(4,1fr)"{% endif %}>
+          {% if product != blank and product.variants.size > 0 %}
+            {% assign rendered_sizes = ',' %}
+            {% for variant in product.variants %}
+              {% liquid
+                if size_pos == 1
+                  assign s_val = variant.option1
+                elsif size_pos == 2
+                  assign s_val = variant.option2
+                elsif size_pos == 3
+                  assign s_val = variant.option3
+                else
+                  assign s_val = variant.title
+                endif
+                if s_val == 'Default Title'
+                  assign s_val = 'ONE SIZE'
+                endif
+                assign s_key = ',' | append: s_val | append: ','
+              %}
+              {% unless rendered_sizes contains s_key %}
+                {% assign rendered_sizes = rendered_sizes | append: s_val | append: ',' %}
+                {% assign v_price = variant.price | money | strip_html %}
+                {% assign v_cmp = '' %}
+                {% if variant.compare_at_price > variant.price %}
+                  {% assign v_cmp = variant.compare_at_price | money | strip_html %}
+                {% endif %}
+                <button
+                  type="button"
+                  class="size{% unless variant.available %} soldout{% endunless %}"
+                  {% if product.handle == 'double-strap-crop-top' or product.handle == 'distressed-cotton-cap' %}style="width:auto;min-width:136px;padding:0 22px;white-space:nowrap"{% endif %}
+                  data-size="{{ s_val | escape }}"
+                  data-variant-id="{{ variant.id }}"
+                  data-price="{{ v_price | escape }}"
+                  data-price-cents="{{ variant.price }}"
+                  data-compare-price="{{ v_cmp | escape }}"
+                  data-available="{{ variant.available }}"
+                  {% unless variant.available %}disabled aria-disabled="true" title="{{ s_val | escape }} — Sold Out"{% endunless %}
+                >{{ s_val }}</button>
+              {% endunless %}
+            {% endfor %}
+          {% else %}
+            <button type="button" class="size" data-size="XS">XS</button>
+            <button type="button" class="size" data-size="S">S</button>
+            <button type="button" class="size" data-size="M">M</button>
+            <button type="button" class="size" data-size="L">L</button>
+            <button type="button" class="size" data-size="XL">XL</button>
+          {% endif %}
+        </div>
+        {% assign gx_soldout_sizes = '' %}
+        {% for v in product.variants %}
+          {% unless v.available %}
+            {% assign gx_sv = v.option2 | default: v.option1 | default: v.title %}
+            {% unless gx_soldout_sizes contains gx_sv %}
+              {% if gx_soldout_sizes != '' %}{% assign gx_soldout_sizes = gx_soldout_sizes | append: ', ' %}{% endif %}
+              {% assign gx_soldout_sizes = gx_soldout_sizes | append: gx_sv %}
+            {% endunless %}
+          {% endunless %}
+        {% endfor %}
+        {% assign gx_is_no_restock_tee = false %}
+        {% if product.handle == 'the-signature-heavyweight-terry-tee-black' or product.handle == 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white' %}
+          {% assign gx_is_no_restock_tee = true %}
+        {% endif %}
+        {% if gx_is_no_restock_tee and product.available %}
+          <div class="gx-restock-rescue" style="margin:8px 0 10px;font-size:11px;letter-spacing:.05em;color:#555">
+            <strong>FINAL ARCHIVE BATCH</strong> · {% if gx_soldout_sizes != '' %}Sold out in <strong>{{ gx_soldout_sizes | escape }}</strong> — {% endif %}no restock once sold out.
+          </div>
+        {% elsif gx_soldout_sizes != '' and product.available %}
+          <div class="gx-restock-rescue" style="margin:8px 0 10px;font-size:11px;letter-spacing:.04em;color:#555">
+            Sold out in <strong>{{ gx_soldout_sizes | escape }}</strong>?
+            <a href="https://wa.me/917836972877?text=Hi%20GRPHX%2C%20please%20notify%20me%20when%20{{ product.title | url_encode }}%20({{ gx_soldout_sizes | url_encode }})%20restocks." target="_blank" rel="noopener" style="color:#111;font-weight:600;text-decoration:underline;text-underline-offset:3px;margin-left:4px">Notify me on WhatsApp ↗</a>
+          </div>
+        {% endif %}
+        {% unless product.handle == 'double-strap-crop-top' or product.handle == 'distressed-cotton-cap' %}
+          <div class="gx-ff-inline-rec" id="gxFfInlineRec" role="status" aria-live="polite">
+            <span id="gxFfInlineText">YOUR EXACT FIT: <strong>SIZE M</strong></span>
+            <button type="button" id="gxFfInlineEdit">ADJUST FIT</button>
+          </div>
+        {% endunless %}
+        {% if product.handle == 'double-strap-crop-top' %}
+          <script>window.addEventListener('DOMContentLoaded',function(){var bs=document.querySelectorAll('#sizes .size');if(bs.length===1&&!bs[0].disabled)bs[0].click();});</script>
+        {% endif %}
+
+        {% if product.tags contains 'pre-order' %}
+          <div class="gx-cta-trust" style="margin:10px 0 12px;padding:8px 0;border-top:1px solid #e2e2de;border-bottom:1px solid #e2e2de;font-size:clamp(8.5px,2.4vw,10.5px);font-weight:700;letter-spacing:.06em;color:#171717;text-align:center;line-height:1.3;text-transform:uppercase;white-space:nowrap;">
+            LAUNCHING 01.01.2027 &nbsp;·&nbsp; WAITLIST 7PM IST &nbsp;·&nbsp; PUBLIC DROP 8PM IST
+          </div>
+        {% elsif product != blank and product.available == false %}
+          <button class="add" id="addBtn" type="submit" disabled>SOLD OUT</button>
+          <button class="buynow" id="buyNowBtn" type="button" disabled>BUY NOW</button>
+        {% else %}
+          <div class="gx-prepaid-reward" style="margin:10px 0 8px;padding:9px 12px;background:#111;color:#fff;font-size:10px;font-weight:600;letter-spacing:.04em;text-align:center;line-height:1.45;">
+            From 01.01.2027, 8pm IST: prepaid orders get <strong>3% OFF</strong> + priority dispatch.<br>Waitlist members get <strong>5% OFF</strong> with their WhatsApp code from 7pm IST on 01.01.2027.
+          </div>
+          <div class="gx-cta-trust" style="margin:8px 0 12px;padding:8px 0;border-top:1px solid #e2e2de;border-bottom:1px solid #e2e2de;font-size:clamp(8.5px,2.4vw,10.5px);font-weight:700;letter-spacing:.06em;color:#171717;text-align:center;line-height:1.3;text-transform:uppercase;white-space:nowrap;">
+            {% if is_non_returnable_item %}
+              IN-STOCK ORDERS DISPATCH WITHIN 48 HOURS &nbsp;·&nbsp; COD AVAILABLE
+            {% else %}
+              IN-STOCK ORDERS DISPATCH WITHIN 48 HOURS &nbsp;·&nbsp; 7-DAY SIZE EXCHANGE
+            {% endif %}
+          </div>
+          <button class="add" id="addBtn" type="submit" data-is-preorder="false">SELECT SIZE — ADD TO BAG</button>
+          <button class="buynow" id="buyNowBtn" type="button">BUY NOW</button>
+          {% liquid
+            assign gx_cod_threshold = 159900
+            assign gx_price_cents = current_variant.price | default: 0
+            assign gx_price_rupees = gx_price_cents | divided_by: 100
+            assign gx_cod_adv_rupees = gx_price_rupees | times: 10 | plus: 50 | divided_by: 100
+            assign gx_cod_adv_cents = gx_cod_adv_rupees | times: 100
+            assign gx_cod_bal_cents = gx_price_cents | minus: gx_cod_adv_cents
+          %}
+          <div class="gx-cod-advance-notice" id="gxCodAdvanceNotice" role="note" aria-label="Cash on Delivery 10 percent advance policy"{% unless gx_price_cents > gx_cod_threshold %} hidden{% endunless %}>
+            <div class="gx-cod-advance-notice__head">
+              <span>COD ORDERS ABOVE ₹1,599</span>
+              <span class="gx-cod-advance-notice__tag">10% ADVANCE</span>
+            </div>
+            <div class="gx-cod-advance-notice__split">
+              <div>
+                <span class="gx-cod-advance-notice__label">PAY NOW (UPI / CARD)</span>
+                <strong id="gxCodAdvanceNow">{{ gx_cod_adv_cents | money_without_trailing_zeros }}</strong>
+              </div>
+              <div>
+                <span class="gx-cod-advance-notice__label">PAY ON DELIVERY (90%)</span>
+                <strong id="gxCodAdvanceBal">{{ gx_cod_bal_cents | money_without_trailing_zeros }}</strong>
+              </div>
+            </div>
+            <p class="gx-cod-advance-notice__copy">
+              Pay 10% now (UPI / Card) to confirm dispatch. Pay the balance on delivery. This keeps fake orders out and your size reserved for you. Orders up to ₹1,599: full COD available.
+            </p>
+          </div>
+        {% endif %}
+      </form>
+      {% if product.tags contains 'pre-order' %}
+        <div class="gx-preorder-card gx-drop-waitlist-card">
+          <div class="gx-preorder-card__top">
+            <div class="gx-preorder-card__head">LAUNCHING 01.01.2027 · EARLY ACCESS WAITLIST</div>
+            <div class="gx-preorder-card__meta"><strong>THE RESET dispatch starts from 3rd January 2027.</strong><br>Waitlist members get the private link and <strong>5% OFF</strong> code on WhatsApp at <strong>7pm IST</strong>. Public drop at <strong>8pm IST</strong>.<br>Join the waitlist: DM <strong>&ldquo;RESET&rdquo; + your size</strong> on Instagram <a href="https://instagram.com/grphx.in" target="_blank" rel="noopener" style="color:#111;font-weight:700;text-decoration:underline;">@grphx.in</a>.{% if product.handle == 'balloon-cargo-trackpant' %} Sizes <strong>2XL &amp; 3XL</strong> are made to order.{% endif %}</div>
+          </div>
+          <div class="gx-preorder-notify">
+            <a
+              id="gxWaDropNotifyBtn"
+              class="gx-wa-notify-btn"
+              href="https://wa.me/917836972877?text=Hi%20GRPHX%2C%20please%20notify%20me%20first%20on%2001.01%20for%20{{ product.title | url_encode }}."
+              data-base-title="{{ product.title | escape }}"
+              target="_blank"
+              rel="noopener"
+            >NOTIFY ME ON WHATSAPP ↗</a>
+            <div class="gx-notify-divider"><span>OR GET ALERTED BY EMAIL &amp; WHATSAPP</span></div>
+            {% form 'customer', id: 'gx-preorder-notify-form', class: 'gx-drop-notify-form' %}
+              <input type="hidden" name="contact[tags]" id="gx-preorder-notify-tags" value="launch-notify-jan1,drop-notify,{{ product.handle | escape }}">
+              <input type="hidden" name="contact[note]" id="gx-preorder-notify-note" value="">
+              {% if form.posted_successfully? %}
+                <p class="gx-drop-notify-status" role="status">You&apos;re on the 01.01 early access list — we&apos;ll notify you first when this piece drops.</p>
+              {% else %}
+                {% if form.errors %}<div class="gx-drop-notify-err" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+                <div class="gx-preorder-notify__fields">
+                  <label for="gx-preorder-notify-phone" class="visually-hidden">WhatsApp or phone number</label>
+                  <input id="gx-preorder-notify-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="WHATSAPP / PHONE">
+                  <label for="gx-preorder-notify-email" class="visually-hidden">Email address for 1st Jan launch notification</label>
+                  <input id="gx-preorder-notify-email" name="contact[email]" type="email" required autocomplete="email" placeholder="EMAIL ADDRESS *">
+                </div>
+                <button class="gx-preorder-notify__btn gx-preorder-notify__btn--outline" type="submit">JOIN 01.01 WAITLIST</button>
+              {% endif %}
+            {% endform %}
+            <a class="gx-ready-crosslink" href="/collections/the-reset?avail=ready">Want GRPHX this week? Shop In-Stock Pieces (COD Available) →</a>
+            <script>
+              (function(){
+                var waBtn=document.getElementById('gxWaDropNotifyBtn');
+                function syncWaHref(){
+                  if(!waBtn)return;
+                  var title=waBtn.getAttribute('data-base-title')||'';
+                  var activeSize=document.querySelector('#sizes .size.active');
+                  var sz=(activeSize&&activeSize.dataset.size)?' (Size '+activeSize.dataset.size+')':'';
+                  var text='Hi GRPHX, please notify me first on 01.01 for '+title+sz+'.';
+                  waBtn.href='https://wa.me/917836972877?text='+encodeURIComponent(text);
+                }
+                document.addEventListener('click',function(e){if(e.target.closest('#sizes .size'))setTimeout(syncWaHref,0);});
+                syncWaHref();
+                var f=document.getElementById('gx-preorder-notify-form');
+                if(!f)return;
+                f.addEventListener('submit',function(){
+                  var tagsEl=document.getElementById('gx-preorder-notify-tags');
+                  var noteEl=document.getElementById('gx-preorder-notify-note');
+                  var phoneEl=document.getElementById('gx-preorder-notify-phone');
+                  if(!tagsEl)return;
+                  var parts=['launch-notify-jan1','drop-notify','{{ product.handle | escape }}'];
+                  var rawPhone=phoneEl?phoneEl.value.trim():'';
+                  var cleanPhone=rawPhone.replace(/[^\d+]/g,'');
+                  if(cleanPhone)parts.push('wa:'+cleanPhone);
+                  var activeSize=document.querySelector('#sizes .size.active');
+                  if(activeSize&&activeSize.dataset.size)parts.push('size:'+activeSize.dataset.size);
+                  tagsEl.value=parts.join(',');
+                  if(noteEl){
+                    var notes=['Launch Notify (01.01): {{ product.title | escape }}'];
+                    if(rawPhone)notes.push('WhatsApp/Phone: '+rawPhone);
+                    if(activeSize&&activeSize.dataset.size)notes.push('Size: '+activeSize.dataset.size);
+                    noteEl.value=notes.join(' | ');
+                  }
+                });
+              })();
+            </script>
+          </div>
+        </div>
+      {% endif %}
+      {% endif %}
+
+      <div class="gx-trust-bar" aria-label="Order assurances">
+        <span>FREE SHIPPING ACROSS INDIA</span>
+        {% if product.tags contains 'pre-order' %}
+          <span>DROPS 01.01.2027</span>
+          <span>EARLY ACCESS WAITLIST</span>
+          {% if is_hygiene_non_returnable %}
+            <span>NON-RETURNABLE (HYGIENE)</span>
+          {% else %}
+            <span>7-DAY SIZE EXCHANGE</span>
+          {% endif %}
+        {% else %}
+          <span>COD AVAILABLE</span>
+          {% if is_non_returnable_item %}
+            <span>NON-RETURNABLE ({% if is_hygiene_non_returnable %}HYGIENE{% else %}ACCESSORY{% endif %})</span>
+          {% else %}
+            <span>7-DAY SIZE EXCHANGE</span>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      {% if is_non_returnable_item %}
+        <div class="gx-hygiene-notice" role="note" aria-label="Return eligibility notice" style="margin:12px 0 16px;padding:12px 14px;border:1px solid #111;background:#fafafa;font-size:11px;line-height:1.55;color:#222">
+          <div style="font-weight:700;letter-spacing:.08em;color:#111;margin-bottom:4px">
+            {% if is_hygiene_non_returnable %}HYGIENE ITEM · NON-RETURNABLE &amp; NON-EXCHANGEABLE{% else %}ACCESSORY · NON-RETURNABLE &amp; NON-EXCHANGEABLE{% endif %}
+          </div>
+          <div>
+            {% if is_hygiene_non_returnable %}
+              For hygiene reasons, sports bras and built-in padded tops cannot be returned or exchanged for size or change of mind. Verified damaged, defective, or incorrect items are replaced within 3 days of delivery.
+              <a href="https://wa.me/917836972877?text=Hi%20GRPHX%2C%20I%20need%20sizing%20help%20for%20the%20{{ product.title | url_encode }}%20before%20ordering." target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;color:#111;font-weight:600;text-decoration:underline;text-underline-offset:3px">Unsure of your fit? Ask us on WhatsApp before ordering ↗</a>
+            {% else %}
+              Per our hygiene &amp; archive policy, headwear and accessories cannot be returned or exchanged for change of mind. Verified damaged, defective, or incorrect items are replaced within 3 days of delivery.
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+
+      <p class="note">
+        {% if product.handle == 'distressed-cotton-cap' %}Unisex 6-panel distressed matte cotton twill baseball cap in Black and White with artisanal frayed crown rips, raw-edged curved visor, tonal stitched eyelets, and adjustable One Size fit (54–60 cm). Minimal unbranded silhouette.{% elsif product.handle == 'asymmetric-zip-tank-black' %}Slim contoured fine-ribbed sleeveless tank (100% Polyester vertical rib knit, ~210 g) featuring a single-pull asymmetric diagonal full-length metallic silver zipper from center collar to left hem. Natural rib stretch — take your usual size for a close fit or size up once for extra room.{% elsif product.handle == 'front-zip-racerback-sports-bra' %}Wireless 4-way stretch front-zip sports bra (75% Nylon · 25% Spandex) with removable cup pads, hidden inner anti-exposure hook clasp, anti-pinch inner zip guard, and a breathable sheer mesh racerback panel.{% elsif product.handle == 'cropped-bomber-shrug-black' %}Ultra-cropped matte black woven bomber shrug with ribbed stand collar, exposed metallic silver center zip, arched front cutout, left-bicep 3D cargo flap + vertical zip pocket, and right-forearm zip pocket. Sold as a single piece (inner white sports bra shown for styling only).{% elsif product.handle == 'mock-neck-half-zip-top' %}High-stretch double-sided brushed thermal knit (Derong) cut in a slim contoured silhouette with a standing mock turtleneck collar, concealed tonal half-zip, contrast raglan &amp; princess seams, and a scooped hem. Runs slim — check the M–XL measurements below.{% elsif product.handle == 'double-waist-stripe-cutout-jeans-ice-blue' %}Unisex loose straight-leg vintage ice-blue denim engineered with a layered 3-stripe black elasticated double waistband and raw-frayed curved outer-leg cutouts revealing contrast athletic stripe panels.{% elsif product.handle == 'sculptural-barrel-jeans-washed-black' %}Extreme unisex baggy loose-fit sculptural barrel-leg silhouette with curved crescent mid-thigh seam paneling and sweeping jet-black lower-leg contrast panels.{% elsif product.handle == '4-pocket-utility-shirt' %}Oversized boxy drop-shoulder utility silhouette with four 3D bellows flap pockets and exposed metallic ring snap closures.{% elsif product.handle == 'double-strap-crop-top' %}High-stretch ribbed knit (8% elastane) engineered as One Size — comfortably fits XS–M (40–65 kg · best for cups A–C).{% elsif product.handle == 'balloon-cargo-trackpant' %}Extreme balloon-baggy pleated parachute silhouette with adjustable bungee hems.{% elsif product.id == 8164411211835 %}Slim second-skin stretch fit with elongated full-length sleeves and cropped waist hem.{% elsif product.id == 8164349902907 %}High-waisted sculptural oversized wide-leg silhouette with triple curved contrast side stripes and a fluid full-length drape.{% elsif show_look01_gif or show_look02_gif or show_look03_gif %}Relaxed wide-leg fit. Refer to the size guide for exact measurements.{% elsif fit_note_meta != blank %}
+          {{ fit_note_meta }}
+        {% else %}
+          {{ section.settings.purchase_note | default: 'Designed for volume and a considered silhouette.' }}
+        {% endif %}
+      </p>
+
+      <div class="accordion">
+        <details open>
+          <summary>PRODUCT DETAILS</summary>
+          {% if product.handle == 'distressed-cotton-cap' %}
+            <div class="rte-content">
+              <p>An unbranded 6-panel curved-brim streetwear cap crafted in heavyweight matte cotton twill, individually finished with frayed horizontal weft-thread crown rips, shredded visor distressing, and a chewed raw-edge brim. Offered in Jet Black and Cream White.</p>
+              <ul>
+                <li><strong>Construction:</strong> Classic unisex 6-panel softly structured silhouette with tonal double-needle panel stitching, stitched ventilation eyelets, and covered crown button</li>
+                <li><strong>Distressing:</strong> Hand-finished frayed crown tears exposing textured weft threads and a raw distressed curved visor edge</li>
+                <li><strong>Brim:</strong> Pre-curved visor with tonal concentric topstitching</li>
+                <li><strong>Branding:</strong> Minimalist unbranded clean exterior</li>
+                <li><strong>Fit:</strong> One Size (Adjustable rear closure · 54–60 cm head circumference)</li>
+                <li><strong>Colours:</strong> Black, White</li>
+              </ul>
+            </div>
+          {% elsif product.handle == 'asymmetric-zip-tank-black' %}
+            <div class="rte-content">
+              <p>A slim-fit sleeveless ribbed tank top crafted in breathable 100% Polyester vertical fine-ribbed knit (~210 g), defined by a sharp single-pull asymmetric diagonal full-length metallic silver zipper sweeping from the center-front round neckline down to the wearer&apos;s left bottom hem.</p>
+              <ul>
+                <li><strong>Fit:</strong> Contoured slim-fit sleeveless silhouette with a clean straight waist hem (natural horizontal rib stretch)</li>
+                <li><strong>Zipper Architecture:</strong> Single-pull full-length asymmetric diagonal metallic silver zipper with rectangular metallic pull tab — wear zipped high or styled partially open</li>
+                <li><strong>Neckline &amp; Armholes:</strong> Round neckline and sculpted sleeveless armholes finished with self-fabric ribbed binding</li>
+                <li><strong>Texture &amp; Weight:</strong> Fine vertical ribbed knit (pit cloth) · breathable regular all-season weight (~210 g)</li>
+                <li><strong>Colour:</strong> Black</li>
+                <li><strong>Availability:</strong> Drops 01.01.2027 (Sizes M, L, XL)</li>
+              </ul>
+            </div>
+          {% elsif product.handle == 'front-zip-racerback-sports-bra' %}
+            <div class="rte-content">
+              <p>A lightweight wireless full-cup front-zip sports bra crafted in 75% Nylon · 25% Spandex 4-way high-stretch knit (~100 g), engineered for yoga, gym training, running, cycling, boxing, and everyday layering with a breathable hollow micro-mesh racerback, removable molded sponge pads, and a secure anti-exposure front zipper.</p>
+              <ul>
+                <li><strong>Support &amp; Cups:</strong> Wire-free full-cup construction with medium-molded <strong>removable sponge cup pads</strong> (inner side pocket access)</li>
+                <li><strong>Anti-Exposure Front Zip:</strong> Center-front zipper backed by an inner anti-pinch fabric guard, a <strong>hidden inner metal hook-and-eye clasp</strong> for effortless zipping &amp; anti-burst security, and a curved protective bottom zipper cover</li>
+                <li><strong>Racerback &amp; Straps:</strong> Breathable sheer micro-mesh vertical racerback panel, fixed wide strain-relieving shoulder straps, and a supportive elasticated underbust band</li>
+                <li><strong>Performance:</strong> 4-way high stretch, breathable, moisture-wicking, pill-resistant &amp; colorfast (~100 g lightweight build)</li>
+                <li><strong>Colours:</strong> Black, White</li>
+                <li><strong>Availability:</strong> Drops 01.01.2027 (Sizes S, M, L, XL)</li>
+              </ul>
+            </div>
+          {% elsif product.handle == 'cropped-bomber-shrug-black' %}
+            <div class="rte-content">
+              <p>An architectural ultra-short cropped bomber shrug crafted in medium-weight matte jet-black woven polyester (~300 g), engineered with a ribbed bomber stand collar, short exposed metallic silver center-front zip, sharp arched front bolero cutout, straight horizontal cropped back cape-flap, and asymmetric utility sleeve pockets.</p>
+              <ul>
+                <li><strong>Construction:</strong> Single-piece ultra-short outerwear cover-up shrug (inner white sports bra is for styling only and not included)</li>
+                <li><strong>Collar &amp; Closure:</strong> Ribbed knit bomber stand collar &amp; wrist cuffs with exposed metallic silver center-front zip placket</li>
+                <li><strong>Utility Sleeves:</strong> Left upper-bicep vertical silver zipper pocket + 3D black flap cargo pocket; right lower-forearm horizontal silver zipper pocket</li>
+                <li><strong>Back Silhouette:</strong> Clean straight-cut horizontal cropped cape-flap ending across the mid-upper back</li>
+                <li><strong>Weight &amp; Colour:</strong> Medium weight (~300 g garment weight) · Jet Black</li>
+                <li><strong>Availability:</strong> Drops 01.01.2027 (Sizes S, M, L)</li>
+              </ul>
+            </div>
+          {% elsif product.handle == 'mock-neck-half-zip-top' %}
+            <div class="rte-content">
+              <p>A sculpted long-sleeve top crafted in double-sided brushed thermal stretch knit (Derong / micro-velvet) with a soft, lightweight warming handfeel, engineered with a standing mock turtleneck collar, concealed tonal center half-zip, architectural contrast flatlock raglan and front princess seams, and a softly curved hem.</p>
+              <ul>
+                <li><strong>Fit:</strong> Slim contoured second-skin silhouette with elongated raglan sleeves and curved waist hem (runs slim — refer to size chart)</li>
+                <li><strong>Collar &amp; Closure:</strong> Structured standing mock neck with concealed tonal center-front half-zip and minimal pull tab</li>
+                <li><strong>Seaming:</strong> Contrast flatlock raglan shoulder seams &amp; curved front princess paneling; clean smooth back torso</li>
+                <li><strong>Feel &amp; Weight:</strong> Moderate weight (~200 g garment weight), soft double-sided brushed finish, high-recovery stretch</li>
+                <li><strong>Colours:</strong> Charcoal Grey, Beige</li>
+                <li><strong>Availability:</strong> Drops 01.01.2027 (Sizes M, L, XL)</li>
+              </ul>
+            </div>
+          {% elsif product.handle == 'double-waist-stripe-cutout-jeans-ice-blue' %}
+            <div class="rte-content">
+              <p>A unisex loose straight-leg jean in vintage-washed ice-blue cotton denim, constructed with a layered black elasticated inner double waistband (accented with 3 white side stripes) and curved raw-frayed cutouts down both outer legs revealing jet-black contrast triple-stripe panels.</p>
+              <ul>
+                <li><strong>Fit:</strong> Unisex mid-rise loose wide straight-leg silhouette</li>
+                <li><strong>Waistband:</strong> Faux two-piece double waistband (rigid denim outer waist with button &amp; zip fly + sewn-in black elasticated inner waistband with triple white side stripes)</li>
+                <li><strong>Side Detail:</strong> Raw-frayed curved outer-leg cutouts exposing jet-black triple-stripe contrast panels</li>
+                <li><strong>Pockets &amp; Trim:</strong> Classic 5-pocket front, rear patch pockets, matte black back waistband patch</li>
+                <li><strong>Colour:</strong> Ice Blue / Black</li>
+                <li><strong>Availability:</strong> Drops 01.01.2027 (Unisex Sizes S, M, L, XL)</li>
+              </ul>
+            </div>
+          {% elsif product.handle == 'sculptural-barrel-jeans-washed-black' %}
+            <div class="rte-content">
+              <p>An architectural unisex baggy loose-fit barrel-leg jean crafted in heavyweight washed charcoal-black cotton denim, engineered with sculpted crescent mid-thigh seam panels, sweeping twin-stitched diagonal lower-leg jet-black contrast panels, and subtle horizontal upper-thigh whiskering.</p>
+              <ul>
+                <li><strong>Fit:</strong> Unisex extreme baggy loose-fit sculptural barrel leg with wide pooling hem</li>
+                <li><strong>Paneling:</strong> Curved U-shaped mid-thigh seam arcs &amp; sweeping twin-stitched diagonal lower-leg dark contrast panels</li>
+                <li><strong>Pockets:</strong> Classic 5-pocket construction with coin pocket &amp; faded charcoal rear patch pockets</li>
+                <li><strong>Hardware &amp; Trim:</strong> Copper-tone top button &amp; rivets, twin center-back belt loops, cognac leather back waistband patch</li>
+                <li><strong>Colour:</strong> Washed Black</li>
+                <li><strong>Availability:</strong> Drops 01.01.2027 (Unisex Sizes S, M, L, XL)</li>
+              </ul>
+            </div>
+          {% elsif product.handle == '4-pocket-utility-shirt' %}
+            <div class="rte-content">
+              <p>An architectural oversized short-sleeve utility shirt crafted in structured 65% Cotton workwear blend (~250 g, non-iron finish), built with four dimensional 3D bellows flap pockets, a shallow curved front chest yoke, and exposed metallic silver ring snap hardware.</p>
+              <ul>
+                <li><strong>Fit:</strong> Boxy oversized drop-shoulder silhouette with wide short sleeves</li>
+                <li><strong>Pockets:</strong> 2 oversized 3D bellows chest flap pockets + 2 larger lower hip 3D bellows flap pockets</li>
+                <li><strong>Hardware:</strong> Exposed metallic silver ring snap buttons down the center placket &amp; pointed collar</li>
+                <li><strong>Construction:</strong> Curved front chest yoke, clean horizontal upper back yoke, subtle woven side hem tab</li>
+                <li><strong>Colours:</strong> White, Charcoal Black</li>
+                <li><strong>Sizes:</strong> S, M, L, XL</li>
+              </ul>
+            </div>
+          {% elsif product.handle == 'double-strap-crop-top' %}
+            <div class="rte-content">
+              <p>A sculpted sleeveless fine-ribbed crop top featuring a high racerback neckline, fixed secondary outer shoulder straps, and built-in breathable perforated padding for seamless wire-free support.</p>
+              <ul>
+                <li><strong>Sizing:</strong> One Size (F) — fits XS–M, up to slim L (40–65 kg)</li>
+                <li><strong>Padding:</strong> Built-in fixed (non-removable) micro-perforated breathable cups (≈ 1.2 cm tapered base, wire-free contoured lift)</li>
+                <li><strong>Straps:</strong> Non-adjustable fixed double-strap racerback</li>
+                <li><strong>Colours:</strong> Heather Grey, Jet Black</li>
+                <li><strong>Fit:</strong> Fitted, cropped (43 cm length)</li>
+              </ul>
+            </div>
+          {% elsif product.handle == 'balloon-cargo-trackpant' %}
+            <div class="rte-content">
+              <p>An extreme balloon-baggy pleated parachute cargo silhouette designed with a high-rise elasticated drawstring waistband, deep front pleats, boxy thigh cargo flap pockets with twin dangling ties, and adjustable bungee-cinched hems.</p>
+              <ul>
+                <li><strong>Fit:</strong> High-waisted, extreme loose balloon-baggy wide leg</li>
+                <li><strong>Pockets:</strong> Front slash pockets, rear patch pockets, boxy side thigh cargo flap pockets with twin dangling ties</li>
+                <li><strong>Hem:</strong> Adjustable bungee drawcord cinch</li>
+                <li><strong>Finish:</strong> Non-iron structured drape (unbrushed all-season loopback knit)</li>
+                <li><strong>Colours:</strong> Heather Grey, Jet Black</li>
+              </ul>
+            </div>
+          {% elsif product.id == 8164411211835 %}
+            <div class="rte-content">
+              <p>A clean, second-skin fitted crop top with a raised round neckline, elongated full-length sleeves, and a sculpted high-waist cropped hem designed for standalone or layered styling.</p>
+              <ul>
+                <li><strong>Fit:</strong> Slim fitted, high-waist crop length (43–46 cm)</li>
+                <li><strong>Neckline:</strong> Raised round neck</li>
+                <li><strong>Sleeves:</strong> Elongated full-length slim sleeves (59–62 cm)</li>
+                <li><strong>Colours:</strong> White, Black, Heather Grey</li>
+                <li><strong>Availability:</strong> Drops 01.01.2027 (Sizes S, M, L, XL)</li>
+              </ul>
+            </div>
+          {% elsif product.id == 8164349902907 %}
+            <div class="rte-content">
+              <p>A high-waisted sculptural wide-leg trackpant engineered with generous hip and thigh volume, triple curved contrast white side stripes, an elasticated drawstring waistband, and an ultra-wide fluid hem.</p>
+              <ul>
+                <li><strong>Fit:</strong> High-waisted, relaxed sculptural wide-leg trouser drape</li>
+                <li><strong>Detail:</strong> Triple curved contrast side stripes &amp; elasticated drawstring waistband</li>
+                <li><strong>Weight:</strong> All-season conventional mid-weight drape</li>
+                <li><strong>Colour:</strong> Jet Black</li>
+                <li><strong>Availability:</strong> Drops 01.01.2027 (Sizes S, M, L, XL)</li>
+              </ul>
+            </div>
+          {% elsif show_look01_gif %}
+            <div class="rte-content">
+              <p>A heavyweight 330 GSM relaxed wide-leg cotton trackpant defined by sweeping curved contrast overlock stitching that traces down the front leg and frames the double-stitched hem. Offered in Matte Black (silver-white contrast stitching) and Warm Off-White (deep charcoal contrast stitching).</p>
+              <ul>
+                <li><strong>Fit:</strong> Unisex relaxed wide-leg silhouette engineered to stack cleanly over footwear</li>
+                <li><strong>Fabric:</strong> 330 GSM heavyweight structured cotton fleece with lasting drape and shape retention</li>
+                <li><strong>Stitching:</strong> Precision curved ladder overlock contrast seams running from the pocket line to the hem</li>
+                <li><strong>Waistband &amp; Branding:</strong> Ribbed elasticated waistband with contrast metal-tipped drawcords and signature GX mark at the upper left thigh</li>
+                <li><strong>Colours:</strong> Black, Off-White</li>
+                <li><strong>Sizes:</strong> S, M, L, XL (In Stock)</li>
+              </ul>
+            </div>
+          {% elsif product != blank and product.description != blank %}
+            <div class="rte-content">{{ product.description }}</div>
+          {% else %}
+            <p>Contact our support team for product information.</p>
+          {% endif %}
+        </details>
+
+        <details>
+          <summary>FABRIC &amp; CARE</summary>
+          {% if product.handle == 'distressed-cotton-cap' %}
+            <p><strong>FABRIC</strong></p>
+            <p>100% washed heavyweight matte cotton twill with intentional artisanal distressed fraying and breathable tonal stitched crown eyelets.</p>
+            <p><strong>CARE</strong></p>
+            <ul>
+              <li>Spot clean gently with cold water and mild soap using a soft cloth or brush.</li>
+              <li>Do not machine wash, wring, tumble dry, bleach, or dry clean to preserve the structured crown and frayed distressing.</li>
+              <li>Reshape the crown and air dry naturally in the shade away from direct heat.</li>
+            </ul>
+          {% elsif product.handle == 'asymmetric-zip-tank-black' %}
+            <p><strong>FABRIC</strong></p>
+            <p>100% Polyester vertical fine-ribbed knit (~210 g garment weight). Breathable regular-weight rib construction with natural horizontal stretch for a clean contoured drape and lasting shape recovery.</p>
+            <p><strong>CARE</strong></p>
+            <ul>
+              <li>Fasten the diagonal front zipper completely before washing.</li>
+              <li>Machine wash cold (30°C) inside out inside a mesh laundry bag on a gentle cycle with similar dark colours.</li>
+              <li>Use a mild detergent. Do not bleach or dry clean.</li>
+              <li>Reshape and air dry flat or hang dry in the shade. Avoid tumble drying.</li>
+              <li>Low-heat reverse steam only if needed; avoid direct iron heat on the metallic zipper.</li>
+            </ul>
+          {% elsif product.handle == 'front-zip-racerback-sports-bra' %}
+            <p><strong>FABRIC</strong></p>
+            <p>75% Nylon · 25% Spandex (lightweight ~100 g garment weight) 4-way high-stretch knit with a breathable hollow micro-mesh racerback panel and removable sponge cup pads. Moisture-wicking, pill-resistant, and colorfast.</p>
+            <p><strong>CARE</strong></p>
+            <ul>
+              <li>Remove cup pads and fasten the front zipper before washing.</li>
+              <li>Hand wash cold or machine wash cold (30°C) inside a mesh laundry bag on a gentle cycle with similar colours.</li>
+              <li>Use a mild detergent. Do not bleach, wring, or dry clean.</li>
+              <li>Air dry flat in the shade. Avoid tumble drying and direct ironing.</li>
+            </ul>
+          {% elsif product.handle == 'cropped-bomber-shrug-black' %}
+            <p><strong>FABRIC</strong></p>
+            <p>Structured medium-weight matte woven polyester shell (~300 g garment weight) with ribbed knit bomber stand collar and wrist cuffs engineered to hold the crisp cropped shoulder silhouette and 3D utility sleeve pocket structure.</p>
+            <p><strong>CARE</strong></p>
+            <ul>
+              <li>Machine wash cold (30°C) inside out on a gentle cycle with similar dark colours.</li>
+              <li>Fasten all zippers prior to washing. Use a mild detergent; do not bleach or dry clean.</li>
+              <li>Hang dry in the shade. Avoid tumble drying.</li>
+              <li>Low-heat reverse steam only if needed; avoid direct iron heat on metal zippers.</li>
+            </ul>
+          {% elsif product.handle == 'mock-neck-half-zip-top' %}
+            <p><strong>FABRIC</strong></p>
+            <p>Double-sided brushed thermal stretch knit (Derong micro-velvet blend, ~200 g garment weight). Moderate all-season thickness with an ultra-soft brushed interior and exterior, breathable lightweight warmth, and high elasticity for clean second-skin recovery.</p>
+            <p><strong>CARE</strong></p>
+            <ul>
+              <li>Machine wash cold (30°C) inside out inside a mesh laundry bag on a gentle cycle with similar colours.</li>
+              <li>Close the half-zip prior to washing. Use a mild detergent; do not bleach or dry clean.</li>
+              <li>Reshape and dry flat in the shade. Avoid tumble drying to preserve the brushed micro-velvet finish.</li>
+              <li>Low-heat reverse steam only if needed.</li>
+            </ul>
+          {% elsif product.handle == 'double-waist-stripe-cutout-jeans-ice-blue' %}
+            <p><strong>FABRIC</strong></p>
+            <p>Heavyweight (~800 g garment weight) non-stretch vintage-washed cotton denim outer shell with contrast woven black/white athletic side panels and an elasticated inner layered waistband.</p>
+            <p><strong>CARE</strong></p>
+            <ul>
+              <li>Machine wash cold (30°C) inside out on a gentle cycle with similar colours.</li>
+              <li>Use a mild detergent. Do not bleach or dry clean.</li>
+              <li>Hang dry in the shade to preserve the light ice-blue wash and frayed cutout edges.</li>
+              <li>Low-heat reverse iron if needed; avoid direct heat on contrast panels.</li>
+            </ul>
+          {% elsif product.handle == 'sculptural-barrel-jeans-washed-black' %}
+            <p><strong>FABRIC</strong></p>
+            <p>93% Cotton · 5.5% Polyester · 1.5% Other Fibres — rigid non-stretch sand-washed charcoal-black denim (mid-weight structured weave) engineered to hold the sculptural curved barrel-leg volume and twin-stitched panel architecture.</p>
+            <p><strong>CARE</strong></p>
+            <ul>
+              <li>Machine wash cold (30°C) inside out on a gentle cycle with similar dark colours.</li>
+              <li>Use a mild liquid detergent. Do not bleach or dry clean.</li>
+              <li>Hang dry in the shade to preserve the charcoal wash depth and structured denim drape.</li>
+              <li>Avoid tumble drying; steam or low-heat reverse iron if needed.</li>
+            </ul>
+          {% elsif product.handle == '4-pocket-utility-shirt' %}
+            <p><strong>FABRIC</strong></p>
+            <p>65% Cotton · 35% Polyester structured 20-count workwear blend (~250 g garment weight) with a breathable, wear-resistant, non-iron matte finish that holds the 3D bellows pocket volume cleanly.</p>
+            <p><strong>CARE</strong></p>
+            <ul>
+              <li>Machine wash cold (30°C) on a gentle cycle with snaps fastened.</li>
+              <li>Wash dark and light colours separately. Do not bleach.</li>
+              <li>Hang dry in the shade; steam lightly if desired to retain the natural matte crinkle texture.</li>
+            </ul>
+          {% elsif product.handle == 'double-strap-crop-top' %}
+            <p><strong>FABRIC</strong></p>
+            <p>46% Cotton · 46% Rayon (Viscose) · 8% Elastane (141–160 GSM breathable fine-ribbed knit, ~130 g garment weight). High-recovery stretch engineered for smooth all-day contouring.</p>
+            <p><strong>CARE</strong></p>
+            <ul>
+              <li>Hand wash cold or gentle machine wash inside a mesh laundry bag.</li>
+              <li>Use a mild detergent. Do not bleach, wring, or dry clean.</li>
+              <li>Reshape built-in cups gently and air dry flat in the shade. Avoid tumble drying.</li>
+              <li>Do not iron directly on the built-in foam padding.</li>
+            </ul>
+          {% elsif product.handle == 'balloon-cargo-trackpant' %}
+            <p><strong>FABRIC</strong></p>
+            <p>Cotton-polyester structured loopback blend (50%–70% Cotton · 30%–50% Polyester). Regular all-season weight with zero inner fleece bulk and a non-iron finish engineered to hold its sculptural wide-leg pleated volume.</p>
+            <p><strong>CARE</strong></p>
+            <ul>
+              <li>Machine wash cold inside out on a gentle cycle with similar colours.</li>
+              <li>Use a mild detergent. Do not bleach or dry clean.</li>
+              <li>Air dry in the shade. Avoid tumble drying to preserve the pleated drape and bungee hardware.</li>
+            </ul>
+          {% elsif product.id == 8164411211835 %}
+            <p><strong>FABRIC</strong></p>
+            <p>Soft stretch fine-knit acrylic fibre jersey with a smooth washed handfeel, lightweight warmth, and clean shape retention across repeated wears.</p>
+            <p><strong>CARE</strong></p>
+            <ul>
+              <li>Machine wash cold inside out on a gentle cycle with similar colours.</li>
+              <li>Use a mild detergent. Do not bleach or dry clean.</li>
+              <li>Reshape and dry flat in the shade. Avoid tumble drying.</li>
+              <li>Low-heat steam or reverse iron only if needed.</li>
+            </ul>
+          {% elsif product.id == 8164349902907 %}
+            <p><strong>FABRIC</strong></p>
+            <p>95%+ structured acrylic-fibre knit with a smooth washed finish and regular all-season weight engineered to hold its crisp sculptural wide-leg volume and fluid drape.</p>
+            <p><strong>CARE</strong></p>
+            <ul>
+              <li>Machine wash cold inside out on a gentle cycle with similar dark colours.</li>
+              <li>Use a mild detergent. Do not bleach or dry clean.</li>
+              <li>Reshape and air dry flat in the shade. Avoid tumble drying.</li>
+              <li>Low-heat reverse steam or iron only if needed; avoid direct heat on contrast stripes.</li>
+            </ul>
+          {% elsif show_look01_gif or show_look02_gif or show_look03_gif %}
+            <p><strong>FABRIC</strong></p>
+            {% if show_look01_gif %}
+              <p>330 GSM heavyweight cotton fleece offered in Matte Black and Warm Off-White. Substantial in weight, with a structured drape that defines the relaxed wide-leg silhouette and highlights the signature contrast overlock stitching.</p>
+            {% elsif show_look02_gif %}
+              <p>Heavyweight cotton fabric with a structured drape. The off-white base accentuates the dark contrast overlock stitching and relaxed wide-leg proportions.</p>
+            {% else %}
+              <p>330 GSM heavyweight cotton fabric with a structured drape and relaxed wide-leg proportions. Rear zip-hem gussets and signature GX embroidery define the finish.</p>
+            {% endif %}
+            <p><strong>CARE</strong></p>
+            <p>To preserve the colour, construction and silhouette, follow the sewn-in garment care label. Where permitted by the label:</p>
+            <ul>
+              <li>Wash inside out in cold water on a gentle cycle.</li>
+              {% if show_look01_gif %}<li>Wash dark and light colours separately.</li>{% elsif show_look02_gif %}<li>Wash separately from dark colours.</li>{% else %}<li>Wash with similar dark colours.</li>{% endif %}
+              <li>Use a mild detergent. Do not bleach.</li>
+              {% if show_look03_gif %}<li>Close the rear hem zippers before washing.</li>{% endif %}
+              <li>Air dry in the shade. Avoid tumble drying.</li>
+              <li>If ironing is permitted, use low heat on the reverse. Avoid direct heat on logos, embroidery, stitching and hardware.</li>
+            </ul>
+          {% elsif gsm_meta != blank or fabric_meta != blank or care_meta != blank %}
+            {% if gsm_meta != blank %}<p><strong>Weight:</strong> {{ gsm_meta }}</p>{% endif %}
+            {% if fabric_meta != blank %}<p><strong>Composition:</strong> {{ fabric_meta }}</p>{% endif %}
+            {% if care_meta != blank %}<p><strong>Care:</strong> {{ care_meta }}</p>{% endif %}
+          {% else %}
+            <p><strong>FABRIC</strong></p>
+            <p>Heavyweight combed cotton engineered for structure, weight and long-term shape retention across repeated wears.</p>
+            <p><strong>CARE</strong></p>
+            <ul>
+              <li>Machine wash cold inside out on a gentle cycle with similar colours.</li>
+              <li>Use mild detergent. Do not bleach or dry clean.</li>
+              <li>Air dry flat in the shade. Avoid tumble drying.</li>
+              <li>Iron on low heat on the reverse side only; avoid direct heat on logos, piping or contrast stitching.</li>
+            </ul>
+          {% endif %}
+        </details>
+
+        <details{% if product.handle == 'balloon-cargo-trackpant' or product.handle == 'double-strap-crop-top' or product.id == 8164411211835 or product.id == 8164349902907 or product.handle == '4-pocket-utility-shirt' or product.handle == 'sculptural-barrel-jeans-washed-black' or product.handle == 'double-waist-stripe-cutout-jeans-ice-blue' or product.handle == 'mock-neck-half-zip-top' or product.handle == 'cropped-bomber-shrug-black' or product.handle == 'front-zip-racerback-sports-bra' or product.handle == 'asymmetric-zip-tank-black' or product.handle == 'distressed-cotton-cap' %} open{% endif %}>
+          <summary>FIT &amp; MEASUREMENTS</summary>
+          {% if product.handle == 'distressed-cotton-cap' %}
+            <p>Unisex <strong>One Size (Adjustable)</strong> silhouette engineered to comfortably fit most adult head sizes (<strong>54–60 cm</strong> / 21.3&quot;–23.6&quot;) with a softly structured dome crown and pre-curved visor.</p>
+            <div style="margin:12px 0;font-size:11px;width:100%">
+              <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #111;font-weight:700;color:#111;letter-spacing:.02em">
+                <span>CIRCUMFERENCE</span><span>CROWN DEPTH</span><span>BRIM LENGTH</span><span style="text-align:right">BRIM WIDTH</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:6px;padding:7px 0">
+                <strong>54–60 cm</strong><span>14 cm<br><span style="color:#777">5.5&quot;</span></span><span>7.5 cm<br><span style="color:#777">3.0&quot;</span></span><span style="text-align:right">18 cm<br><span style="color:#777">7.1&quot;</span></span>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#777">Manual garment measurements (±1 cm tolerance). Natural variations in distressing make every cap unique.</p>
+          {% elsif product.handle == 'asymmetric-zip-tank-black' %}
+            <p>Cut in a slim contoured ribbed silhouette across sizes <strong>M, L, and XL</strong>. Choose by your chest measurement below (vertical rib knit provides natural stretch; size up once if you prefer a more relaxed fit).</p>
+            <div style="margin:12px 0;font-size:11px;width:100%">
+              <div style="display:grid;grid-template-columns:36px 1.25fr 1fr 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #111;font-weight:700;color:#111;letter-spacing:.02em">
+                <span>SIZE</span><span>CHEST</span><span>SHOULDER</span><span style="text-align:right">LENGTH</span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1.25fr 1fr 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>M</strong><span>92 cm<br><span style="color:#777">36.2&quot; (46 flat)</span></span><span>30 cm<br><span style="color:#777">11.8&quot;</span></span><span style="text-align:right">66 cm<br><span style="color:#777">26.0&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1.25fr 1fr 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>L</strong><span>97 cm<br><span style="color:#777">38.2&quot; (48.5 flat)</span></span><span>31 cm<br><span style="color:#777">12.2&quot;</span></span><span style="text-align:right">67.2 cm<br><span style="color:#777">26.5&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1.25fr 1fr 1fr;gap:8px;padding:7px 0">
+                <strong>XL</strong><span>102 cm<br><span style="color:#777">40.2&quot; (51 flat)</span></span><span>32 cm<br><span style="color:#777">12.6&quot;</span></span><span style="text-align:right">68.4 cm<br><span style="color:#777">26.9&quot;</span></span>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#777">Unstretched manual garment measurements (±1–3 cm tolerance). Vertical ribbed knit expands naturally on body.</p>
+          {% elsif product.handle == 'front-zip-racerback-sports-bra' %}
+            <p>High-stretch 75% Nylon · 25% Spandex wireless fit across sizes <strong>S, M, L, and XL</strong>. Choose by your usual daily bra size below (unstretched garment dimensions expand comfortably with 4-way stretch).</p>
+            <div style="margin:12px 0;font-size:11px;width:100%">
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1.55fr;gap:6px;padding:7px 0;border-bottom:1px solid #111;font-weight:700;color:#111;letter-spacing:.02em">
+                <span>SIZE</span><span>UPPER BUST</span><span>UNDERBUST</span><span style="text-align:right">BRA SIZE GUIDE</span>
+              </div>
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1.55fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>S</strong><span>70 cm<br><span style="color:#777">27.6&quot; (35 flat)</span></span><span>60 cm<br><span style="color:#777">23.6&quot; (30 flat)</span></span><span style="text-align:right">70B/C · 75A/B · 80A<br><span style="color:#777">32B–34B</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1.55fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>M</strong><span>74 cm<br><span style="color:#777">29.1&quot; (37 flat)</span></span><span>64 cm<br><span style="color:#777">25.2&quot; (32 flat)</span></span><span style="text-align:right">75C/D · 80A/B · 85A<br><span style="color:#777">34C–36B</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1.55fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>L</strong><span>78 cm<br><span style="color:#777">30.7&quot; (39 flat)</span></span><span>68 cm<br><span style="color:#777">26.8&quot; (34 flat)</span></span><span style="text-align:right">80C/D · 85B/C/D<br><span style="color:#777">36C–38D</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1.55fr;gap:6px;padding:7px 0">
+                <strong>XL</strong><span>82 cm<br><span style="color:#777">32.3&quot; (41 flat)</span></span><span>72 cm<br><span style="color:#777">28.3&quot; (36 flat)</span></span><span style="text-align:right">90A/B/C · 95A/B<br><span style="color:#777">40A–42B</span></span>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#777">Unstretched flat garment measurements (±1 cm manual tolerance). High-stretch knit expands comfortably on body.</p>
+          {% elsif product.handle == 'cropped-bomber-shrug-black' %}
+            <p>Cut in an open-chest ultra-short bolero silhouette across sizes <strong>S, M, and L</strong>. Choose primarily by your <strong>shoulder width</strong> and <strong>sleeve length</strong> (take your usual size, or size up once for wider shoulder volume).</p>
+            <div style="margin:12px 0;font-size:11px;width:100%">
+              <div style="display:grid;grid-template-columns:36px 1fr 1fr 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #111;font-weight:700;color:#111;letter-spacing:.02em">
+                <span>SIZE</span><span>SHOULDER</span><span>SLEEVE</span><span style="text-align:right">LENGTH</span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1fr 1fr 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>S</strong><span>39 cm<br><span style="color:#777">15.4&quot;</span></span><span>59.5 cm<br><span style="color:#777">23.4&quot;</span></span><span style="text-align:right">19.5 cm<br><span style="color:#777">7.7&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1fr 1fr 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>M</strong><span>40 cm<br><span style="color:#777">15.7&quot;</span></span><span>60.5 cm<br><span style="color:#777">23.8&quot;</span></span><span style="text-align:right">20 cm<br><span style="color:#777">7.9&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1fr 1fr 1fr;gap:8px;padding:7px 0">
+                <strong>L</strong><span>41 cm<br><span style="color:#777">16.1&quot;</span></span><span>61.5 cm<br><span style="color:#777">24.2&quot;</span></span><span style="text-align:right">20.5 cm<br><span style="color:#777">8.1&quot;</span></span>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#777">Flat manual garment measurements (±2–3 cm tolerance).</p>
+          {% elsif product.handle == 'mock-neck-half-zip-top' %}
+            <p>Cut in a slim high-stretch contoured fit across sizes <strong>M, L, and XL</strong>. Because this style runs fitted, choose by your chest measurement &amp; weight guide below (size up once if you prefer less compression).</p>
+            <div style="margin:12px 0;font-size:11px;width:100%">
+              <div style="display:grid;grid-template-columns:36px 1.15fr 1fr 1.15fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #111;font-weight:700;color:#111;letter-spacing:.02em">
+                <span>SIZE</span><span>CHEST</span><span>LENGTH</span><span>RAGLAN SLEEVE</span><span style="text-align:right">WEIGHT</span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1.15fr 1fr 1.15fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>M</strong><span>84 cm<br><span style="color:#777">33.1&quot; (42 flat)</span></span><span>49 cm<br><span style="color:#777">19.3&quot;</span></span><span>70.5 cm<br><span style="color:#777">27.8&quot;</span></span><span style="text-align:right">40–50 kg</span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1.15fr 1fr 1.15fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>L</strong><span>88 cm<br><span style="color:#777">34.6&quot; (44 flat)</span></span><span>50.5 cm<br><span style="color:#777">19.9&quot;</span></span><span>72 cm<br><span style="color:#777">28.3&quot;</span></span><span style="text-align:right">50–60 kg</span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1.15fr 1fr 1.15fr 1fr;gap:6px;padding:7px 0">
+                <strong>XL</strong><span>92 cm<br><span style="color:#777">36.2&quot; (46 flat)</span></span><span>52 cm<br><span style="color:#777">20.5&quot;</span></span><span>73.5 cm<br><span style="color:#777">28.9&quot;</span></span><span style="text-align:right">60–70 kg</span>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#777">Unstretched garment measurements (±1–2 cm manual tolerance). High-elasticity brushed knit stretches comfortably on body; raglan sleeve is measured from collar edge to cuff.</p>
+          {% elsif product.handle == '4-pocket-utility-shirt' %}
+            <p>Boxy drop-shoulder Japanese workwear silhouette across sizes <strong>S, M, L, and XL</strong>. Choose by your height and weight below (between sizes? Size up once for an extra-relaxed overshirt drape).</p>
+            <div style="margin:12px 0;font-size:11px;width:100%">
+              <div style="display:grid;grid-template-columns:40px 1fr 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #111;font-weight:700;color:#111;letter-spacing:.02em">
+                <span>SIZE</span><span>HEIGHT (CM / FT)</span><span style="text-align:right">WEIGHT GUIDE</span>
+              </div>
+              <div style="display:grid;grid-template-columns:40px 1fr 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>S</strong><span>155–165 cm<br><span style="color:#777">5&apos;1&quot;–5&apos;5&quot;</span></span><span style="text-align:right">45–55 kg</span>
+              </div>
+              <div style="display:grid;grid-template-columns:40px 1fr 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>M</strong><span>165–175 cm<br><span style="color:#777">5&apos;5&quot;–5&apos;9&quot;</span></span><span style="text-align:right">55–63 kg</span>
+              </div>
+              <div style="display:grid;grid-template-columns:40px 1fr 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>L</strong><span>170–180 cm<br><span style="color:#777">5&apos;7&quot;–5&apos;11&quot;</span></span><span style="text-align:right">63–70 kg</span>
+              </div>
+              <div style="display:grid;grid-template-columns:40px 1fr 1fr;gap:8px;padding:7px 0">
+                <strong>XL</strong><span>175–185 cm<br><span style="color:#777">5&apos;9&quot;–6&apos;1&quot;</span></span><span style="text-align:right">70–80 kg</span>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#777">Recommended body fit guide. Note: garment tags reflect Asian sizing graded up 1 size to match Indian/International S–XL standards.</p>
+          {% elsif product.handle == 'sculptural-barrel-jeans-washed-black' %}
+            <p>Unisex mid-rise wide sculptural barrel-leg silhouette in rigid non-stretch denim (93% Cotton · 5.5% Polyester · 1.5% Other Fibres). Choose strictly by your exact waist measurement — non-stretch denim waist does not expand.</p>
+            <div style="margin:12px 0;font-size:11px;width:100%">
+              <div style="display:grid;grid-template-columns:34px 1fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #111;font-weight:700;color:#111;letter-spacing:.02em">
+                <span>SIZE</span><span>WAIST</span><span>HIP</span><span>LEG OPENING</span><span style="text-align:right">LENGTH</span>
+              </div>
+              <div style="display:grid;grid-template-columns:34px 1fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>S</strong><span>70 cm<br><span style="color:#777">27.6&quot;</span></span><span>110 cm<br><span style="color:#777">43.3&quot;</span></span><span>50 cm<br><span style="color:#777">19.7&quot;</span></span><span style="text-align:right">102 cm<br><span style="color:#777">40.2&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:34px 1fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>M</strong><span>74 cm<br><span style="color:#777">29.1&quot;</span></span><span>114 cm<br><span style="color:#777">44.9&quot;</span></span><span>52 cm<br><span style="color:#777">20.5&quot;</span></span><span style="text-align:right">104 cm<br><span style="color:#777">40.9&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:34px 1fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>L</strong><span>78 cm<br><span style="color:#777">30.7&quot;</span></span><span>118 cm<br><span style="color:#777">46.5&quot;</span></span><span>54 cm<br><span style="color:#777">21.3&quot;</span></span><span style="text-align:right">106 cm<br><span style="color:#777">41.7&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:34px 1fr 1fr 1fr 1fr;gap:6px;padding:7px 0">
+                <strong>XL</strong><span>82 cm<br><span style="color:#777">32.3&quot;</span></span><span>122 cm<br><span style="color:#777">48.0&quot;</span></span><span>56 cm<br><span style="color:#777">22.0&quot;</span></span><span style="text-align:right">108 cm<br><span style="color:#777">42.5&quot;</span></span>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#777">Manual garment measurements (±1–3 cm tolerance). Between sizes? Size up once for a relaxed mid-rise drape.</p>
+          {% elsif product.handle == 'double-waist-stripe-cutout-jeans-ice-blue' %}
+            <p>Unisex loose straight-leg cut in rigid non-stretch denim — choose by your exact waist measurement (outer denim waist does not stretch).</p>
+            <div style="margin:12px 0;font-size:11px;width:100%">
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1fr 1fr 1fr;gap:5px;padding:7px 0;border-bottom:1px solid #111;font-weight:700;color:#111;letter-spacing:.02em">
+                <span>SIZE</span><span>WAIST</span><span>HIP</span><span>THIGH</span><span>HEM</span><span style="text-align:right">LENGTH</span>
+              </div>
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1fr 1fr 1fr;gap:5px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>S</strong><span>64 cm<br><span style="color:#777">25.2&quot;</span></span><span>105 cm<br><span style="color:#777">41.3&quot;</span></span><span>66 cm<br><span style="color:#777">26.0&quot;</span></span><span>62.5 cm<br><span style="color:#777">24.6&quot;</span></span><span style="text-align:right">103 cm<br><span style="color:#777">40.6&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1fr 1fr 1fr;gap:5px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>M</strong><span>68 cm<br><span style="color:#777">26.8&quot;</span></span><span>109 cm<br><span style="color:#777">42.9&quot;</span></span><span>68 cm<br><span style="color:#777">26.8&quot;</span></span><span>64 cm<br><span style="color:#777">25.2&quot;</span></span><span style="text-align:right">105 cm<br><span style="color:#777">41.3&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1fr 1fr 1fr;gap:5px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>L</strong><span>72 cm<br><span style="color:#777">28.3&quot;</span></span><span>113 cm<br><span style="color:#777">44.5&quot;</span></span><span>70 cm<br><span style="color:#777">27.6&quot;</span></span><span>65.5 cm<br><span style="color:#777">25.8&quot;</span></span><span style="text-align:right">107 cm<br><span style="color:#777">42.1&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1fr 1fr 1fr;gap:5px;padding:7px 0">
+                <strong>XL</strong><span>76 cm<br><span style="color:#777">29.9&quot;</span></span><span>117 cm<br><span style="color:#777">46.1&quot;</span></span><span>72 cm<br><span style="color:#777">28.3&quot;</span></span><span>67 cm<br><span style="color:#777">26.4&quot;</span></span><span style="text-align:right">109 cm<br><span style="color:#777">42.9&quot;</span></span>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#777">Flat manual garment measurements (±1–3 cm tolerance).</p>
+          {% elsif product.handle == 'double-strap-crop-top' %}
+            <p>Cut in a high-stretch ribbed One Size (F) silhouette with 8% elastane recovery — fits <strong>XS–M (up to slim L)</strong>, recommended for <strong>40–65 kg</strong> and best suited for <strong>cups A–C</strong>.</p>
+            <div style="margin:12px 0;font-size:12px;width:100%">
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e5e5e3"><span style="color:#666">SIZE</span><strong style="color:#111">ONE SIZE (F)</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e5e5e3"><span style="color:#666">CHEST / BUST (FLAT)</span><strong style="color:#111">68 CM / 26.8&quot;</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e5e5e3"><span style="color:#666">BOTTOM HEM (FLAT)</span><strong style="color:#111">62 CM / 24.4&quot;</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e5e5e3"><span style="color:#666">GARMENT LENGTH</span><strong style="color:#111">43 CM / 16.9&quot;</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e5e5e3"><span style="color:#666">PADDING BASE</span><strong style="color:#111">≈ 1.2 CM (FIXED)</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0"><span style="color:#666">RECOMMENDED WEIGHT</span><strong style="color:#111">40–65 KG</strong></div>
+            </div>
+            <p style="font-size:11px;color:#777">Flat manual measurements (±1–2 cm tolerance). High-stretch knit expands comfortably across bust 30&quot;–37&quot;.</p>
+          {% elsif product.handle == 'balloon-cargo-trackpant' %}
+            <p>Engineered for an extreme high-waisted balloon-baggy parachute drape with generous hip and thigh volume and adjustable bungee hems. Choose by your natural waist measurement (between sizes? Size up for a relaxed high-rise waist).</p>
+            <div style="margin:12px 0;font-size:11px;width:100%">
+              <div style="display:grid;grid-template-columns:38px 1.25fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #111;font-weight:700;color:#111;letter-spacing:.03em">
+                <span>SIZE</span><span>WAIST</span><span>HIP</span><span>THIGH</span><span style="text-align:right">LENGTH</span>
+              </div>
+              <div style="display:grid;grid-template-columns:38px 1.25fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>S</strong><span>61–64 cm<br><span style="color:#777">24–25&quot;</span></span><span>120 cm<br><span style="color:#777">47.2&quot;</span></span><span>75 cm<br><span style="color:#777">29.5&quot;</span></span><span style="text-align:right">100 cm<br><span style="color:#777">39.4&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:38px 1.25fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>M</strong><span>65–68 cm<br><span style="color:#777">25.5–27&quot;</span></span><span>124 cm<br><span style="color:#777">48.8&quot;</span></span><span>77 cm<br><span style="color:#777">30.3&quot;</span></span><span style="text-align:right">101 cm<br><span style="color:#777">39.8&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:38px 1.25fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>L</strong><span>69–72 cm<br><span style="color:#777">27–28.5&quot;</span></span><span>128 cm<br><span style="color:#777">50.4&quot;</span></span><span>79 cm<br><span style="color:#777">31.1&quot;</span></span><span style="text-align:right">102 cm<br><span style="color:#777">40.2&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:38px 1.25fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>XL</strong><span>73–76 cm<br><span style="color:#777">28.5–30&quot;</span></span><span>132 cm<br><span style="color:#777">52.0&quot;</span></span><span>81 cm<br><span style="color:#777">31.9&quot;</span></span><span style="text-align:right">103 cm<br><span style="color:#777">40.6&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:38px 1.25fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>2XL*</strong><span>77–80 cm<br><span style="color:#777">30.5–31.5&quot;</span></span><span>136 cm<br><span style="color:#777">53.5&quot;</span></span><span>83 cm<br><span style="color:#777">32.7&quot;</span></span><span style="text-align:right">104 cm<br><span style="color:#777">40.9&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:38px 1.25fr 1fr 1fr 1fr;gap:6px;padding:7px 0">
+                <strong>3XL*</strong><span>81–84 cm<br><span style="color:#777">32–33&quot;</span></span><span>140 cm<br><span style="color:#777">55.1&quot;</span></span><span>85 cm<br><span style="color:#777">33.5&quot;</span></span><span style="text-align:right">104 cm<br><span style="color:#777">40.9&quot;</span></span>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#777">All garment measurements in cm (±1–3 cm manual tolerance). Weight guide: S (42–50 kg) · M (50–58 kg) · L (58–65 kg) · XL (65–73 kg) · 2XL (73–80 kg) · 3XL (80–90 kg).<br>*2XL &amp; 3XL are made to order.</p>
+          {% elsif product.id == 8164411211835 %}
+            <p>Cut in a slim second-skin stretch silhouette with elongated sleeves. Flat garment measurements below (stretch jersey expands comfortably on body; size up once if you prefer a less tight fit).</p>
+            <div style="margin:12px 0;font-size:11px;width:100%">
+              <div style="display:grid;grid-template-columns:36px 1fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #111;font-weight:700;color:#111;letter-spacing:.03em">
+                <span>SIZE</span><span>CHEST</span><span>SHOULDER</span><span>LENGTH</span><span style="text-align:right">SLEEVE</span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>S</strong><span>66 cm<br><span style="color:#777">26.0&quot;</span></span><span>33 cm<br><span style="color:#777">13.0&quot;</span></span><span>43 cm<br><span style="color:#777">16.9&quot;</span></span><span style="text-align:right">59 cm<br><span style="color:#777">23.2&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>M</strong><span>70 cm<br><span style="color:#777">27.6&quot;</span></span><span>34 cm<br><span style="color:#777">13.4&quot;</span></span><span>44 cm<br><span style="color:#777">17.3&quot;</span></span><span style="text-align:right">60 cm<br><span style="color:#777">23.6&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>L</strong><span>74 cm<br><span style="color:#777">29.1&quot;</span></span><span>35 cm<br><span style="color:#777">13.8&quot;</span></span><span>45 cm<br><span style="color:#777">17.7&quot;</span></span><span style="text-align:right">61 cm<br><span style="color:#777">24.0&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 1fr 1fr 1fr 1fr;gap:6px;padding:7px 0">
+                <strong>XL</strong><span>78 cm<br><span style="color:#777">30.7&quot;</span></span><span>36 cm<br><span style="color:#777">14.2&quot;</span></span><span>46 cm<br><span style="color:#777">18.1&quot;</span></span><span style="text-align:right">62 cm<br><span style="color:#777">24.4&quot;</span></span>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#777">Flat manual garment measurements (±2–3 cm tolerance).</p>
+          {% elsif product.id == 8164349902907 %}
+            <p>Cut in a high-waisted oversized wide-leg silhouette with generous hip, thigh, and leg-opening volume. Choose by your natural waist measurement (between sizes? Size up for a relaxed high-rise drape).</p>
+            <div style="margin:12px 0;font-size:11px;width:100%">
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1fr 1fr 1.25fr;gap:5px;padding:7px 0;border-bottom:1px solid #111;font-weight:700;color:#111;letter-spacing:.02em">
+                <span>SIZE</span><span>WAIST</span><span>HIP</span><span>THIGH</span><span>HEM</span><span style="text-align:right">LENGTH</span>
+              </div>
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1fr 1fr 1.25fr;gap:5px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>S</strong><span>64 cm<br><span style="color:#777">25.2&quot;</span></span><span>116 cm<br><span style="color:#777">45.7&quot;</span></span><span>72 cm<br><span style="color:#777">28.3&quot;</span></span><span>60 cm<br><span style="color:#777">23.6&quot;</span></span><span style="text-align:right">102–106 cm<br><span style="color:#777">40.2–41.7&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1fr 1fr 1.25fr;gap:5px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>M</strong><span>68 cm<br><span style="color:#777">26.8&quot;</span></span><span>120 cm<br><span style="color:#777">47.2&quot;</span></span><span>74 cm<br><span style="color:#777">29.1&quot;</span></span><span>62 cm<br><span style="color:#777">24.4&quot;</span></span><span style="text-align:right">102–107 cm<br><span style="color:#777">40.2–42.1&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1fr 1fr 1.25fr;gap:5px;padding:7px 0;border-bottom:1px solid #e5e5e3">
+                <strong>L</strong><span>72 cm<br><span style="color:#777">28.3&quot;</span></span><span>124 cm<br><span style="color:#777">48.8&quot;</span></span><span>76 cm<br><span style="color:#777">29.9&quot;</span></span><span>64 cm<br><span style="color:#777">25.2&quot;</span></span><span style="text-align:right">103–108 cm<br><span style="color:#777">40.6–42.5&quot;</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:30px 1fr 1fr 1fr 1fr 1.25fr;gap:5px;padding:7px 0">
+                <strong>XL</strong><span>76 cm<br><span style="color:#777">29.9&quot;</span></span><span>128 cm<br><span style="color:#777">50.4&quot;</span></span><span>78 cm<br><span style="color:#777">30.7&quot;</span></span><span>66 cm<br><span style="color:#777">26.0&quot;</span></span><span style="text-align:right">103–109 cm<br><span style="color:#777">40.6–42.9&quot;</span></span>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#777">Flat manual garment measurements (±2–3 cm tolerance). Regular / Extended length range shown.</p>
+          {% elsif show_look01_gif or show_look02_gif or show_look03_gif %}<p>Designed with a loose, wide-leg fit. Choose your usual size for the intended relaxed silhouette. If you prefer a more fitted look, we recommend choosing one size smaller than your usual size, provided the waistband fits comfortably.</p>{% elsif fit_meta != blank %}
+            <p>{{ fit_meta }}</p>
+          {% else %}
+            <p>Designed with an intentional oversized drop-shoulder silhouette for structured volume. Take your usual size for the intended GRPHX drape, or size down once for a closer fit.</p>
+          {% endif %}
+          <button class="sizeguide" id="guideBtn2" type="button">VIEW SIZE GUIDE ↗</button>
+        </details>
+
+        <details>
+          <summary>SHIPPING &amp; RETURNS</summary>
+          <p><strong>SHIPPING</strong></p>
+          <ul>
+            <li>Free shipping across India.</li>
+            {% if product.tags contains 'pre-order' %}
+              <li><strong>THE RESET dispatch starts from 3rd January 2027.</strong></li>
+              <li>Delivery in 3–7 business days after dispatch.</li>
+              <li><strong>THE RESET (01.01.2027):</strong> Waitlist members get the private link and 5% OFF code on WhatsApp at 7pm IST. Public drop at 8pm IST.</li>
+            {% else %}
+              <li><strong>In-stock orders dispatch within 48 hours.</strong></li>
+              <li>Delivery in 3–7 business days after dispatch.</li>
+              <li><strong>COD Orders Above ₹1,599 — 10% Advance:</strong> Pay 10% now (UPI / Card) to confirm dispatch. Pay the balance on delivery. This keeps fake orders out and your size reserved for you. Orders up to ₹1,599: full COD available.</li>
+              <li><strong>Prepaid Offer:</strong> From 01.01.2027, 8pm IST: prepaid orders get 3% OFF + priority dispatch. Waitlist members get 5% OFF with their WhatsApp code from 7pm IST on 01.01.2027.</li>
+            {% endif %}
+          </ul>
+          <p><strong>RETURNS &amp; EXCHANGES</strong></p>
+          <ul>
+            {% if is_non_returnable_item %}
+              <li><strong>Non-Returnable &amp; Non-Exchangeable:</strong> {% if is_hygiene_non_returnable %}For hygiene reasons, sports bras and built-in padded inner-layer tops are strictly excluded from change-of-mind returns, exchanges, and store credit.{% else %}Per our hygiene &amp; archive policy, headwear and accessories are strictly excluded from change-of-mind returns, exchanges, and store credit.{% endif %}</li>
+              <li>Please review the <strong>Fit &amp; Measurements</strong> chart above or message us on WhatsApp before ordering if you need sizing guidance.</li>
+              <li><strong>Damaged, Defective, or Wrong Item:</strong> Report within 3 days of delivery with clear photos for a free replacement or store credit. Your statutory consumer rights remain unaffected.</li>
+            {% else %}
+              <li>7-day size exchange from delivery. Item must be unused, unwashed, with tags intact. One exchange per order.</li>
+              <li>WhatsApp us your order number to start an exchange; we arrange reverse pickup.</li>
+              <li>A ₹100 pickup/restocking fee applies, except for defective or damaged items reported within 3 days of delivery.</li>
+              <li>Prepaid refunds go to the original payment method within 5–7 business days after approval.</li>
+              <li>COD orders receive store credit only.</li>
+            {% endif %}
+          </ul>
+          <p>Read our full policies: <a href="{{ pages['shipping-delivery'].url | default: '/pages/shipping-delivery' }}">Shipping &amp; delivery</a> · <a href="{{ pages['returns-exchanges'].url | default: '/pages/returns-exchanges' }}">Returns &amp; exchanges</a>.</p>
+        </details>
+      </div>
+
+      <div class="toast" id="message" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  {% if show_look01_gif or show_look02_gif or show_look03_gif or show_artisan_tee_video or show_signature_tee_video or show_tank_video or show_cargo_video or show_croptop_video or show_sculptural_video or show_utility_video or show_barrel_jeans_video or show_stripe_jeans_video or show_mockzip_video or show_bomber_shrug_video or show_zipbra_video or show_diagzip_tank_video or show_cap_video %}
+    {% render 'grphx-pdp-video-split',
+      product: product,
+      detected_color: detected_color,
+      show_look01_gif: show_look01_gif,
+      show_look02_gif: show_look02_gif,
+      show_look03_gif: show_look03_gif,
+      show_artisan_tee_video: show_artisan_tee_video,
+      show_signature_tee_video: show_signature_tee_video,
+      show_tank_video: show_tank_video,
+      show_cargo_video: show_cargo_video,
+      show_croptop_video: show_croptop_video,
+      show_sculptural_video: show_sculptural_video,
+      show_utility_video: show_utility_video,
+      show_barrel_jeans_video: show_barrel_jeans_video,
+      show_stripe_jeans_video: show_stripe_jeans_video,
+      show_mockzip_video: show_mockzip_video,
+      show_bomber_shrug_video: show_bomber_shrug_video,
+      show_zipbra_video: show_zipbra_video,
+      show_diagzip_tank_video: show_diagzip_tank_video,
+      show_cap_video: show_cap_video
+    %}
+  {% endif %}
+
+  {% unless product.id == 8164349902907 or product.id == 8164411211835 or product.handle == 'double-strap-crop-top' or product.handle == 'balloon-cargo-trackpant' or product.handle == '4-pocket-utility-shirt' or product.handle == 'sculptural-barrel-jeans-washed-black' or product.handle == 'double-waist-stripe-cutout-jeans-ice-blue' or product.handle == 'mock-neck-half-zip-top' or product.handle == 'cropped-bomber-shrug-black' or product.handle == 'front-zip-racerback-sports-bra' or product.handle == 'asymmetric-zip-tank-black' or product.handle == 'distressed-cotton-cap' or show_look01_gif or show_look02_gif or show_look03_gif or show_artisan_tee_video or show_signature_tee_video %}
+  <section class="feature">
+    <p class="tag">{{ section.settings.feature_eyebrow | default: 'GRPHX / GARMENT STUDY' }}</p>
+    <h2>{{ section.settings.feature_heading | default: 'FORM. WEIGHT. DETAIL.' }}</h2>
+    <div class="featuregrid">
+      <div class="featurecard">
+        <b>{{ section.settings.feature_1_title | default: '01 / FORM' }}</b>
+        <span>{{ section.settings.feature_1_text | default: 'Volume-led silhouettes that challenge conventional proportions.' }}</span>
+      </div>
+      <div class="featurecard">
+        <b>{{ section.settings.feature_2_title | default: '02 / WEIGHT' }}</b>
+        <span>{{ section.settings.feature_2_text | default: 'Material selection that gives each silhouette its character.' }}</span>
+      </div>
+      <div class="featurecard">
+        <b>{{ section.settings.feature_3_title | default: '03 / DETAIL' }}</b>
+        <span>{{ section.settings.feature_3_text | default: 'Considered construction and purposeful garment features.' }}</span>
+      </div>
+    </div>
+  </section>
+  {% endunless %}
+
+  {% liquid
+    assign show_also_section = false
+    if has_real_also_products
+      assign show_also_section = true
+    endif
+  %}
+
+  <section class="stylewith gx-pair-with" id="style-with" aria-label="Pair it with">
+    <div class="stylehead" style="max-width:1120px;margin-left:auto;margin-right:auto;">
+      <h2>PAIR IT WITH</h2>
+      <span class="gx-pair-sub">COMPLETE THE LOOK</span>
+    </div>
+    <div class="stylegrid" id="style-grid"></div>
+  </section>
+
+  {% if show_also_section %}
+  <section class="also">
+    <div class="stylehead" style="max-width:860px;margin-left:auto;margin-right:auto;">
+      <div>
+        <h2>{{ section.settings.also_like_heading | default: 'YOU MAY ALSO LIKE' }}</h2>
+      </div>
+    </div>
+    {% if show_also_section %}
+      <div class="stylegrid" id="also-grid" style="margin-left:auto;margin-right:auto;"></div>
+    {% else %}
+      <div class="style-empty" style="max-width:860px;">
+        Related archive pieces will appear here once product associations are configured in Shopify.
+      </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <div aria-label="Quick add product" aria-modal="true" class="quickveil" id="quickveil" role="dialog">
+    <div class="quickbox">
+      <button aria-label="Close" class="x" id="quickclose" type="button">×</button>
+      <p>GRPHX / THE RESET</p>
+      <h3 id="quicktitle">PRODUCT</h3>
+      <p id="quickcolor">COLOUR / BLACK</p>
+      <p>SELECT SIZE</p>
+      <div class="sizes" id="quicksizes"></div>
+      <button class="add" id="quickadd" type="button">SELECT SIZE — ADD TO BAG</button>
+      <p id="quickstatus" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <footer class="footer" id="footer">
+    <strong>{{ section.settings.brand_text | default: 'GRPHX' }}</strong>
+    <nav class="footer-links" aria-label="Footer links">
+      <a href="{{ aw27_coll_url }}">THE RESET</a>
+      <a href="{{ pages['contact'].url | default: '/pages/contact' }}">SUPPORT</a>
+      <a href="{{ pages['shipping-delivery'].url | default: pages['shipping'].url | default: '/pages/shipping-delivery' }}">SHIPPING</a>
+      <a href="{{ pages['returns-exchanges'].url | default: '/pages/returns-exchanges' }}">EXCHANGES</a>
+      <a href="{{ pages['legal'].url | default: '/pages/legal' }}">LEGAL</a>
+    </nav>
+    <span>{{ section.settings.footer_right | default: 'THE RESET   ·   IN / ₹' }}</span>
+  </footer>
+
+  {% render 'grphx-aw27-sidebar', section: section %}
+
+  <aside aria-label="Shopping bag" class="drawer right" id="bagDrawer">
+    <div class="drawerhead">
+      <strong>YOUR BAG</strong>
+      <button aria-label="Close bag" class="close" data-close="" type="button">×</button>
+    </div>
+    <div id="bagContent">
+      <p>Your bag is empty.</p>
+      <div class="bag-footer" style="margin-top:20px;">
+        <a href="{{ routes.cart_url }}" class="bag-view-cart">VIEW BAG</a>
+      </div>
+    </div>
+    {% if product == blank %}
+      <p class="tag">DEMO ONLY · NO ORDER WILL BE PLACED</p>
+    {% endif %}
+  </aside>
+
+  <div class="modal" id="sizeModal" role="dialog" aria-modal="true" aria-label="Size Guide">
+    <div class="modalbox">
+      <div class="modalhead">
+        <h2>SIZE GUIDE</h2>
+        <button aria-label="Close size guide" class="close" id="closeModal" type="button">×</button>
+      </div>
+      {% assign gx_pants = false %}
+      {% if show_look01_gif or show_look02_gif or show_look03_gif or product.handle == 'sculptural-barrel-jeans-washed-black' or product.handle == 'double-waist-stripe-cutout-jeans-ice-blue' %}{% assign gx_pants = true %}{% endif %}
+      {% render 'grphx-approved-size-guide', pants: gx_pants, product_handle: product.handle %}
+    </div>
+  </div>
+  {% render 'grphx-fit-finder', product: product, is_pants: gx_pants %}
+</div>
+
+<script id="grphx-product-variants" type="application/json">
+{
+  "hasRealProduct": {% if product != blank and product.variants.size > 0 %}true{% else %}false{% endif %},
+  "productTitle": {{ product.title | default: 'GRPHX PRODUCT' | upcase | json }},
+  "colorPosition": {{ color_pos | json }},
+  "sizePosition": {{ size_pos | json }},
+  "selectedColor": {{ detected_color | json }},
+  "variants": [
+    {% if product != blank and product.variants.size > 0 %}
+      {% for v in product.variants %}
+        {
+          "id": {{ v.id | json }},
+          "title": {{ v.title | json }},
+          "option1": {{ v.option1 | json }},
+          "option2": {{ v.option2 | json }},
+          "option3": {{ v.option3 | json }},
+          "available": {{ v.available | json }},
+          "price": {{ v.price | money | strip_html | json }},
+          "priceCents": {{ v.price | json }},
+          "compareAtPrice": {% if v.compare_at_price > v.price %}{{ v.compare_at_price | money | strip_html | json }}{% else %}""{% endif %},
+          "featuredMediaId": {{ v.featured_media.id | default: null | json }},
+          "featuredImageSrc": {% if v.featured_image != blank %}{{ v.featured_image | image_url: width: 1400 | json }}{% else %}""{% endif %}
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    {% endif %}
+  ]
+}
+</script>
+
+<script id="grphx-style-items" type="application/json">
+{
+  "styleWith": [
+    {% render 'grphx-pair-it-with-data', product: product, style_products: style_products %}
+  ],
+  "alsoLike": [
+    {% if also_products != blank and also_products.size > 0 %}
+      {% for ap in also_products limit: 4 %}
+        {
+          "isTemporary": false,
+          "name": {{ ap.title | upcase | json }},
+          "color": {{ ap.metafields.custom.color | default: 'BLACK' | upcase | json }},
+          "price": {{ ap.price | money | strip_html | json }},
+          "url": {{ ap.url | json }},
+          "img": {% if ap.handle == 'double-strap-crop-top' %}{{ 'grphx-tank-grey-display-3x4.jpg' | asset_url | json }}{% elsif ap.handle == 'balloon-cargo-trackpant' %}{{ 'grphx-cargo-grey-display-3x4.jpg' | asset_url | json }}{% elsif ap.handle == '4-pocket-utility-shirt' %}{{ 'grphx-utility-white-display-3x4.jpg' | asset_url | json }}{% elsif ap.handle == 'sculptural-barrel-jeans-washed-black' %}{{ 'grphx-barrel-jeans-display-3x4.jpg' | asset_url | json }}{% elsif ap.handle == 'double-waist-stripe-cutout-jeans-ice-blue' %}{{ 'grphx-stripe-jeans-display-3x4.jpg' | asset_url | json }}{% elsif ap.handle == 'mock-neck-half-zip-top' %}{{ 'grphx-mockzip-charcoal-display-3x4.jpg' | asset_url | json }}{% elsif ap.handle == 'cropped-bomber-shrug-black' %}{{ 'grphx-bomber-shrug-display-3x4.jpg' | asset_url | json }}{% elsif ap.handle == 'front-zip-racerback-sports-bra' %}{{ 'grphx-zipbra-black-display-3x4.jpg' | asset_url | json }}{% elsif ap.handle == 'asymmetric-zip-tank-black' %}{{ 'grphx-diagzip-tank-display-3x4.jpg' | asset_url | json }}{% elsif ap.handle == 'distressed-cotton-cap' %}{{ 'grphx-distressed-cap-black-display-3x4.jpg' | asset_url | json }}{% elsif ap.featured_image != blank %}{{ ap.featured_image | image_url: width: 700 | json }}{% else %}{{ 'grphx-aw27-product-08.jpeg' | asset_url | json }}{% endif %},
+          "tag": "THE RESET",
+          "variants": [
+            {% for v in ap.variants %}
+              {
+                "id": {{ v.id | json }},
+                "title": {% if v.title == 'Default Title' %}"ONE SIZE"{% else %}{{ v.title | json }}{% endif %},
+                "available": {{ v.available | json }}
+              }{% unless forloop.last %},{% endunless %}
+            {% endfor %}
+          ]
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    {% elsif section.settings.keep_temp_imagery %}
+      {
+        "isTemporary": true,
+        "name": "FUNCTIONAL VEST",
+        "color": "BLACK",
+        "price": "PRICE TBC",
+        "url": "#",
+        "img": {{ 'grphx-aw27-product-08.jpeg' | asset_url | json }},
+        "tag": "THE RESET",
+        "variants": []
+      },
+      {
+        "isTemporary": true,
+        "name": "WIDE-LEG TRACKPANTS",
+        "color": "GREY",
+        "price": "PRICE TBC",
+        "url": "#",
+        "img": {{ 'grphx-aw27-product-07.jpeg' | asset_url | json }},
+        "tag": "THE RESET",
+        "variants": []
+      },
+      {
+        "isTemporary": true,
+        "name": "OVERSIZED T-SHIRT",
+        "color": "BLACK",
+        "price": "PRICE TBC",
+        "url": "#",
+        "img": {{ 'grphx-aw27-product-06.jpeg' | asset_url | json }},
+        "tag": "THE RESET",
+        "variants": []
+      }
+    {% endif %}
+  ]
+}
+</script>
+
+{% if product %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": {{ product.title | json }},
+  "url": {{ shop.url | append: product.url | json }},
+  {% if product.featured_image %}"image": [{{ product.featured_image | image_url: width: 1200 | prepend: 'https:' | json }}],{% endif %}
+  "description": {{ product.description | strip_html | truncate: 280 | json }},
+  "brand": { "@type": "Brand", "name": "GRPHX" },
+  "sku": {{ product.selected_or_first_available_variant.sku | default: product.handle | json }},
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": {{ cart.currency.iso_code | default: 'INR' | json }},
+    "price": {{ product.selected_or_first_available_variant.price | divided_by: 100.0 | json }},
+    "availability": "https://schema.org/{% if product.available %}InStock{% else %}OutOfStock{% endif %}",
+    "url": {{ shop.url | append: product.url | json }}
+  }
+}
+</script>
+{% render 'sticky-atc', product: product %}
+{% endif %}
+
+<script src="{{ 'grphx-aw27-product.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "GRPHX AW27 Product",
+  "tag": "section",
+  "class": "section-grphx-aw27-product",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header & Photography Controls"
+    },
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand Logo Text",
+      "default": "GRPHX"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_prefix",
+      "label": "Eyebrow Prefix",
+      "default": "THE RESET"
+    },
+    {
+      "type": "checkbox",
+      "id": "grayscale_gallery",
+      "label": "Grayscale filter on product gallery",
+      "info": "Disabled by default so product photography displays in its original colours.",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "grayscale_recommendations",
+      "label": "Grayscale filter on Style With & Also Like",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "keep_temp_imagery",
+      "label": "Keep temporary AW27 reference imagery",
+      "info": "Displays temporary AW27 gallery frames and non-purchasable Style With / You May Also Like preview items until real Shopify products and photos are linked.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "force_temp_gallery",
+      "label": "Force temporary AW27 gallery frames",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Product Copy & Accordions"
+    },
+    {
+      "type": "textarea",
+      "id": "purchase_note",
+      "label": "Default Fit / Silhouette Note",
+      "default": "Designed for volume and a considered silhouette."
+    },
+    {
+      "type": "textarea",
+      "id": "fabric_care_fallback",
+      "label": "Fabric & Care Fallback Text",
+      "default": "Follow the garment care label."
+    },
+    {
+      "type": "textarea",
+      "id": "fit_measurements_fallback",
+      "label": "Fit & Measurements Fallback Text",
+      "default": "For sizing assistance, contact our support team."
+    },
+    {
+      "type": "textarea",
+      "id": "shipping_returns_text",
+      "label": "Shipping & Returns Text",
+      "default": "Free shipping across India. In-stock orders dispatch within 48 hours. Delivery in 3–7 business days after dispatch. 7-day size exchange from delivery."
+    },
+    {
+      "type": "text",
+      "id": "size_guide_note",
+      "label": "Size Guide Modal Subtitle",
+      "default": "For sizing assistance, contact our support team."
+    },
+    {
+      "type": "header",
+      "content": "Garment Study Feature"
+    },
+    {
+      "type": "text",
+      "id": "feature_eyebrow",
+      "label": "Feature Eyebrow",
+      "default": "GRPHX / GARMENT STUDY"
+    },
+    {
+      "type": "text",
+      "id": "feature_heading",
+      "label": "Feature Heading",
+      "default": "FORM. WEIGHT. DETAIL."
+    },
+    {
+      "type": "text",
+      "id": "feature_1_title",
+      "label": "Card 1 Title",
+      "default": "01 / FORM"
+    },
+    {
+      "type": "textarea",
+      "id": "feature_1_text",
+      "label": "Card 1 Description",
+      "default": "Volume-led silhouettes that challenge conventional proportions."
+    },
+    {
+      "type": "text",
+      "id": "feature_2_title",
+      "label": "Card 2 Title",
+      "default": "02 / WEIGHT"
+    },
+    {
+      "type": "textarea",
+      "id": "feature_2_text",
+      "label": "Card 2 Description",
+      "default": "Material selection that gives each silhouette its character."
+    },
+    {
+      "type": "text",
+      "id": "feature_3_title",
+      "label": "Card 3 Title",
+      "default": "03 / DETAIL"
+    },
+    {
+      "type": "textarea",
+      "id": "feature_3_text",
+      "label": "Card 3 Description",
+      "default": "Considered construction and purposeful garment features."
+    },
+    {
+      "type": "header",
+      "content": "Complete Look & Related Products"
+    },
+    {
+      "type": "text",
+      "id": "style_with_heading",
+      "label": "Style With Heading",
+      "default": "STYLE WITH"
+    },
+    {
+      "type": "product_list",
+      "id": "style_with_products",
+      "label": "Style With Products",
+      "limit": 6
+    },
+    {
+      "type": "text",
+      "id": "also_like_heading",
+      "label": "You May Also Like Heading",
+      "default": "YOU MAY ALSO LIKE"
+    },
+    {
+      "type": "product_list",
+      "id": "also_like_products",
+      "label": "You May Also Like Products",
+      "limit": 4
+    },
+    {
+      "type": "text",
+      "id": "footer_right",
+      "label": "Footer Right Text",
+      "default": "THE RESET   ·   IN / ₹"
+    },
+    {
+      "type": "header",
+      "content": "Slide-Out Navigation Links"
+    },
+    {
+      "type": "text",
+      "id": "currency_label",
+      "label": "Drawer Currency Label",
+      "default": "IN / ₹"
+    },
+    {
+      "type": "url",
+      "id": "nav_new_arrivals_link",
+      "label": "New Arrivals Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_aw27_link",
+      "label": "AW 27 — The Reset Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_hoodies_link",
+      "label": "Hoodies Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_sweatshirts_link",
+      "label": "Sweatshirts Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_tshirts_link",
+      "label": "T-Shirts Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_trackpants_link",
+      "label": "Trackpants Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_vests_link",
+      "label": "Vests Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_accessories_link",
+      "label": "Accessories Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_about_link",
+      "label": "About GRPHX Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_support_link",
+      "label": "Support Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_account_link",
+      "label": "Account Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_returns_link",
+      "label": "Returns Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_legal_link",
+      "label": "Legal Link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "style_item",
+      "name": "Style With Product",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom Styling Image"
+        },
+        {
+          "type": "text",
+          "id": "color",
+          "label": "Colour Label",
+          "default": "BLACK"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "GRPHX AW27 Product"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Customer Support — GRPHX</title>
+  <link rel="stylesheet" href="assets/grphx-aw27-contact.css">
+</head>
+<body>
+  <div class="grphx-aw27-contact-page">
+    <header>
+      <div class="header-left">
+        <button id="menuOpen" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">MENU</button>
+      </div>
+      <a class="brand" href="/" aria-label="GRPHX home">GRPHX</a>
+      <div class="header-right">
+        <button id="searchOpen" type="button" aria-label="Search">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6"/></svg>
+          <span>SEARCH</span>
+        </button>
+        <a id="bagOpen" href="/cart" aria-label="Shopping bag">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+          <span id="contactBagCount">BAG (0)</span>
+        </a>
+      </div>
+    </header>
+
+    <div id="searchPanel" class="search-panel">
+      <form action="/search" method="get" role="search">
+        <input name="q" type="search" aria-label="Search products" placeholder="SEARCH GRPHX">
+        <button id="searchClose" type="button">CLOSE</button>
+      </form>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <aside aria-hidden="true" aria-label="Main menu" class="sidebar" id="sidebar">
+      <button aria-label="Close menu" class="close" id="menuClose" type="button">×</button>
+      <a class="sidebar-logo" href="/">GRPHX</a>
+      <nav class="menu-list">
+        <a href="/collections/all?view=aw27">NEW ARRIVALS</a>
+        <a href="/collections/all?view=aw27">AW 27 — THE BEGINNING</a>
+        <a href="/collections/all?view=aw27&amp;filter=HOODIES">HOODIES</a>
+        <a href="/collections/all?view=aw27&amp;filter=SWEATSHIRTS">SWEATSHIRTS</a>
+        <a href="/collections/all?view=aw27&amp;filter=T-SHIRTS">T-SHIRTS</a>
+        <a href="/collections/all?view=aw27&amp;filter=BOTTOMS">TRACKPANTS</a>
+        <a href="/collections/all?view=aw27&amp;filter=VESTS">VESTS</a>
+        <a href="/collections/all?view=aw27&amp;filter=LOOKS">ACCESSORIES</a>
+        <div class="rule">—</div>
+        <a href="/pages/about-grphx-1">ABOUT GRPHX</a>
+        <a href="/pages/contact">SUPPORT</a>
+        <a data-demo="1" href="#footer">ACCOUNT</a>
+        <a data-demo="1" href="#footer">RETURNS</a>
+        <a data-demo="1" href="#footer">LEGAL</a>
+      </nav>
+      <div class="currency">IN / ₹</div>
+    </aside>
+
+    <main id="top">
+      <section class="intro" aria-labelledby="contact-hero-heading">
+        <span class="eyebrow">NEED SOMETHING?</span>
+        <h1 id="contact-hero-heading">WE'RE HERE.</h1>
+        <div class="sub">
+          <p>Questions about an order, sizing, shipping, or anything else? Reach out. We'll help you figure it out.</p>
+          <span>CUSTOMER SUPPORT / GRPHX</span>
+        </div>
+      </section>
+
+      <section class="contact-section" id="get-in-touch" aria-labelledby="contact-form-heading">
+        <div class="contact-copy">
+          <span class="eyebrow">01 / GET IN TOUCH</span>
+          <h2 id="contact-form-heading">TALK TO US.</h2>
+          <p>For order updates, product questions, exchanges, or general enquiries, send us a message using the form below.</p>
+        </div>
+
+        <div class="form-panel">
+          <form method="post" action="/contact#ContactForm" id="ContactForm" accept-charset="UTF-8" class="gx-contact-form">
+            <input type="hidden" name="form_type" value="contact">
+            <input type="hidden" name="utf8" value="✓">
+
+            <div class="form-status-banner is-error" id="ContactForm-client-error" role="alert" aria-live="assertive" hidden></div>
+
+            <div class="gx-hp" aria-hidden="true">
+              <label for="ContactForm-website">Website</label>
+              <input type="text" id="ContactForm-website" name="contact[website]" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="ContactForm-name">
+                  <span>NAME <span aria-hidden="true">*</span></span>
+                </label>
+                <input
+                  type="text"
+                  id="ContactForm-name"
+                  name="contact[name]"
+                  autocomplete="name"
+                  required
+                  aria-required="true"
+                  placeholder="YOUR NAME"
+                >
+              </div>
+
+              <div class="field">
+                <label for="ContactForm-email">
+                  <span>EMAIL <span aria-hidden="true">*</span></span>
+                </label>
+                <input
+                  type="email"
+                  id="ContactForm-email"
+                  name="contact[email]"
+                  autocomplete="email"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  required
+                  aria-required="true"
+                  placeholder="YOUR EMAIL"
+                >
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="ContactForm-order">
+                <span>ORDER NUMBER</span>
+                <span class="opt">(OPTIONAL)</span>
+              </label>
+              <input
+                type="text"
+                id="ContactForm-order"
+                name="contact[order_number]"
+                autocomplete="off"
+                placeholder="ORDER NUMBER (OPTIONAL)"
+              >
+            </div>
+
+            <div class="field">
+              <label for="ContactForm-body">
+                <span>MESSAGE <span aria-hidden="true">*</span></span>
+              </label>
+              <textarea
+                id="ContactForm-body"
+                name="contact[body]"
+                rows="6"
+                required
+                aria-required="true"
+                placeholder="HOW CAN WE HELP?"
+              ></textarea>
+            </div>
+
+            <button type="submit" class="gx-submit" id="ContactForm-submit">
+              <span>SEND MESSAGE</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section class="quick-answers" id="quick-answers" aria-labelledby="quick-answers-heading">
+        <div class="head">
+          <div>
+            <span class="eyebrow">02 / BEFORE YOU REACH OUT</span>
+            <h2 id="quick-answers-heading">QUICK ANSWERS.</h2>
+          </div>
+        </div>
+
+        <div class="quick-grid">
+          <article class="quick-card">
+            <span class="n">01 /</span>
+            <h3>ORDER STATUS</h3>
+            <p>Use the tracking link in your shipping confirmation to follow your order.</p>
+          </article>
+          <article class="quick-card">
+            <span class="n">02 /</span>
+            <h3>SIZING</h3>
+            <p>Not sure which size to choose? Check our size guide or send us your measurements.</p>
+          </article>
+          <article class="quick-card">
+            <span class="n">03 /</span>
+            <h3>RETURNS &amp; EXCHANGES</h3>
+            <p>Review our return and exchange policy before submitting a request.</p>
+          </article>
+          <article class="quick-card">
+            <span class="n">04 /</span>
+            <h3>PRE-ORDERS</h3>
+            <p>Estimated dispatch information will be shown on the product page or in your order confirmation.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="stay-connected" id="stay-connected" aria-labelledby="stay-connected-heading">
+        <div class="stay-connected-inner">
+          <div>
+            <span class="eyebrow">03 / STAY CONNECTED</span>
+            <h2 id="stay-connected-heading">FIND US.</h2>
+            <p>For new drops, collection updates, and everything happening behind the scenes.</p>
+          </div>
+          <a class="cta-ig" href="https://www.instagram.com/grphx.in/" target="_blank" rel="noopener noreferrer">
+            <span>INSTAGRAM / @GRPHX.IN</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer id="footer">
+      <div class="footgrid">
+        <div>
+          <strong>GRPHX</strong>
+          <p>NOT MADE TO FIT IN.</p>
+        </div>
+        <div>
+          <p>
+            <a href="/collections/all">THE BEGINNING / AW27</a><br>
+            <a href="/pages/about-grphx-1">ABOUT GRPHX</a><br>
+            <a href="/pages/contact">SUPPORT</a>
+          </p>
+        </div>
+        <div>
+          <p>
+            <a href="https://www.instagram.com/grphx.in/" target="_blank" rel="noopener noreferrer">INSTAGRAM / @GRPHX.IN</a><br>
+            <a href="#footer" data-demo-link="RETURNS">RETURNS</a><br>
+            <a href="#footer" data-demo-link="LEGAL">LEGAL</a>
+          </p>
+        </div>
+      </div>
+      <div class="bottom">
+        <span>© GRPHX 2026</span>
+        <span>INDIA / INR</span>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="assets/grphx-aw27-home.js" defer></script>
+  <script src="assets/grphx-aw27-contact.js" defer></script>
+</body>
+</html>

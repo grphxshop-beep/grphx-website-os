@@ -1,0 +1,259 @@
+<script>
+  window.GRPHX_SHEET_WEBHOOK = {{ section.settings.sheet_webhook | default: 'https://script.google.com/macros/s/AKfycbx5ZTnlWLrexxTyPtXbijEnIyM8Xk6nZOM3T52J_3fcqU8NHSsO5tG_Bl0h46K9VOkU2g/exec' | json }};
+  window.GRPHX_DROP_ASSETS = {
+    ink: {
+      hero: {{ 'grphx-drop07-hero-ink.jpg' | asset_url | json }},
+      campaign: {{ 'grphx-drop07-campaign-ink.jpg' | asset_url | json }},
+      folded: {{ 'grphx-drop07-folded-ink.jpg' | asset_url | json }}
+    },
+    bone: {
+      hero: {{ 'grphx-drop07-hero-bone.jpg' | asset_url | json }},
+      campaign: {{ 'grphx-drop07-campaign-bone.jpg' | asset_url | json }},
+      folded: {{ 'grphx-drop07-folded-bone.jpg' | asset_url | json }}
+    }
+  };
+</script>
+
+<header class="site-header">
+  <a class="brand" href="{{ routes.root_url }}">GRPHX</a>
+  <div class="drop-meta">DROP 07 · <span data-remain>127 / 200 left</span></div>
+  <a class="header-reserve" href="#reserve" data-scroll>Reserve</a>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-media">
+    <img data-hero src="{{ 'grphx-drop07-hero-ink.jpg' | asset_url }}" alt="Blank oversized ink terry tee hanging in a warehouse">
+  </div>
+  <div class="hero-scrim"></div>
+  <div class="hero-copy">
+    <p class="eyebrow">Drop 07 / SS26 / Run of 200</p>
+    <h1 class="hero-title">THE<br>SIGNATURE</h1>
+    <p class="hero-tag">Heavyweight cotton terry. Oversized. Numbered.</p>
+    <div class="countdown" aria-label="Time until drop close">
+      <div><strong data-count="d">00</strong><span>Days</span></div>
+      <div><strong data-count="h">00</strong><span>Hours</span></div>
+      <div><strong data-count="m">00</strong><span>Minutes</span></div>
+      <div><strong data-count="s">00</strong><span>Seconds</span></div>
+    </div>
+    <a class="btn" href="#reserve" data-scroll data-lock="cta">Lock your pair</a>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>240 GSM TERRY · OVERSIZED FIT · LIMITED 200 · BONE — DROP EXCLUSIVE · MADE IN INDIA · NO FAKE MRP · FOUNDING PRICE ₹799 · SS26 · </span>
+    <span>240 GSM TERRY · OVERSIZED FIT · LIMITED 200 · BONE — DROP EXCLUSIVE · MADE IN INDIA · NO FAKE MRP · FOUNDING PRICE ₹799 · SS26 · </span>
+  </div>
+</div>
+
+<section class="lookbook" id="lookbook">
+  <h2>Lookbook</h2>
+  <div class="filmstrip">
+    <figure>
+      <img src="{{ 'grphx-drop07-hero-ink.jpg' | asset_url }}" alt="Ink tee in warehouse light">
+      <figcaption>01 · Ink · Warehouse</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ 'grphx-drop07-look-close.jpg' | asset_url }}" alt="Terry fabric at the dropped shoulder">
+      <figcaption>02 · 240 GSM terry</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ 'grphx-drop07-campaign-ink.jpg' | asset_url }}" alt="Ink campaign still">
+      <figcaption>03 · The Signature</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ 'grphx-drop07-look-crate.jpg' | asset_url }}" alt="Ink tee on a crate">
+      <figcaption>04 · Numbered run</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ 'grphx-drop07-hero-bone.jpg' | asset_url }}" alt="Bone tee in warehouse light">
+      <figcaption>05 · Bone exclusive</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ 'grphx-drop07-folded-ink.jpg' | asset_url }}" alt="Folded ink tee">
+      <figcaption>06 · Folded</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="reserve" id="reserve">
+  <h2>Reserve</h2>
+  <div class="reserve-grid">
+    <div class="campaign">
+      <img data-campaign src="{{ 'grphx-drop07-campaign-ink.jpg' | asset_url }}" alt="Campaign still of the selected colour">
+    </div>
+    <div class="reserve-panel">
+      <div class="price-row">
+        <div class="price">₹799 <s>₹999 after drop</s></div>
+        <div class="remain-label" data-remain>127 / 200 left</div>
+      </div>
+      <div class="bar" aria-hidden="true"><i data-bar></i></div>
+      <p class="note">Pay now on Shopify checkout at the founding price. Ships from 20 October 2026.</p>
+
+      <form id="reserve-form" novalidate>
+        <div class="field">
+          <label>Colour</label>
+          <div class="swatches">
+            <button type="button" class="swatch is-on" data-color="ink"><i class="swatch-dot ink"></i>Ink</button>
+            <button type="button" class="swatch" data-color="bone"><i class="swatch-dot bone"></i>Bone</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Size</label>
+          <div class="sizes">
+            <button type="button" class="size" data-size="S">S</button>
+            <button type="button" class="size" data-size="M">M</button>
+            <button type="button" class="size" data-size="L">L</button>
+            <button type="button" class="size" data-size="XL">XL</button>
+            <button type="button" class="size is-off" data-size="XXL" disabled>XXL</button>
+          </div>
+          <button type="button" class="chart-toggle" id="chart-toggle">Size chart (inches)</button>
+          <div class="chart" id="chart">
+            <table>
+              <thead>
+                <tr><th>Size</th><th>Chest</th><th>Length</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>S</td><td>42</td><td>27</td></tr>
+                <tr><td>M</td><td>44</td><td>28</td></tr>
+                <tr><td>L</td><td>46</td><td>29</td></tr>
+                <tr><td>XL</td><td>48</td><td>30</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="phone">Mobile (India)</label>
+          <input id="phone" name="phone" inputmode="numeric" maxlength="10" autocomplete="tel" required>
+        </div>
+        <div class="field">
+          <label for="address">Address</label>
+          <input id="address" name="address" autocomplete="street-address" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="city">City</label>
+            <input id="city" name="city" autocomplete="address-level2" required>
+          </div>
+          <div class="field">
+            <label for="pincode">PIN code</label>
+            <input id="pincode" name="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="state">State</label>
+          <input id="state" name="state" autocomplete="address-level1" required>
+        </div>
+
+        <label class="addon">
+          <input type="checkbox" id="lower">
+          <span>
+            <strong>Add 330 GSM oversized lower · ₹1,099</strong>
+            <p>Later ₹1,299. Same size as the tee. Black only.</p>
+          </span>
+        </label>
+
+        <p class="error" id="form-error"></p>
+        <button class="btn" type="submit" data-lock>Pay on Shopify · ₹799</button>
+        <p class="note">Checkout opens on grphx.in. COD, UPI, and cards as already enabled on the store. No card details are taken here.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="fabric" id="fabric">
+  <h2>Why this tee</h2>
+  <p class="fabric-lead">
+    240 GSM cotton terry. Drop-shoulder oversized. A numbered run of 200, not a restock cycle.
+    Ink is the live black Signature. Bone is drop-exclusive. Founding price is ₹799 — not a fake MRP.
+  </p>
+  <dl class="specs">
+    <div><dt>Fabric</dt><dd>240 GSM cotton terry</dd></div>
+    <div><dt>Fit</dt><dd>Oversized, drop-shoulder</dd></div>
+    <div><dt>Wash</dt><dd>Cold, reverse, hang dry</dd></div>
+    <div><dt>Stitch</dt><dd>Clean coverseam, heavy rib</dd></div>
+    <div><dt>Origin</dt><dd>Made in India</dd></div>
+    <div><dt>Run</dt><dd>200 numbered units</dd></div>
+  </dl>
+</section>
+
+<section class="faq" id="faq">
+  <h2>FAQ</h2>
+  <div class="faq-item">
+    <button type="button" data-faq>Do I pay now?<span>+</span></button>
+    <div class="a">Yes. You pay now on Shopify checkout at the founding price of ₹799 (₹1,099 if you add the lower). This page never asks for card numbers. Shopify already has UPI, cards, and COD.</div>
+  </div>
+  <div class="faq-item">
+    <button type="button" data-faq>When does it ship?<span>+</span></button>
+    <div class="a">The drop closes 14 September 2026, 8:00 PM IST. Units ship from 20 October 2026 from India.</div>
+  </div>
+  <div class="faq-item">
+    <button type="button" data-faq>What is Bone?<span>+</span></button>
+    <div class="a">Bone is a drop-exclusive off-white. It is not a regular restock colour. Until a Bone SKU is created in Shopify admin, Bone checkout uses the white Signature tee as the fulfilment SKU.</div>
+  </div>
+  <div class="faq-item">
+    <button type="button" data-faq>Can I cancel?<span>+</span></button>
+    <div class="a">Cancel from your Shopify order before fulfilment. After it ships, use the store’s exchange and return policy on grphx.in.</div>
+  </div>
+  <div class="faq-item">
+    <button type="button" data-faq>Why ₹799 if the product page says ₹999?<span>+</span></button>
+    <div class="a">₹799 is the Drop 07 founding price. ₹999 is the after-drop price. Set ₹799 on the Signature tee in Shopify admin for the window, or use a preorder selling plan.</div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <span>GRPHX · Drop 07 · SS26</span>
+  <a href="{{ routes.root_url }}">grphx.in</a>
+</footer>
+
+<div class="sticky">
+  <p><strong>₹799</strong><span data-remain>127 / 200 left</span></p>
+  <a class="btn" href="#reserve" data-scroll data-lock>Reserve</a>
+</div>
+
+<div class="ticket-layer" id="ticket" role="dialog" aria-modal="true" aria-labelledby="ticket-title">
+  <div class="ticket">
+    <div class="ticket-top"><span>GRPHX</span><span>DROP 07</span></div>
+    <h2 id="ticket-title">You're in. Price locked.</h2>
+    <p class="id" id="ticket-id">G07-074</p>
+    <dl>
+      <div><dt>Colour</dt><dd id="ticket-color">Ink</dd></div>
+      <div><dt>Size</dt><dd id="ticket-size">L</dd></div>
+      <div><dt>Tee</dt><dd id="ticket-tee">₹799</dd></div>
+      <div><dt>Lower</dt><dd id="ticket-lower">—</dd></div>
+      <div><dt>Total</dt><dd id="ticket-total">₹799</dd></div>
+      <div><dt>Ship</dt><dd>From 20 Oct 2026</dd></div>
+    </dl>
+    <div class="actions">
+      <a class="btn" id="ticket-pay" href="{{ routes.root_url }}" target="_blank" rel="noopener">Continue to Shopify</a>
+      <button type="button" class="btn btn-ghost" id="ticket-close">Stay here</button>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Drop 07",
+  "tag": "div",
+  "class": "section-drop07",
+  "settings": [
+    {
+      "type": "text",
+      "id": "sheet_webhook",
+      "label": "Google Sheet webhook URL",
+      "default": "https://script.google.com/macros/s/AKfycbx5ZTnlWLrexxTyPtXbijEnIyM8Xk6nZOM3T52J_3fcqU8NHSsO5tG_Bl0h46K9VOkU2g/exec",
+      "info": "Apps Script web app URL. Each reserve is added as a row. In the Sheet: File → Download → Excel."
+    }
+  ]
+}
+{% endschema %}

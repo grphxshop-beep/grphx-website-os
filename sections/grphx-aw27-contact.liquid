@@ -1,0 +1,557 @@
+{% comment %}
+  GRPHX — AW27 Customer Support / Contact Page Section
+  Minimal, dark, premium, experimental aesthetic matching the GRPHX AW27 website.
+  Uses Shopify native contact form tag with native success/error states,
+  accessible labels, validation, basic spam protection, and shared AW27 navigation.
+{% endcomment %}
+
+{{ 'grphx-aw27-contact.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign aw27_coll = collections['the-reset'] | default: collections['aw27-the-beginning'] | default: collections['aw27'] | default: collections['the-beginning']
+  if aw27_coll != blank and aw27_coll.url != blank
+    assign collection_url = aw27_coll.url
+  else
+    assign collection_url = '/collections/the-reset'
+  endif
+%}
+
+<div class="grphx-aw27-contact-page">
+  <header>
+    <div class="header-left">
+      <button id="menuOpen" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">MENU</button>
+    </div>
+    <a class="brand" href="{{ routes.root_url }}" aria-label="GRPHX home">{{ section.settings.brand_text | default: 'GRPHX' }}</a>
+    <div class="header-right">
+      <button id="searchOpen" type="button" aria-label="Search">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6"/></svg>
+        <span>SEARCH</span>
+      </button>
+      <a id="bagOpen" href="{{ routes.cart_url }}" aria-label="Shopping bag">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+        <span id="contactBagCount">BAG ({{ cart.item_count | default: 0 }})</span>
+      </a>
+    </div>
+  </header>
+
+  <div id="searchPanel" class="search-panel">
+    <form action="{{ routes.search_url }}" method="get" role="search">
+      <input name="q" type="search" aria-label="Search products" placeholder="SEARCH GRPHX" value="{{ search.terms | escape }}">
+      <button id="searchClose" type="button">CLOSE</button>
+    </form>
+  </div>
+
+  {% render 'grphx-aw27-sidebar', section: section %}
+
+  <div id="top">
+    <section class="intro" aria-labelledby="contact-hero-heading">
+      <span class="eyebrow">{{ section.settings.intro_eyebrow | default: 'NEED SOMETHING?' }}</span>
+      <h1 id="contact-hero-heading">{{ section.settings.intro_heading | default: "WE'RE HERE." }}</h1>
+      <div class="sub">
+        <p>{{ section.settings.intro_lead | default: "Questions about an order, sizing, shipping, or anything else? Reach out. We'll help you figure it out." }}</p>
+        <span>{{ section.settings.intro_meta | default: 'CUSTOMER SUPPORT / GRPHX' }}</span>
+      </div>
+    </section>
+
+    <section class="contact-section" id="get-in-touch" aria-labelledby="contact-form-heading">
+      <div class="contact-copy">
+        <span class="eyebrow">{{ section.settings.form_eyebrow | default: '01 / GET IN TOUCH' }}</span>
+        <h2 id="contact-form-heading">{{ section.settings.form_heading | default: 'TALK TO US.' }}</h2>
+        <p>{{ section.settings.form_description | default: 'For order updates, product questions, exchanges, or general enquiries, send us a message using the form below.' }}</p>
+        <div class="gx-direct-support" style="margin-top:26px;padding-top:20px;border-top:1px solid #d2d2ce;display:grid;gap:10px;font-size:12px;letter-spacing:.08em;line-height:1.6;">
+          <div><strong>EMAIL:</strong> <a href="mailto:grphx.shop@gmail.com" style="text-decoration:underline;text-underline-offset:3px;">GRPHX.SHOP@GMAIL.COM</a></div>
+          <div><strong>WHATSAPP:</strong> <a href="https://wa.me/917836972877" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;text-underline-offset:3px;">+91 78369 72877 ↗</a></div>
+          <div><strong>SUPPORT HOURS:</strong> MON – SAT · 10:00 AM – 7:00 PM IST</div>
+          <div style="color:#666;">TYPICAL RESPONSE TIME: WITHIN 24 BUSINESS HOURS</div>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        {%- form 'contact', id: 'ContactForm', class: 'gx-contact-form' -%}
+          {%- if form.posted_successfully? -%}
+            <div class="form-status-banner is-success" id="ContactForm-success" role="status" aria-live="polite" tabindex="-1" autofocus>
+              {{ section.settings.form_success_message | default: "MESSAGE RECEIVED. WE'LL GET BACK TO YOU." }}
+            </div>
+          {%- elsif form.errors -%}
+            <div class="form-status-banner is-error" id="ContactForm-errors" role="alert" aria-live="assertive" tabindex="-1" autofocus>
+              <strong>PLEASE REVIEW THE FOLLOWING:</strong>
+              {{ form.errors | default_errors }}
+            </div>
+          {%- endif -%}
+
+          <div class="form-status-banner is-error" id="ContactForm-client-error" role="alert" aria-live="assertive" hidden></div>
+
+          <div class="gx-hp" aria-hidden="true">
+            <label for="ContactForm-website">Website</label>
+            <input type="text" id="ContactForm-website" name="contact[website]" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="ContactForm-name">
+                <span>NAME <span aria-hidden="true">*</span></span>
+              </label>
+              <input
+                type="text"
+                id="ContactForm-name"
+                name="contact[name]"
+                value="{% if form.name %}{{ form.name | escape }}{% elsif customer %}{{ customer.name | escape }}{% endif %}"
+                autocomplete="name"
+                required
+                aria-required="true"
+                placeholder="YOUR NAME"
+              >
+            </div>
+
+            <div class="field">
+              <label for="ContactForm-email">
+                <span>EMAIL <span aria-hidden="true">*</span></span>
+              </label>
+              <input
+                type="email"
+                id="ContactForm-email"
+                name="contact[email]"
+                value="{% if form.email %}{{ form.email | escape }}{% elsif customer %}{{ customer.email | escape }}{% endif %}"
+                autocomplete="email"
+                autocapitalize="off"
+                spellcheck="false"
+                required
+                aria-required="true"
+                {% if form.errors contains 'email' %}
+                  aria-invalid="true"
+                  aria-describedby="ContactForm-email-error"
+                {% endif %}
+                placeholder="YOUR EMAIL"
+              >
+              {%- if form.errors contains 'email' -%}
+                <span class="field-error" id="ContactForm-email-error">
+                  {{- form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email -}}
+                </span>
+              {%- endif -%}
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ContactForm-order">
+              <span>ORDER NUMBER</span>
+              <span class="opt">(OPTIONAL)</span>
+            </label>
+            <input
+              type="text"
+              id="ContactForm-order"
+              name="contact[order_number]"
+              value="{{ form.order_number | escape }}"
+              autocomplete="off"
+              placeholder="ORDER NUMBER (OPTIONAL)"
+            >
+          </div>
+
+          <div class="field">
+            <label for="ContactForm-body">
+              <span>MESSAGE <span aria-hidden="true">*</span></span>
+            </label>
+            <textarea
+              id="ContactForm-body"
+              name="contact[body]"
+              rows="6"
+              required
+              aria-required="true"
+              {% if form.errors contains 'body' %}
+                aria-invalid="true"
+                aria-describedby="ContactForm-body-error"
+              {% endif %}
+              placeholder="HOW CAN WE HELP?"
+            >{{- form.body -}}</textarea>
+            {%- if form.errors contains 'body' -%}
+              <span class="field-error" id="ContactForm-body-error">
+                {{- form.errors.translated_fields.body | capitalize }} {{ form.errors.messages.body -}}
+              </span>
+            {%- endif -%}
+          </div>
+
+          <button type="submit" class="gx-submit" id="ContactForm-submit">
+            <span>{{ section.settings.submit_label | default: 'SEND MESSAGE' }}</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        {%- endform -%}
+      </div>
+    </section>
+
+    <section class="quick-answers" id="quick-answers" aria-labelledby="quick-answers-heading">
+      <div class="head">
+        <div>
+          <span class="eyebrow">{{ section.settings.quick_eyebrow | default: '02 / BEFORE YOU REACH OUT' }}</span>
+          <h2 id="quick-answers-heading">{{ section.settings.quick_heading | default: 'QUICK ANSWERS.' }}</h2>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        {% if section.blocks.size > 0 %}
+          {% for block in section.blocks %}
+            {% liquid
+              assign def_num = forloop.index | prepend: '0' | slice: -2, 2 | append: ' /'
+              case forloop.index
+                when 1
+                  assign def_title = 'ORDER STATUS'
+                  assign def_body = 'Use the tracking link in your shipping confirmation to follow your order.'
+                  assign def_link_url = pages['shipping-delivery'].url | default: '/pages/shipping-delivery'
+                  assign def_link_label = 'SHIPPING & DELIVERY'
+                when 2
+                  assign def_title = 'SIZING'
+                  assign def_body = 'Not sure which size to choose? Check our size guide on any product page or send us your measurements.'
+                  assign def_link_url = collection_url
+                  assign def_link_label = 'EXPLORE THE RESET'
+                when 3
+                  assign def_title = 'RETURNS & EXCHANGES'
+                  assign def_body = '7-day size exchange from delivery (unused, unwashed, tags intact). WhatsApp your order number for reverse pickup.'
+                  assign def_link_url = pages['returns-exchanges'].url | default: '/pages/returns-exchanges'
+                  assign def_link_label = 'RETURNS & EXCHANGES'
+                else
+                  assign def_title = 'UPCOMING DROPS'
+                  assign def_body = 'Join Early Access to be notified first when limited releases and restocks go live.'
+                  assign def_link_url = '/collections/the-reset#grphx-early-access'
+                  assign def_link_label = 'JOIN EARLY ACCESS'
+              endcase
+              assign card_link_url = block.settings.link_url | default: def_link_url
+              assign card_link_label = block.settings.link_label | default: def_link_label
+            %}
+            <article class="quick-card" {{ block.shopify_attributes }}>
+              <span class="n">{{ block.settings.number_label | default: def_num }}</span>
+              <h3>{{ block.settings.title | default: def_title }}</h3>
+              <p>{{ block.settings.description | default: def_body }}</p>
+              {% if card_link_url != blank and card_link_label != blank %}
+                <a class="quick-link" href="{{ card_link_url }}">
+                  <span>{{ card_link_label }}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              {% endif %}
+            </article>
+          {% endfor %}
+        {% else %}
+          <article class="quick-card">
+            <span class="n">01 /</span>
+            <h3>ORDER STATUS</h3>
+            <p>Use the tracking link in your shipping confirmation to follow your order.</p>
+            <a class="quick-link" href="{{ pages['shipping-delivery'].url | default: '/pages/shipping-delivery' }}"><span>SHIPPING &amp; DELIVERY</span><span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="quick-card">
+            <span class="n">02 /</span>
+            <h3>SIZING</h3>
+            <p>Not sure which size to choose? Check our size guide on any product page or send us your measurements.</p>
+            <a class="quick-link" href="{{ collection_url }}"><span>EXPLORE THE RESET</span><span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="quick-card">
+            <span class="n">03 /</span>
+            <h3>RETURNS &amp; EXCHANGES</h3>
+            <p>7-day size exchange from delivery (unused, unwashed, tags intact). WhatsApp your order number for reverse pickup.</p>
+            <a class="quick-link" href="{{ pages['returns-exchanges'].url | default: '/pages/returns-exchanges' }}"><span>RETURNS &amp; EXCHANGES</span><span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="quick-card">
+            <span class="n">04 /</span>
+            <h3>UPCOMING DROPS</h3>
+            <p>Join Early Access to be notified first when limited releases and restocks go live.</p>
+            <a class="quick-link" href="/collections/the-reset#grphx-early-access"><span>JOIN EARLY ACCESS</span><span aria-hidden="true">↗</span></a>
+          </article>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="stay-connected" id="stay-connected" aria-labelledby="stay-connected-heading">
+      <div class="stay-connected-inner">
+        <div>
+          <span class="eyebrow">{{ section.settings.connect_eyebrow | default: '03 / STAY CONNECTED' }}</span>
+          <h2 id="stay-connected-heading">{{ section.settings.connect_heading | default: 'FIND US.' }}</h2>
+          <p>{{ section.settings.connect_body | default: 'For new drops, collection updates, and everything happening behind the scenes.' }}</p>
+        </div>
+        <a
+          class="cta-ig"
+          href="{{ section.settings.instagram_url | default: 'https://www.instagram.com/grphx.in/' }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>{{ section.settings.instagram_label | default: 'INSTAGRAM / @GRPHX.IN' }}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <footer id="footer">
+    <div class="footgrid">
+      <div>
+        <strong>{{ section.settings.brand_text | default: 'GRPHX' }}</strong>
+        <p>{{ section.settings.footer_tagline | default: 'NOT MADE TO FIT IN.' }}</p>
+      </div>
+      <div>
+        <p>
+          <a href="{{ collection_url }}">THE RESET</a><br>
+          <a href="{{ pages['about-grphx-1'].url | default: '/pages/about-grphx-1' }}">ABOUT GRPHX</a><br>
+          <a href="{{ section.settings.instagram_url | default: 'https://www.instagram.com/grphx.in/' }}" target="_blank" rel="noopener noreferrer">INSTAGRAM / @GRPHX.IN</a>
+        </p>
+      </div>
+      <div>
+        <p>
+          <a href="{{ pages['contact'].url | default: '/pages/contact' }}">SUPPORT &amp; CONTACT</a><br>
+          <a href="{{ section.settings.nav_shipping_link | default: pages['shipping-delivery'].url | default: pages['shipping'].url | default: '/pages/shipping-delivery' }}">SHIPPING &amp; DELIVERY</a><br>
+          <a href="{{ section.settings.nav_returns_link | default: pages['returns-exchanges'].url | default: '/pages/returns-exchanges' }}">RETURNS &amp; EXCHANGES</a><br>
+          <a href="{{ section.settings.nav_legal_link | default: pages['legal'].url | default: '/pages/legal' }}">LEGAL</a>
+        </p>
+      </div>
+    </div>
+    <div class="bottom">
+      <span>{{ section.settings.footer_copyright | default: '© GRPHX 2026' }}</span>
+      <span>{{ section.settings.footer_region | default: 'INDIA / INR' }}</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="{{ 'grphx-aw27-home.js' | asset_url }}" defer></script>
+<script src="{{ 'grphx-aw27-contact.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "GRPHX AW27 Contact",
+  "tag": "section",
+  "class": "section-grphx-aw27-contact",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header & Intro Section"
+    },
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand Logo Text",
+      "default": "GRPHX"
+    },
+    {
+      "type": "text",
+      "id": "intro_eyebrow",
+      "label": "Intro Eyebrow",
+      "default": "NEED SOMETHING?"
+    },
+    {
+      "type": "text",
+      "id": "intro_heading",
+      "label": "Intro Heading",
+      "default": "WE'RE HERE."
+    },
+    {
+      "type": "textarea",
+      "id": "intro_lead",
+      "label": "Intro Lead Copy",
+      "default": "Questions about an order, sizing, shipping, or anything else? Reach out. We'll help you figure it out."
+    },
+    {
+      "type": "text",
+      "id": "intro_meta",
+      "label": "Intro Right Meta",
+      "default": "CUSTOMER SUPPORT / GRPHX"
+    },
+    {
+      "type": "header",
+      "content": "01 / Get In Touch"
+    },
+    {
+      "type": "text",
+      "id": "form_eyebrow",
+      "label": "Form Section Eyebrow",
+      "default": "01 / GET IN TOUCH"
+    },
+    {
+      "type": "text",
+      "id": "form_heading",
+      "label": "Form Section Heading",
+      "default": "TALK TO US."
+    },
+    {
+      "type": "textarea",
+      "id": "form_description",
+      "label": "Form Section Description",
+      "default": "For order updates, product questions, exchanges, or general enquiries, send us a message using the form below."
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Submit Button Label",
+      "default": "SEND MESSAGE"
+    },
+    {
+      "type": "text",
+      "id": "form_success_message",
+      "label": "Form Success Message",
+      "default": "MESSAGE RECEIVED. WE'LL GET BACK TO YOU."
+    },
+    {
+      "type": "header",
+      "content": "02 / Before You Reach Out"
+    },
+    {
+      "type": "text",
+      "id": "quick_eyebrow",
+      "label": "Quick Answers Eyebrow",
+      "default": "02 / BEFORE YOU REACH OUT"
+    },
+    {
+      "type": "text",
+      "id": "quick_heading",
+      "label": "Quick Answers Heading",
+      "default": "QUICK ANSWERS."
+    },
+    {
+      "type": "header",
+      "content": "03 / Stay Connected"
+    },
+    {
+      "type": "text",
+      "id": "connect_eyebrow",
+      "label": "Stay Connected Eyebrow",
+      "default": "03 / STAY CONNECTED"
+    },
+    {
+      "type": "text",
+      "id": "connect_heading",
+      "label": "Stay Connected Heading",
+      "default": "FIND US."
+    },
+    {
+      "type": "textarea",
+      "id": "connect_body",
+      "label": "Stay Connected Description",
+      "default": "For new drops, collection updates, and everything happening behind the scenes."
+    },
+    {
+      "type": "text",
+      "id": "instagram_label",
+      "label": "Instagram Button Label",
+      "default": "INSTAGRAM / @GRPHX.IN"
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Instagram URL"
+    },
+    {
+      "type": "header",
+      "content": "Footer & Navigation"
+    },
+    {
+      "type": "text",
+      "id": "footer_tagline",
+      "label": "Footer Tagline",
+      "default": "NOT MADE TO FIT IN."
+    },
+    {
+      "type": "text",
+      "id": "footer_copyright",
+      "label": "Footer Copyright",
+      "default": "© GRPHX 2026"
+    },
+    {
+      "type": "text",
+      "id": "footer_region",
+      "label": "Footer Region & Currency",
+      "default": "INDIA / INR"
+    },
+    {
+      "type": "text",
+      "id": "currency_label",
+      "label": "Drawer Currency Label",
+      "default": "IN / ₹"
+    },
+    {
+      "type": "url",
+      "id": "nav_support_link",
+      "label": "Support Page Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_returns_link",
+      "label": "Returns Page Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_legal_link",
+      "label": "Legal Page Link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quick_answer",
+      "name": "Quick Answer",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "text",
+          "id": "number_label",
+          "label": "Item Number",
+          "default": "01 /"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "ORDER STATUS"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Use the tracking link in your shipping confirmation to follow your order."
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Optional Link Label"
+        },
+        {
+          "type": "url",
+          "id": "link_url",
+          "label": "Optional Link URL (Only link to existing pages)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "GRPHX AW27 Contact",
+      "blocks": [
+        {
+          "type": "quick_answer",
+          "settings": {
+            "number_label": "01 /",
+            "title": "ORDER STATUS",
+            "description": "Use the tracking link in your shipping confirmation to follow your order."
+          }
+        },
+        {
+          "type": "quick_answer",
+          "settings": {
+            "number_label": "02 /",
+            "title": "SIZING",
+            "description": "Not sure which size to choose? Check our size guide or send us your measurements."
+          }
+        },
+        {
+          "type": "quick_answer",
+          "settings": {
+            "number_label": "03 /",
+            "title": "RETURNS & EXCHANGES",
+            "description": "Review our return and exchange policy before submitting a request."
+          }
+        },
+        {
+          "type": "quick_answer",
+          "settings": {
+            "number_label": "04 /",
+            "title": "PRE-ORDERS",
+            "description": "Estimated dispatch information will be shown on the product page or in your order confirmation."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

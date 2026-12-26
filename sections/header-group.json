@@ -1,0 +1,164 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "name": "t:sections.header.name",
+  "type": "header",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "blocks": {
+        "d826dfdb-6961-4fc5-906d-23f75f404022": {
+          "type": "announcement",
+          "disabled": true,
+          "settings": {
+            "logo_width": 100,
+            "text": "<p>60% off on everything </p>"
+          }
+        },
+        "announcement_fE69pD": {
+          "type": "announcement",
+          "settings": {
+            "logo_width": 100,
+            "text": "<p><strong>Free shipping across India · dispatched in 48 hours · 3–7 business days delivery · COD · 7-day size exchange</strong></p>"
+          }
+        }
+      },
+      "block_order": [
+        "d826dfdb-6961-4fc5-906d-23f75f404022",
+        "announcement_fE69pD"
+      ],
+      "settings": {
+        "text_size": "large",
+        "enable_link_tablet_mobile": false,
+        "label_link": "",
+        "link": "",
+        "label_link_2": "",
+        "link_2": "",
+        "arrows_position": "middle-center",
+        "enable_autoplay": false,
+        "change_slides_speed": 3,
+        "color_scheme": "scheme-6d98077a-5753-445e-993c-ad67783da133",
+        "padding_top": 8,
+        "padding_bottom": 8,
+        "padding_top_mobile": 6,
+        "padding_bottom_mobile": 6
+      }
+    },
+    "header": {
+      "type": "header",
+      "blocks": {
+        "mega_menu_2_RXhWhc": {
+          "type": "mega_menu_2",
+          "settings": {
+            "menu_item": "Theme Demo",
+            "section_width": "customized-width",
+            "customize_width": 1400,
+            "text_image_1": "Your Sample Texts",
+            "link_image_1": "",
+            "text_image_2": "Your Sample Texts",
+            "link_image_2": "",
+            "text_image_3": "Your Sample Texts",
+            "link_image_3": "",
+            "text_image_4": "Your Sample Texts",
+            "link_image_4": ""
+          },
+          "disabled": true
+        },
+        "mega_menu_1_XnYVE9": {
+          "type": "mega_menu_1",
+          "settings": {
+            "menu_item": "Products",
+            "section_width": "customized-width",
+            "customize_width": 1400,
+            "text_image_1": "Unleash the extraordinary with CONCEPT",
+            "link_image_1": "",
+            "image_overlay_opacity": 30,
+            "color_overlay_opacity": "#000000"
+          },
+          "disabled": true
+        }
+      },
+      "block_order": [
+        "mega_menu_2_RXhWhc",
+        "mega_menu_1_XnYVE9"
+      ],
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1550,
+        "type_style": "classic",
+        "show_line_separator": false,
+        "type_sticky_header": "none",
+        "color_scheme": "background-1",
+        "text_size": "medium",
+        "font_transform": "capitalize",
+        "enable_transparent": true,
+        "logo_transparent": "shopify://shop_images/GX_logo_light_transparent_bg.png",
+        "color_opacity_1": 40,
+        "text_transparent": "#ffffff",
+        "color_opacity_2": 40,
+        "logo": "shopify://shop_images/GX_logo_darker_gray_transparent_bg.png",
+        "logo_width": 100,
+        "logo_position": "middle-center",
+        "logo_alignment_desktop": "center",
+        "menu": "main-menu",
+        "menu_alignment_desktop": "center",
+        "spacing_gap": 50,
+        "menu_transform": "capitalize",
+        "link_type": "line",
+        "use_custom_button": false,
+        "use_button_label": "",
+        "use_button_link": "",
+        "icon_type_style": "classy",
+        "enable_search": true,
+        "enable_account": false,
+        "enable_cart": true,
+        "enable_wishlist": false,
+        "enable_country_selector": false,
+        "enable_language_selector": false,
+        "function_alignment_desktop": "end",
+        "enable_search_mobile": true,
+        "enable_account_mobile": false,
+        "enable_cart_mobile": true,
+        "enable_wishlist_mobile": false,
+        "enable_country_selector_mobile": true,
+        "enable_language_selector_mobile": true,
+        "mobile_logo_position": "center",
+        "padding_top": 16,
+        "padding_bottom": 16
+      }
+    },
+    "announcement_bar_YhMH9M": {
+      "type": "announcement-bar",
+      "name": "t:sections.announcement-bar.presets.name",
+      "settings": {
+        "text_size": "medium",
+        "enable_link_tablet_mobile": false,
+        "label_link": "",
+        "link": "",
+        "label_link_2": "",
+        "link_2": "",
+        "arrows_position": "middle-center",
+        "enable_autoplay": false,
+        "change_slides_speed": 5,
+        "color_scheme": "",
+        "padding_top": 16,
+        "padding_bottom": 16,
+        "padding_top_mobile": 16,
+        "padding_bottom_mobile": 16
+      },
+      "disabled": true
+    }
+  },
+  "order": [
+    "announcement-bar",
+    "header",
+    "announcement_bar_YhMH9M"
+  ]
+}

@@ -1,0 +1,80 @@
+{% comment %}
+  GRPHX — AW 27 Slide-Out Navigation Drawer & Backdrop Overlay
+  Preserves exact structure, links, accessibility attributes, and currency indicator
+  from GRPHX_AW27_Home_Extracted_Reference.html.
+{% endcomment %}
+{% liquid
+  assign aw27_coll = collections['the-reset'] | default: collections['aw27-the-beginning'] | default: collections['aw27'] | default: collections['the-beginning']
+  if aw27_coll != blank and aw27_coll.url != blank
+    assign aw27_base_url = aw27_coll.url
+  else
+    assign aw27_base_url = '/collections/the-reset'
+  endif
+  if aw27_base_url contains '?'
+    assign aw27_filter_sep = '&filter='
+  else
+    assign aw27_filter_sep = '?filter='
+  endif
+%}
+<div class="overlay" id="overlay"></div>
+<aside aria-hidden="true" aria-label="Main menu" class="sidebar" id="sidebar">
+  <button aria-label="Close menu" class="close" id="menuClose" type="button">×</button>
+  {%- assign drawer_brand = section.settings.brand_text | default: 'GRPHX' -%}
+  {%- if drawer_brand == 'MENU' or drawer_brand == blank -%}
+    {%- assign drawer_brand = 'GRPHX' -%}
+  {%- endif -%}
+  <a class="sidebar-logo" href="{{ routes.root_url | default: '/' }}">{{ drawer_brand }}</a>
+  <nav class="menu-list">
+    <a href="{{ section.settings.nav_new_arrivals_link | default: aw27_base_url }}">NEW ARRIVALS</a>
+    <a href="{{ section.settings.nav_aw27_link | default: aw27_base_url }}">THE RESET</a>
+    <a href="/collections/t-shirts">TOPS &amp; TEES</a>
+    <a href="/collections/bottoms">TRACKPANTS</a>
+      {% comment %}<a href="/collections/build-your-fit">BUILD YOUR FIT</a>{% endcomment %}
+      <a href="/pages/human-hardware">HUMAN HARDWARE</a>
+    <a href="/collections/the-reset#grphx-early-access">EARLY ACCESS</a>
+    <div class="rule">—</div>
+    {%- assign default_about_url = pages['about-grphx-1'].url | default: '/pages/about-grphx-1' -%}
+    {%- if section.settings.nav_about_link != blank and section.settings.nav_about_link != '#footer' and section.settings.nav_about_link != '/pages/about-grphx' -%}
+      {%- assign about_nav_url = section.settings.nav_about_link -%}
+    {%- else -%}
+      {%- assign about_nav_url = default_about_url -%}
+    {%- endif -%}
+    <a href="{{ about_nav_url }}">ABOUT GRPHX</a>
+    {%- assign default_support_url = pages['contact'].url | default: '/pages/contact' -%}
+    {%- if section.settings.nav_support_link != blank and section.settings.nav_support_link != '#footer' -%}
+      {%- assign support_nav_url = section.settings.nav_support_link -%}
+    {%- else -%}
+      {%- assign support_nav_url = default_support_url -%}
+    {%- endif -%}
+    <a href="{{ support_nav_url }}">SUPPORT</a>
+    {%- assign default_account_url = routes.account_url | default: '/account' -%}
+    {%- if section.settings.nav_account_link != blank and section.settings.nav_account_link != '#footer' -%}
+      {%- assign account_nav_url = section.settings.nav_account_link -%}
+    {%- else -%}
+      {%- assign account_nav_url = default_account_url -%}
+    {%- endif -%}
+    <a href="{{ account_nav_url }}">ACCOUNT</a>
+    {%- assign default_shipping_url = pages['shipping-delivery'].url | default: pages['shipping'].url | default: '/pages/shipping-delivery' -%}
+    {%- if section.settings.nav_shipping_link != blank and section.settings.nav_shipping_link != '#footer' -%}
+      {%- assign shipping_nav_url = section.settings.nav_shipping_link -%}
+    {%- else -%}
+      {%- assign shipping_nav_url = default_shipping_url -%}
+    {%- endif -%}
+    <a href="{{ shipping_nav_url }}">SHIPPING &amp; DELIVERY</a>
+    {%- assign default_returns_url = pages['returns-exchanges'].url | default: '/pages/returns-exchanges' -%}
+    {%- if section.settings.nav_returns_link != blank and section.settings.nav_returns_link != '#footer' -%}
+      {%- assign returns_nav_url = section.settings.nav_returns_link -%}
+    {%- else -%}
+      {%- assign returns_nav_url = default_returns_url -%}
+    {%- endif -%}
+    <a href="{{ returns_nav_url }}">RETURNS &amp; EXCHANGES</a>
+    {%- assign default_legal_url = pages['legal'].url | default: '/pages/legal' -%}
+    {%- if section.settings.nav_legal_link != blank and section.settings.nav_legal_link != '#footer' -%}
+      {%- assign legal_nav_url = section.settings.nav_legal_link -%}
+    {%- else -%}
+      {%- assign legal_nav_url = default_legal_url -%}
+    {%- endif -%}
+    <a href="{{ legal_nav_url }}">LEGAL</a>
+  </nav>
+  <div class="currency">{{ section.settings.currency_label | default: 'IN / ₹' }}</div>
+</aside>

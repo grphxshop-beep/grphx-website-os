@@ -1,0 +1,280 @@
+
+<style>
+  /* ── Reset for this section ── */
+  .grphx-contact * { box-sizing: border-box; }
+
+  /* ── Hero ── */
+  .grphx-contact-hero {
+    background: #0a0a0a;
+    color: #fff;
+    text-align: center;
+    padding: 90px 24px 80px;
+    margin: 0 calc(-1 * (100vw - 100%) / 2);
+  }
+  .grphx-contact-hero h1 {
+    font-size: clamp(40px, 6vw, 80px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin: 0 0 16px;
+    line-height: 1;
+    color: #fff;
+  }
+  .grphx-contact-hero p {
+    font-size: clamp(16px, 2vw, 20px);
+    color: #888;
+    margin: 0 auto;
+    max-width: 460px;
+    line-height: 1.6;
+  }
+
+  /* ── Body ── */
+  .grphx-contact-body {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 70px 24px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+  @media (max-width: 700px) {
+    .grphx-contact-body { grid-template-columns: 1fr; gap: 40px; padding: 48px 20px 60px; }
+  }
+
+  /* ── Contact Cards ── */
+  .grphx-contact-cards { display: flex; flex-direction: column; gap: 20px; }
+  .grphx-contact-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 24px;
+    border: 1.5px solid #eee;
+    border-radius: 16px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    color: inherit;
+    background: #fff;
+  }
+  .grphx-contact-card:hover {
+    border-color: #000;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  .grphx-contact-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 22px;
+  }
+  .grphx-contact-icon.wa { background: #e8f9ee; }
+  .grphx-contact-icon.mail { background: #f0f0f0; }
+  .grphx-contact-icon.ig { background: #fce4ec; }
+  .grphx-contact-card-text { flex: 1; }
+  .grphx-contact-card-text strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 4px;
+  }
+  .grphx-contact-card-text span {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.5;
+  }
+  .grphx-contact-card-text .grphx-badge {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #f0f0f0;
+    color: #555;
+  }
+  .grphx-badge.fast { background: #e8f9ee; color: #1a7a3a; }
+
+  /* ── Form ── */
+  .grphx-contact-form-wrap h2 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #111;
+    margin: 0 0 24px;
+    letter-spacing: -0.5px;
+  }
+  .grphx-form-group { margin-bottom: 18px; }
+  .grphx-form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .grphx-form-group input,
+  .grphx-form-group textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+    color: #111;
+    background: #fafafa;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    resize: none;
+  }
+  .grphx-form-group input:focus,
+  .grphx-form-group textarea:focus {
+    border-color: #000;
+    background: #fff;
+  }
+  .grphx-form-group textarea { min-height: 130px; }
+  .grphx-form-submit {
+    width: 100%;
+    padding: 16px;
+    background: #000;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 0.3px;
+    transition: background 0.2s;
+    margin-top: 4px;
+  }
+  .grphx-form-submit:hover { background: #222; }
+  .grphx-form-note {
+    text-align: center;
+    font-size: 13px;
+    color: #aaa;
+    margin-top: 12px;
+  }
+
+  /* ── Response strip ── */
+  .grphx-contact-strip {
+    background: #0a0a0a;
+    color: #fff;
+    text-align: center;
+    padding: 50px 24px;
+    margin: 0 calc(-1 * (100vw - 100%) / 2);
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    flex-wrap: wrap;
+  }
+  .grphx-stat { text-align: center; }
+  .grphx-stat-num { font-size: 32px; font-weight: 800; color: #fff; display: block; }
+  .grphx-stat-label { font-size: 14px; color: #666; margin-top: 4px; }
+</style>
+
+<!-- Hero -->
+<div class="grphx-contact-hero">
+  <h1>Get In Touch</h1>
+  <p>Have a question about sizing, your order, or anything else? We're here for you.</p>
+</div>
+
+<!-- Body -->
+<div class="grphx-contact-body">
+
+  <!-- Left: Contact Methods -->
+  <div class="grphx-contact-cards">
+
+    <a class="grphx-contact-card" href="https://wa.me/917836972877?text=Hi%20GRPHX%2C%20I%20have%20a%20question" target="_blank">
+      <div class="grphx-contact-icon wa">💬</div>
+      <div class="grphx-contact-card-text">
+        <strong>WhatsApp</strong>
+        <span>+91 78369 72877<br>Chat with us directly</span>
+        <span class="grphx-badge fast">⚡ Fastest Response</span>
+      </div>
+    </a>
+
+    <a class="grphx-contact-card" href="mailto:grphx.shop@gmail.com" target="_blank">
+      <div class="grphx-contact-icon mail">✉️</div>
+      <div class="grphx-contact-card-text">
+        <strong>Email Us</strong>
+        <span>grphx.shop@gmail.com<br>We reply within 24 hours</span>
+        <span class="grphx-badge">📬 Within 24 hours</span>
+      </div>
+    </a>
+
+    <a class="grphx-contact-card" href="https://www.instagram.com/grphx.in" target="_blank">
+      <div class="grphx-contact-icon ig">📸</div>
+      <div class="grphx-contact-card-text">
+        <strong>Instagram</strong>
+        <span>@grphx.in<br>DM us for quick help</span>
+        <span class="grphx-badge">Follow us</span>
+      </div>
+    </a>
+
+    <div class="grphx-contact-card" style="cursor:default;">
+      <div class="grphx-contact-icon" style="background:#fff8e1;">🕐</div>
+      <div class="grphx-contact-card-text">
+        <strong>Support Hours</strong>
+        <span>Monday – Saturday<br>10:00 AM – 7:00 PM IST</span>
+        <span class="grphx-badge">Sunday: Limited support</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right: Contact Form -->
+  <div class="grphx-contact-form-wrap">
+    <h2>Send Us a Message</h2>
+    {%- form 'contact' -%}
+      {%- if form.posted_successfully? -%}
+        <div style="background:#e8f9ee;border-radius:10px;padding:18px 20px;margin-bottom:20px;color:#1a7a3a;font-weight:600;font-size:15px;">
+          ✅ Thanks for reaching out! We'll get back to you within 24 hours.
+        </div>
+      {%- endif -%}
+      {%- if form.errors -%}
+        <div style="background:#fff0f0;border-radius:10px;padding:18px 20px;margin-bottom:20px;color:#c0392b;font-size:14px;">
+          ⚠️ {{ form.errors | default_errors }}
+        </div>
+      {%- endif -%}
+      <div class="grphx-form-group">
+        <label for="ContactFormName">Full Name</label>
+        <input type="text" id="ContactFormName" name="contact[name]" placeholder="Your name" value="{{ form.name }}" autocomplete="name" required />
+      </div>
+      <div class="grphx-form-group">
+        <label for="ContactFormEmail">Email Address</label>
+        <input type="email" id="ContactFormEmail" name="contact[email]" placeholder="your@email.com" value="{{ form.email }}" autocomplete="email" required />
+      </div>
+      <div class="grphx-form-group">
+        <label for="ContactFormPhone">Phone / WhatsApp (optional)</label>
+        <input type="tel" id="ContactFormPhone" name="contact[phone]" placeholder="+91 XXXXX XXXXX" />
+      </div>
+      <div class="grphx-form-group">
+        <label for="ContactFormBody">Message</label>
+        <textarea id="ContactFormBody" name="contact[body]" placeholder="Tell us about your order, sizing question, or anything else...">{{ form.body }}</textarea>
+      </div>
+      <button type="submit" class="grphx-form-submit">Send Message →</button>
+      <p class="grphx-form-note">We typically reply within 24 hours.</p>
+    {%- endform -%}
+  </div>
+
+</div>
+
+<!-- Stats Strip -->
+<div class="grphx-contact-strip">
+  <div class="grphx-stat">
+    <span class="grphx-stat-num">500+</span>
+    <div class="grphx-stat-label">Happy Customers</div>
+  </div>
+  <div class="grphx-stat">
+    <span class="grphx-stat-num">&lt; 24h</span>
+    <div class="grphx-stat-label">Response Time</div>
+  </div>
+  <div class="grphx-stat">
+    <span class="grphx-stat-num">COD</span>
+    <div class="grphx-stat-label">Available Across India</div>
+  </div>
+</div>
+
+{% schema %}
+{ "name": "Contact GRPHX", "settings": [] }
+{% endschema %}

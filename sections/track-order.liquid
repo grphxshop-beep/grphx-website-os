@@ -1,0 +1,215 @@
+
+<style>
+  .grphx-track-hero {
+    background: #0a0a0a;
+    color: #fff;
+    padding: 100px 32px;
+    text-align: center;
+    margin: 0 calc(-1 * (100vw - 100%) / 2);
+  }
+  .grphx-track-hero h2 {
+    font-size: clamp(42px, 6vw, 72px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin: 0 0 20px;
+    line-height: 1;
+    color: #fff;
+  }
+  .grphx-sub {
+    font-size: clamp(18px, 2.2vw, 24px);
+    color: #888;
+    margin: 0 auto 56px;
+    max-width: 560px;
+    line-height: 1.6;
+  }
+  .grphx-track-box { max-width: 720px; margin: 0 auto; }
+
+  /* Courier tabs */
+  .grphx-courier-tabs {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    justify-content: center;
+  }
+  .grphx-c-tab {
+    flex: 1;
+    max-width: 240px;
+    padding: 20px 24px;
+    border: 2px solid #2a2a2a;
+    border-radius: 14px;
+    background: #111;
+    color: #555;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .grphx-c-tab:hover { border-color: #555; color: #aaa; }
+  .grphx-c-tab.active { border-color: #fff; background: #fff; color: #000; }
+
+  /* Input */
+  .grphx-input-row {
+    display: flex;
+    border: 2px solid #2a2a2a;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #1a1a1a;
+    transition: border-color 0.25s;
+  }
+  .grphx-input-row:focus-within { border-color: #fff; }
+  .grphx-awb-field {
+    flex: 1;
+    padding: 28px 30px;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 24px;
+    color: #fff;
+    font-family: inherit;
+    letter-spacing: 1.5px;
+    min-width: 0;
+  }
+  .grphx-awb-field::placeholder { color: #3a3a3a; font-size: 20px; letter-spacing: 0.5px; }
+  .grphx-track-btn {
+    padding: 28px 44px;
+    background: #fff;
+    color: #000;
+    border: none;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 1px;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .grphx-track-btn:hover { background: #ddd; }
+
+  .grphx-hint {
+    margin: 20px 0 0;
+    font-size: 17px;
+    color: #444;
+    line-height: 1.5;
+  }
+
+  /* Help */
+  .grphx-help-strip {
+    background: #111;
+    border-top: 1px solid #1e1e1e;
+    padding: 70px 32px;
+    text-align: center;
+    margin: 70px calc(-1 * (100vw - 100%) / 2) 0;
+  }
+  .grphx-help-strip h3 {
+    font-size: clamp(26px, 3.5vw, 40px);
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 16px;
+  }
+  .grphx-help-strip p {
+    font-size: clamp(16px, 1.8vw, 20px);
+    color: #666;
+    margin: 0 0 32px;
+    line-height: 1.7;
+  }
+  .grphx-wa-btn {
+    display: inline-block;
+    background: #25d366;
+    color: #fff;
+    font-weight: 800;
+    font-size: 18px;
+    padding: 18px 44px;
+    border-radius: 50px;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+  }
+
+  @media (max-width: 600px) {
+    .grphx-courier-tabs { gap: 10px; }
+    .grphx-c-tab { font-size: 16px; padding: 16px 14px; }
+    .grphx-awb-field { font-size: 18px; padding: 22px 18px; }
+    .grphx-track-btn { padding: 22px 20px; font-size: 16px; }
+    .grphx-hint { font-size: 15px; }
+  }
+</style>
+
+<div class="grphx-track-hero">
+  <h2>Track Your Order</h2>
+  <p class="grphx-sub">Select your courier, enter your AWB number, and get live tracking instantly.</p>
+
+  <div class="grphx-track-box">
+    <div class="grphx-courier-tabs">
+      <button class="grphx-c-tab active" id="tab-dtdc" onclick="grphxSwitch('dtdc')">
+        🔵 DTDC
+      </button>
+      <button class="grphx-c-tab" id="tab-delhivery" onclick="grphxSwitch('delhivery')">
+        🔴 Delhivery
+      </button>
+    </div>
+
+    <div class="grphx-input-row">
+      <input
+        id="grphx-awb"
+        class="grphx-awb-field"
+        type="text"
+        placeholder="Enter AWB number..."
+        autocomplete="off"
+      />
+      <button class="grphx-track-btn" onclick="grphxTrack()">TRACK →</button>
+    </div>
+    <p class="grphx-hint" id="grphx-hint">Your AWB number is in your order confirmation SMS or email</p>
+  </div>
+</div>
+
+<div class="grphx-help-strip">
+  <h3>Can't find your Tracking ID?</h3>
+  <p>Orders are dispatched within 1–2 business days.<br>You'll receive your AWB via SMS & email after dispatch.</p>
+  <a href="https://wa.me/917836972877?text=Hi%20GRPHX%2C%20I%20need%20help%20tracking%20my%20order" class="grphx-wa-btn">
+    💬 WhatsApp Us for Help
+  </a>
+</div>
+
+<script>
+(function(){
+  var courier = 'dtdc';
+  var config = {
+    dtdc: {
+      placeholder: 'Enter DTDC AWB number...',
+      hint: 'Your DTDC AWB number is in your order confirmation SMS or email',
+      url: function(awb){ return 'https://www.dtdc.com/track-your-shipment/?awb=' + encodeURIComponent(awb); }
+    },
+    delhivery: {
+      placeholder: 'Enter Delhivery waybill number...',
+      hint: 'Your Delhivery waybill number is in your order confirmation SMS or email',
+      url: function(awb){ return 'https://www.delhivery.com/track-v2/package/' + encodeURIComponent(awb); }
+    }
+  };
+
+  window.grphxSwitch = function(c) {
+    courier = c;
+    ['dtdc','delhivery'].forEach(function(k){
+      document.getElementById('tab-'+k).classList.toggle('active', k === c);
+    });
+    document.getElementById('grphx-awb').placeholder = config[c].placeholder;
+    document.getElementById('grphx-awb').value = '';
+    document.getElementById('grphx-hint').innerText = config[c].hint;
+    document.getElementById('grphx-awb').focus();
+  };
+
+  window.grphxTrack = function() {
+    var awb = document.getElementById('grphx-awb').value.trim();
+    if (!awb) { alert('Please enter your AWB number'); return; }
+    window.open(config[courier].url(awb), '_blank');
+  };
+
+  document.getElementById('grphx-awb').addEventListener('keypress', function(e){
+    if (e.key === 'Enter') grphxTrack();
+  });
+})();
+</script>
+
+{% schema %}
+{ "name": "Track Order", "settings": [] }
+{% endschema %}

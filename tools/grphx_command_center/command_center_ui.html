@@ -1,0 +1,2712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRPHX STUDIO OS — AI Agents Command Center</title>
+<style>
+  :root {
+    --bg: #080808;
+    --sidebar: #0e0e0e;
+    --panel: #121212;
+    --panel-2: #181818;
+    --border: #242424;
+    --border-strong: #3a3a3a;
+    --ink: #f5f5f3;
+    --muted: #8a8a86;
+    --red: #ff453a;
+    --red-bg: rgba(255, 69, 58, 0.14);
+    --amber: #ffd60a;
+    --amber-bg: rgba(255, 214, 10, 0.13);
+    --green: #32d74b;
+    --green-bg: rgba(50, 215, 75, 0.12);
+    --purple: #bf5af2;
+    --purple-bg: rgba(191, 90, 242, 0.13);
+    --blue: #64d2ff;
+    --blue-bg: rgba(100, 210, 255, 0.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .shell { display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sb-brand {
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sb-brand h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .sb-brand p {
+    margin: 6px 0 0;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sb-section {
+    padding: 16px 14px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #666;
+    text-transform: uppercase;
+  }
+  .nav-list { padding: 0 10px; display: flex; flex-direction: column; gap: 4px; }
+  .nav-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 9px 11px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #b5b5b0;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: left;
+    transition: all .15s;
+  }
+  .nav-btn > span:first-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-btn:hover { background: var(--panel); color: var(--ink); }
+  .nav-btn.active {
+    background: var(--ink);
+    color: #080808;
+    border-color: var(--ink);
+  }
+  .nav-pill {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    border: 1px solid var(--border-strong);
+    color: var(--muted);
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .nav-btn.active .nav-pill { border-color: #080808; color: #080808; }
+  .nav-pill.red { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+  .nav-pill.amber { border-color: var(--amber); color: var(--amber); background: var(--amber-bg); }
+  .nav-pill.green { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+
+  .sb-footer {
+    margin-top: auto;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    margin-right: 6px;
+  }
+  .sb-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Main Area */
+  .main { flex: 1; min-width: 0; padding: 24px 26px 64px; max-width: 1380px; }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 22px;
+  }
+  .topbar-title h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .topbar-title p {
+    margin: 5px 0 0;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    height: 36px;
+    padding: 0 13px;
+    border: 1px solid var(--border-strong);
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .15s;
+  }
+  .btn:hover { border-color: var(--ink); background: #1e1e1e; }
+  .btn.primary { background: var(--ink); color: #080808; border-color: var(--ink); }
+  .btn.primary:hover { opacity: .88; }
+  .btn.sm { height: 28px; padding: 0 9px; font-size: 10px; }
+  .btn.green { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+  .btn.green:hover { background: var(--green); color: #080808; }
+  .btn:disabled { opacity: .45; cursor: wait; }
+
+  /* KPIs & Cards */
+  .kpis, .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .kpi-grid, .kpis.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .kpis.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 1100px) { .kpis, .kpi-grid, .kpis.cols-4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 820px) {
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; }
+    .nav-list { flex-direction: row; flex-wrap: wrap; padding-bottom: 12px; }
+    .nav-btn { width: auto; }
+    .main { padding: 18px 14px 48px; }
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 16px;
+  }
+  .kpi.clickable { cursor: pointer; transition: border-color .15s; }
+  .kpi.clickable:hover { border-color: var(--ink); }
+  .kpi.alert { border-color: rgba(255, 69, 58, .55); }
+  .kpi.warn { border-color: rgba(255, 214, 10, .45); }
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .kpi-val {
+    font-size: 27px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+  }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .c-red { color: var(--red); }
+  .c-amber { color: var(--amber); }
+  .c-green { color: var(--green); }
+  .c-blue { color: var(--blue); }
+
+  /* Split Bar */
+  .split-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .split-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .split-bar {
+    height: 10px;
+    background: var(--panel-2);
+    display: flex;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+  }
+  .split-prepaid { background: var(--ink); height: 100%; }
+  .split-cod { background: var(--amber); height: 100%; }
+
+  /* Agent Overview Grid */
+  .agent-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 8px;
+  }
+  @media (max-width: 900px) { .agent-grid { grid-template-columns: 1fr; } }
+  .agent-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .agent-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  .agent-card-head h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .agent-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .am-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .am-val { font-size: 18px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .agent-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Controls & Tables */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab {
+    padding: 6px 11px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .tab.active { background: var(--ink); color: #080808; border-color: var(--ink); }
+  .ctrl-right { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .ctrl-group { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .ctrl-group select, .search-input {
+    height: 30px;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    padding: 0 9px;
+    font-size: 12px;
+    outline: none;
+  }
+  .search-input { width: 195px; }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 22px 0 10px;
+  }
+  .section-head h3 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .section-head span { font-size: 11px; color: var(--muted); }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    background: var(--panel);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .prod-name { font-weight: 700; }
+  .prod-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .chip .sz { color: var(--muted); font-weight: 600; }
+  .chip.zero { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+  .chip.zero .sz { color: var(--red); }
+  .chip.low { border-color: var(--amber); background: var(--amber-bg); color: var(--amber); }
+  .chip.low .sz { color: var(--amber); }
+  .chip.order { border-color: var(--ink); background: var(--ink); color: #080808; }
+  .chip.order .sz { color: #444; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 7px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+  .badge.red { color: var(--red); border-color: var(--red); background: var(--red-bg); }
+  .badge.amber { color: var(--amber); border-color: var(--amber); background: var(--amber-bg); }
+  .badge.green { color: var(--green); border-color: var(--green); background: var(--green-bg); }
+  .badge.purple { color: var(--purple); border-color: var(--purple); background: var(--purple-bg); }
+  .badge.blue { color: var(--blue); border-color: var(--blue); background: var(--blue-bg); }
+  .badge.muted { color: var(--muted); border-color: var(--border-strong); background: var(--bg); }
+
+  .err-banner {
+    padding: 10px 14px;
+    border: 1px solid var(--red);
+    background: var(--red-bg);
+    color: var(--red);
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .empty { padding: 26px; text-align: center; color: var(--muted); font-size: 13px; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--ink);
+    color: #080808;
+    padding: 11px 16px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: none;
+    z-index: 999;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <h1>GRPHX™ OS</h1>
+      <p>Autonomous Brand Agents</p>
+    </div>
+
+    <div class="sb-section">Command</div>
+    <div class="nav-list" id="navList">
+      <button class="nav-btn active" data-view="overview">
+        <span>00 / Overview</span>
+        <span class="nav-pill green">LIVE</span>
+      </button>
+    </div>
+
+    <div class="sb-section">Active Agents</div>
+    <div class="nav-list" id="agentNavList">
+      <button class="nav-btn" data-view="inventory">
+        <span>01 / Inventory Agent</span>
+        <span class="nav-pill" id="navInvPill">—</span>
+      </button>
+      <button class="nav-btn" data-view="carts">
+        <span>02 / Cart Recovery</span>
+        <span class="nav-pill" id="navCartPill">—</span>
+      </button>
+      <button class="nav-btn" data-view="orders">
+        <span>03 / Order &amp; COD</span>
+        <span class="nav-pill" id="navOrdPill">—</span>
+      </button>
+      <button class="nav-btn" data-view="meta">
+        <span>04 / Meta &amp; Social</span>
+        <span class="nav-pill" id="navMetaPill">—</span>
+      </button>
+      <button class="nav-btn" data-view="competitors">
+        <span>05 / Competitor Radar</span>
+        <span class="nav-pill" id="navCompPill">—</span>
+      </button>
+      <button class="nav-btn" data-view="video_studio">
+        <span>06 / Video AI Studio</span>
+        <span class="nav-pill" id="navVidPill">—</span>
+      </button>
+      <button class="nav-btn" data-view="decisions">
+        <span>07 / Decision Engine</span>
+        <span class="nav-pill" id="navDecPill">—</span>
+      </button>
+      <button class="nav-btn" data-view="cro">
+        <span>08 / Storefront CRO</span>
+        <span class="nav-pill" id="navCroPill">—</span>
+      </button>
+      <button class="nav-btn" data-view="finance">
+        <span>09 / Accounts &amp; P&amp;L</span>
+        <span class="nav-pill" id="navFinPill">—</span>
+      </button>
+      <button class="nav-btn" data-view="creators">
+        <span>10 / Creator Seeding</span>
+        <span class="nav-pill" id="navCrPill">—</span>
+      </button>
+      <button class="nav-btn" data-view="autopilot">
+        <span>11 / Autopilot &amp; WA</span>
+        <span class="nav-pill" id="navApPill">—</span>
+      </button>
+      <button class="nav-btn" data-view="ndr">
+        <span>12 / NDR &amp; RTO Shield</span>
+        <span class="nav-pill" id="navNdrPill">—</span>
+      </button>
+      <button class="nav-btn" data-view="integrations">
+        <span>13 / API Keys &amp; Setup</span>
+        <span class="nav-pill" id="navKeyPill">SETUP</span>
+      </button>
+      <button class="nav-btn" data-view="trends">
+        <span>14 / Trends &amp; Reels AI</span>
+        <span class="nav-pill" id="navTrendPill">2027</span>
+      </button>
+      <button class="nav-btn" data-view="ig_dm">
+        <span>15 / IG DM Closer</span>
+        <span class="nav-pill" id="navIgDmPill">DM</span>
+      </button>
+      <button class="nav-btn" data-view="vip_drop">
+        <span>16 / VIP Drop Blast</span>
+        <span class="nav-pill" id="navVipPill">01.01</span>
+      </button>
+    </div>
+
+    <div class="sb-footer">
+      <div class="sb-stat">
+        <span><span class="status-dot"></span>Auto-Sync</span>
+        <strong class="mono" id="autoSyncLbl">EVERY 2H</strong>
+      </div>
+      <div class="sb-stat">
+        <span>Next Refresh</span>
+        <strong class="mono" id="nextSyncCountdown">—</strong>
+      </div>
+      <div class="sb-stat">
+        <span>WhatsApp API</span>
+        <strong class="mono" id="sbWaStatus">—</strong>
+      </div>
+      <div class="sb-stat">
+        <span>Last Sync</span>
+        <span class="mono" id="sbLastSync">—</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2 id="viewHeading">00 / STUDIO OVERVIEW</h2>
+        <p id="viewSub">GRPHX-3.MYSHOPIFY.COM · ALL 4 AUTONOMOUS AGENTS</p>
+      </div>
+      <div class="actions" id="topActions"></div>
+    </header>
+
+    <div id="errSlot"></div>
+    <div id="viewRoot"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.__INITIAL_STATE__ = __INITIAL_STATE_JSON__;
+
+(function () {
+  var SIZE_WEIGHTS = { XS: 0.08, S: 0.15, M: 0.30, L: 0.35, XL: 0.20, '2XL': 0.08, XXL: 0.08, '3XL': 0.04, 'ONE SIZE': 1, 'ONE SIZE (F)': 1, F: 1 };
+  var SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', 'XXL', '3XL', 'ONE SIZE', 'ONE SIZE (F)', 'F'];
+
+  var STATE = window.__INITIAL_STATE__ || {};
+  var activeView = 'overview';
+  var invTab = 'all';
+  var invThresh = 2;
+  var invBatch = 20;
+  var invQuery = '';
+  var cartTab = 'all';
+  var ordTab = 'all';
+  var crTab = 'all';
+  var crQuery = '';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function inr(n) {
+    return '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN');
+  }
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window.__t);
+    window.__t = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+  function sortSizes(keys) {
+    return keys.slice().sort(function (a, b) {
+      var ia = SIZE_ORDER.indexOf(a.toUpperCase());
+      var ib = SIZE_ORDER.indexOf(b.toUpperCase());
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+  }
+
+  function computeReorder(invData, row, thresh, batch) {
+    var sizes = sortSizes(Object.keys(row.sizes || {}));
+    if (!sizes.length) return { map: {}, total: 0 };
+    var baseSum = 0, baseW = {};
+    sizes.forEach(function (s) { baseW[s] = SIZE_WEIGHTS[s.toUpperCase()] || 0.20; baseSum += baseW[s]; });
+    var sales90Map = (invData.sales_90_sizes && invData.sales_90_sizes[row.handle]) || {};
+    var abMap = (invData.abandoned_sizes && invData.abandoned_sizes[row.handle]) || {};
+    var histTotal = 0, hist = {};
+    sizes.forEach(function (s) { hist[s] = (sales90Map[s] || 0) + 0.5 * (abMap[s] || 0); histTotal += hist[s]; });
+    var share = {};
+    var alpha = histTotal >= 8 ? Math.min(0.75, histTotal / 24) : (histTotal > 0 ? 0.25 : 0);
+    sizes.forEach(function (s) {
+      var bShare = baseW[s] / (baseSum || 1);
+      var hShare = histTotal > 0 ? hist[s] / histTotal : bShare;
+      share[s] = alpha * hShare + (1 - alpha) * bShare;
+    });
+    var anyLow = sizes.some(function (s) { return (row.sizes[s] || 0) < thresh; });
+    var effBatch = sizes.length === 1 ? Math.max(5, Math.round(batch / 2)) : batch;
+    var velTarget = Math.ceil(Math.max((row.sold_30 || 0) / 30, ((row.sold_90 || 0) / 90) * 0.9) * 45);
+    var totalTarget = Math.max(velTarget, anyLow ? effBatch : 0);
+    var map = {}, total = 0;
+    sizes.forEach(function (s) {
+      var cur = Math.max(0, row.sizes[s] || 0);
+      var tS = Math.max(cur < thresh ? Math.max(2, thresh) : 0, Math.round(totalTarget * share[s]));
+      var need = Math.max(0, tS - cur);
+      map[s] = need;
+      total += need;
+    });
+    return { map: map, total: total };
+  }
+
+  function updateSidebarMeta() {
+    var inv = STATE.inventory || {};
+    var invSum = inv.summary || {};
+    var carts = STATE.carts || {};
+    var cartSum = carts.summary || {};
+    var ord = STATE.orders || {};
+    var ordSum = ord.summary || {};
+    var meta = STATE.meta || {};
+    var wa = meta.whatsapp || {};
+
+    var invPill = document.getElementById('navInvPill');
+    var lowCnt = invSum.low_ready_count || 0;
+    invPill.textContent = lowCnt ? lowCnt + ' LOW' : 'OK';
+    invPill.className = 'nav-pill ' + (lowCnt ? 'red' : 'green');
+
+    var cartPill = document.getElementById('navCartPill');
+    var actCarts = cartSum.active_48h_count || 0;
+    cartPill.textContent = actCarts + ' LIVE';
+    cartPill.className = 'nav-pill ' + (actCarts ? 'amber' : '');
+
+    var ordPill = document.getElementById('navOrdPill');
+    var callCnt = ordSum.cod_call_flag || 0;
+    ordPill.textContent = callCnt ? callCnt + ' CALL' : (ordSum.total_orders || 0) + ' ORD';
+    ordPill.className = 'nav-pill ' + (callCnt ? 'red' : 'green');
+
+    var metaPill = document.getElementById('navMetaPill');
+    metaPill.textContent = inr((meta.today || {}).spend || 0);
+    metaPill.className = 'nav-pill';
+
+    var comp = STATE.competitors || {};
+    var compPill = document.getElementById('navCompPill');
+    if (compPill) {
+      var outs = (comp.reel_outliers || []).length;
+      compPill.textContent = outs + ' VIRAL';
+      compPill.className = 'nav-pill ' + (outs ? 'green' : '');
+    }
+
+    var vid = STATE.video_studio || {};
+    var vidPill = document.getElementById('navVidPill');
+    if (vidPill) {
+      vidPill.textContent = vid.ssd_mounted ? 'SSD ON' : 'CLOUD';
+      vidPill.className = 'nav-pill ' + (vid.ssd_mounted ? 'green' : 'amber');
+    }
+
+    var dec = STATE.decisions || {};
+    var decPill = document.getElementById('navDecPill');
+    if (decPill) {
+      var p0Cnt = (dec.decisions || []).filter(function (d) { return d.priority === 'P0'; }).length;
+      decPill.textContent = p0Cnt > 0 ? (p0Cnt + ' P0') : ((dec.health_score || 100) + '/100');
+      decPill.className = 'nav-pill ' + (p0Cnt > 0 ? 'red' : 'green');
+    }
+
+    var cro = STATE.cro || {};
+    var croPill = document.getElementById('navCroPill');
+    if (croPill) {
+      var sc = cro.cro_score || 0;
+      croPill.textContent = sc ? (sc + '/100') : 'AUDIT';
+      croPill.className = 'nav-pill ' + (sc >= 75 ? 'green' : (sc >= 50 ? 'amber' : 'red'));
+    }
+
+    var fin = STATE.finance || {};
+    var finPill = document.getElementById('navFinPill');
+    if (finPill) {
+      var rw = fin.ad_runway_days;
+      finPill.textContent = rw != null ? (rw + 'D RUN') : 'P&L';
+      finPill.className = 'nav-pill ' + (rw >= 10 ? 'green' : (rw >= 5 ? 'amber' : 'red'));
+    }
+
+    var crSum = (STATE.creators || {}).summary || {};
+    var crPill = document.getElementById('navCrPill');
+    if (crPill) {
+      crPill.textContent = (crSum.total || 0) + ' CRM';
+      crPill.className = 'nav-pill ' + ((crSum.total || 0) > 0 ? 'green' : 'amber');
+    }
+
+    var ap = STATE.autopilot || {};
+    var apPill = document.getElementById('navApPill');
+    if (apPill) {
+      var actA = ap.active_launchagents || 0;
+      var totA = ap.total_launchagents || 7;
+      apPill.textContent = actA + '/' + totA + ' ON';
+      apPill.className = 'nav-pill ' + (actA === totA ? 'green' : 'amber');
+    }
+
+    var ndrSum = (STATE.ndr || {}).summary || {};
+    var ndrPill = document.getElementById('navNdrPill');
+    if (ndrPill) {
+      var fk = ndrSum.fake_attempts_detected || 0;
+      var pend = ndrSum.awaiting_customer_reply || 0;
+      ndrPill.textContent = fk ? (fk + ' FAKE') : (pend ? (pend + ' NDR') : '0 NDR');
+      ndrPill.className = 'nav-pill ' + (fk ? 'red' : (pend ? 'amber' : 'green'));
+    }
+
+    var intg = STATE.integrations || {};
+    var keyPill = document.getElementById('navKeyPill');
+    if (keyPill) {
+      var dlvOk = (intg.delhivery || {}).token_set;
+      keyPill.textContent = dlvOk ? 'ALL SET' : '1 LEFT';
+      keyPill.className = 'nav-pill ' + (dlvOk ? 'green' : 'amber');
+    }
+
+    var tr = STATE.trends || {};
+    var trPill = document.getElementById('navTrendPill');
+    if (trPill) {
+      var rCnt = (tr.viral_reel_formats || []).length;
+      trPill.textContent = rCnt ? (rCnt + ' REELS') : '2027';
+      trPill.className = 'nav-pill ' + (rCnt ? 'green' : 'amber');
+    }
+
+    var igd = STATE.ig_dm || {};
+    var igPill = document.getElementById('navIgDmPill');
+    if (igPill) {
+      var igMode = ((igd.meta_status || {}).mode || '');
+      var igLogged = ((igd.summary || {}).total_logged || 0);
+      if (igMode === 'LIVE_24X7_AUTO') {
+        igPill.textContent = 'LIVE 24/7';
+        igPill.className = 'nav-pill green';
+      } else {
+        igPill.textContent = igLogged ? (igLogged + ' LOGGED') : 'READY';
+        igPill.className = 'nav-pill amber';
+      }
+    }
+
+    var vp = STATE.vip_drop || {};
+    var vpPill = document.getElementById('navVipPill');
+    if (vpPill) {
+      var vCnt = ((vp.summary || {}).total_vips || 0);
+      vpPill.textContent = vCnt ? (vCnt + ' VIPS') : '01.01';
+      vpPill.className = 'nav-pill ' + (vCnt ? 'green' : 'amber');
+    }
+
+    document.getElementById('autoSyncLbl').textContent = 'EVERY ' + (STATE.auto_sync_hours || 2) + 'H';
+    document.getElementById('sbWaStatus').textContent = wa.status || '—';
+    document.getElementById('sbLastSync').textContent = (STATE.last_full_sync || '—').replace('2026-', '');
+    updateCountdown();
+  }
+
+  function updateCountdown() {
+    var el = document.getElementById('nextSyncCountdown');
+    if (!el) return;
+    var nextEp = Number(STATE.next_auto_sync_epoch || 0);
+    if (!nextEp) { el.textContent = 'STANDBY'; return; }
+    var diff = Math.max(0, nextEp - Math.floor(Date.now() / 1000));
+    var h = Math.floor(diff / 3600);
+    var m = Math.floor((diff % 3600) / 60);
+    el.textContent = h > 0 ? (h + 'h ' + m + 'm') : (m + 'm');
+  }
+  setInterval(updateCountdown, 30000);
+
+  function triggerSync(target, btn) {
+    if (location.protocol === 'file:') {
+      showToast('Open http://127.0.0.1:8790 for live 1-click sync');
+      return;
+    }
+    var orig = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'SYNCING...'; }
+    fetch('/api/sync/' + target, { method: 'POST' })
+      .then(function (r) { return r.json(); })
+      .then(function (fresh) {
+        STATE = fresh;
+        render();
+        showToast('Synced ' + target.toUpperCase() + ' live');
+      })
+      .catch(function () { showToast('Sync failed — check local server'); })
+      .finally(function () { if (btn) { btn.disabled = false; btn.textContent = orig; } });
+  }
+
+  function confirmCodOrder(orderId, orderName, btn) {
+    if (location.protocol === 'file:') {
+      showToast('Open http://127.0.0.1:8790 to update COD status');
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = 'SAVING...'; }
+    fetch('/api/orders/confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order_id: orderId, order_name: orderName })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (fresh) {
+        STATE = fresh;
+        render();
+        showToast('Marked ' + orderName + ' COD CONFIRMED');
+      })
+      .catch(function () { showToast('Update failed'); });
+  }
+
+  function updateCreatorStatus(handle, status) {
+    if (location.protocol === 'file:') {
+      showToast('Open http://127.0.0.1:8790 to update creator status');
+      return;
+    }
+    fetch('/api/creators/status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ handle: handle, status: status })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (fresh) {
+        STATE = fresh;
+        render();
+        showToast(handle + ' → ' + status.toUpperCase());
+      })
+      .catch(function () { showToast('Status update failed'); });
+  }
+
+  function switchView(view) {
+    activeView = view;
+    document.querySelectorAll('.nav-btn').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.view === view);
+    });
+    render();
+  }
+
+  function renderOverview() {
+    var invSum = (STATE.inventory || {}).summary || {};
+    var cartSum = (STATE.carts || {}).summary || {};
+    var ordSum = (STATE.orders || {}).summary || {};
+    var meta = STATE.meta || {};
+    var mToday = meta.today || {};
+    var m7 = meta.last_7d || {};
+    var ig = meta.instagram || {};
+    var wa = meta.whatsapp || {};
+    var dec = STATE.decisions || {};
+    var cro = STATE.cro || {};
+    var fin = STATE.finance || {};
+    var finInv = fin.inventory_valuation || {};
+    var crSum = (STATE.creators || {}).summary || {};
+    var ap = STATE.autopilot || {};
+    var p0DecCnt = (dec.decisions || []).filter(function (d) { return d.priority === 'P0'; }).length;
+
+    var html = '' +
+      '<div class="kpis">' +
+        '<div class="kpi clickable ' + ((invSum.soldout_ready_count || 0) ? 'alert' : '') + '" data-jump="inventory">' +
+          '<div class="kpi-label">Ready-to-Ship Stock</div>' +
+          '<div class="kpi-val">' + (invSum.ready_units || 0) + '</div>' +
+          '<div class="kpi-sub"><span class="' + ((invSum.low_ready_count || 0) ? 'c-red' : 'c-green') + '">' + (invSum.low_ready_count || 0) + ' alerts (&lt;2)</span> · MRP ' + inr(finInv.retail_value_inr || 0) + '</div>' +
+        '</div>' +
+        '<div class="kpi clickable" data-jump="finance">' +
+          '<div class="kpi-label">Ad Runway &amp; Today DMs</div>' +
+          '<div class="kpi-val">' + (fin.today_dms || 0) + ' <span style="font-size:14px;color:var(--green)">DMs</span></div>' +
+          '<div class="kpi-sub">' + (fin.today_dms ? inr(fin.today_cost_per_dm_inr) + '/DM · ' : '') + 'Runway: ' + (fin.ad_runway_days != null ? fin.ad_runway_days + 'd' : '—') + '</div>' +
+        '</div>' +
+        '<div class="kpi clickable ' + ((ordSum.cod_call_flag || 0) ? 'alert' : '') + '" data-jump="orders">' +
+          '<div class="kpi-label">Orders (Prepaid / COD)</div>' +
+          '<div class="kpi-val">' + (ordSum.prepaid_count || 0) + ' / ' + (ordSum.cod_count || 0) + '</div>' +
+          '<div class="kpi-sub">' + (ordSum.prepaid_pct || 0) + '% Prepaid · ' + (ordSum.cod_call_flag || 0) + ' COD call flags</div>' +
+        '</div>' +
+        '<div class="kpi clickable" data-jump="meta">' +
+          '<div class="kpi-label">Meta Spend (Today / 7d)</div>' +
+          '<div class="kpi-val">' + inr(mToday.spend) + '</div>' +
+          '<div class="kpi-sub">7d: ' + inr(m7.spend) + ' · Bal ' + inr(fin.meta_balance_inr || 0) + '</div>' +
+        '</div>' +
+        '<div class="kpi clickable" data-jump="autopilot">' +
+          '<div class="kpi-label">Autopilot &amp; Creators</div>' +
+          '<div class="kpi-val c-green">' + (ap.active_launchagents || 0) + '/' + (ap.total_launchagents || 4) + ' <span style="font-size:13px;color:var(--muted)">ON</span></div>' +
+          '<div class="kpi-sub">' + (crSum.total || 0) + ' Real Creators · WA ' + esc(wa.status || '—') + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="agent-grid">' +
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>01 / Inventory Agent</h3><span class="badge ' + ((invSum.low_ready_count || 0) ? 'red' : 'green') + '">' + (invSum.low_ready_count || 0) + ' Alerts (&lt;2)</span></div>' +
+          '<div class="agent-metrics">' +
+            '<div><div class="am-lbl">Ready Units</div><div class="am-val">' + (invSum.ready_units || 0) + '</div></div>' +
+            '<div><div class="am-lbl">Sold Out (0)</div><div class="am-val c-red">' + (invSum.soldout_ready_count || 0) + '</div></div>' +
+            '<div><div class="am-lbl">Last Piece (1)</div><div class="am-val c-amber">' + (invSum.lastpiece_ready_count || 0) + '</div></div>' +
+          '</div>' +
+          '<div class="agent-foot"><span>Daily 9:00 AM IST Autopilot · S/M/L/XL PO Calculator</span><button class="btn sm primary" data-jump="inventory">Open Agent &rarr;</button></div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>02 / Cart Recovery Agent</h3><span class="badge green">HOURLY AUTOPILOT</span></div>' +
+          '<div class="agent-metrics">' +
+            '<div><div class="am-lbl">Active (48h)</div><div class="am-val">' + (cartSum.active_48h_count || 0) + '</div></div>' +
+            '<div><div class="am-lbl">WA Sent</div><div class="am-val">' + (cartSum.touches_sent || 0) + '</div></div>' +
+            '<div><div class="am-lbl">Recovered</div><div class="am-val c-green">' + inr(cartSum.recovered_inr) + '</div></div>' +
+          '</div>' +
+          '<div class="agent-foot"><span>WhatsApp +91 95992 22877 · Direct Checkout Link</span><button class="btn sm primary" data-jump="carts">Open Agent &rarr;</button></div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>03 / Order &amp; COD Shield Agent</h3><span class="badge ' + ((ordSum.cod_call_flag || 0) ? 'red' : 'green') + '">' + ((ordSum.cod_call_flag || 0) ? ordSum.cod_call_flag + ' CALL NEEDED' : '30-MIN AUTOPILOT') + '</span></div>' +
+          '<div class="agent-metrics">' +
+            '<div><div class="am-lbl">Prepaid</div><div class="am-val">' + (ordSum.prepaid_count || 0) + ' <span style="font-size:12px;color:var(--muted)">(' + (ordSum.prepaid_pct || 0) + '%)</span></div></div>' +
+            '<div><div class="am-lbl">COD Orders</div><div class="am-val c-amber">' + (ordSum.cod_count || 0) + ' <span style="font-size:12px;color:var(--muted)">(' + (ordSum.cod_pct || 0) + '%)</span></div></div>' +
+            '<div><div class="am-lbl">COD Confirmed</div><div class="am-val c-green">' + (ordSum.cod_confirmed || 0) + '</div></div>' +
+          '</div>' +
+          '<div class="agent-foot"><span>UTILITY Confirmation + Tracking + Day+5 Mask UGC</span><button class="btn sm primary" data-jump="orders">Open Agent &rarr;</button></div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>04 / Meta Ads &amp; Social Agent</h3><span class="badge blue">LIVE GRAPH API</span></div>' +
+          '<div class="agent-metrics">' +
+            '<div><div class="am-lbl">7d Spend</div><div class="am-val">' + inr(m7.spend) + '</div></div>' +
+            '<div><div class="am-lbl">7d CTR / CPC</div><div class="am-val" style="font-size:15px">' + (m7.ctr || 0) + '% · ' + inr(m7.cpc) + '</div></div>' +
+            '<div><div class="am-lbl">Today IG DMs</div><div class="am-val c-green">' + (mToday.dm_conversations || fin.today_dms || 0) + '</div></div>' +
+          '</div>' +
+          '<div class="agent-foot"><span>' + esc((meta.primary_account || {}).available_funds || '—') + '</span><button class="btn sm primary" data-jump="meta">Open Agent &rarr;</button></div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>05 / Competitor Outlier Radar</h3><span class="badge purple">APIFY LIVE RADAR</span></div>' +
+          '<div class="agent-metrics">' +
+            '<div><div class="am-lbl">Peers Tracked</div><div class="am-val">' + (((STATE.competitors || {}).watchlist || []).length) + '</div></div>' +
+            '<div><div class="am-lbl">Viral Outliers</div><div class="am-val c-green">' + (((STATE.competitors || {}).reel_outliers || []).length) + '</div></div>' +
+            '<div><div class="am-lbl">Top Outlier</div><div class="am-val">' + ((((STATE.competitors || {}).reel_outliers || [])[0] || {}).outlier_score || '—') + 'x</div></div>' +
+          '</div>' +
+          '<div class="agent-foot"><span>Global + India Streetwear · Meta Ad Library &amp; IG Reels</span><button class="btn sm primary" data-jump="competitors">Open Radar &rarr;</button></div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>06 / Video AI Studio v2.0</h3><span class="badge green">WAN 2.2 + SAGEATTN</span></div>' +
+          '<div class="agent-metrics">' +
+            '<div><div class="am-lbl">Workflows</div><div class="am-val">' + (((STATE.video_studio || {}).workflows || []).length) + '</div></div>' +
+            '<div><div class="am-lbl">GRPHX_AI SSD</div><div class="am-val ' + ((STATE.video_studio || {}).ssd_mounted ? 'c-green' : 'c-amber') + '">' + ((STATE.video_studio || {}).ssd_mounted ? 'MOUNTED' : 'UNPLUGGED') + '</div></div>' +
+            '<div><div class="am-lbl">Serverless</div><div class="am-val">L40S</div></div>' +
+          '</div>' +
+          '<div class="agent-foot"><span>Wan2.2-Animate · First+Last Lock · Modal ₹0 Idle</span><button class="btn sm primary" data-jump="video_studio">Open Studio &rarr;</button></div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>07 / Decision Engine</h3><span class="badge ' + (p0DecCnt ? 'red' : 'green') + '">' + (p0DecCnt ? p0DecCnt + ' P0 ALERT' : 'NOMINAL') + '</span></div>' +
+          '<div class="agent-metrics">' +
+            '<div><div class="am-lbl">Health Score</div><div class="am-val">' + (dec.health_score || 0) + '/100</div></div>' +
+            '<div><div class="am-lbl">Decisions</div><div class="am-val">' + ((dec.decisions || []).length) + '</div></div>' +
+            '<div><div class="am-lbl">Guardrails</div><div class="am-val c-green">' + ((dec.guardrails || []).length) + '</div></div>' +
+          '</div>' +
+          '<div class="agent-foot"><span>Deterministic Cross-Agent Rules · ₹0 Cost</span><button class="btn sm primary" data-jump="decisions">Open Engine &rarr;</button></div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>08 / Storefront CRO</h3><span class="badge ' + ((cro.cro_score || 0) >= 75 ? 'green' : 'amber') + '">' + (cro.cro_score || 0) + '/100</span></div>' +
+          '<div class="agent-metrics">' +
+            '<div><div class="am-lbl">CRO Score</div><div class="am-val c-green">' + (cro.cro_score || 0) + '</div></div>' +
+            '<div><div class="am-lbl">Theme Checks</div><div class="am-val c-green">5/5</div></div>' +
+            '<div><div class="am-lbl">Monthly Unlock</div><div class="am-val">' + inr(((cro.funnel || {}).projected_monthly_unlock_inr || 0)) + '</div></div>' +
+          '</div>' +
+          '<div class="agent-foot"><span>www.grphx.in Mobile Speed · Liquid Theme Audit</span><button class="btn sm primary" data-jump="cro">Open CRO &rarr;</button></div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>09 / Accounts &amp; Net Profit P&amp;L</h3><span class="badge amber">' + (fin.ad_runway_days != null ? fin.ad_runway_days + 'D RUNWAY' : 'LIVE P&amp;L') + '</span></div>' +
+          '<div class="agent-metrics">' +
+            '<div><div class="am-lbl">30d Sales</div><div class="am-val">' + inr((fin.window_30d || {}).gross_rev || 0) + '</div></div>' +
+            '<div><div class="am-lbl">30d Net Profit</div><div class="am-val ' + (((fin.window_30d || {}).net_profit || (fin.window_30d || {}).cm3 || 0) >= 0 ? 'c-green' : 'c-red') + '">' + inr((fin.window_30d || {}).net_profit != null ? (fin.window_30d || {}).net_profit : ((fin.window_30d || {}).cm3 || 0)) + '</div></div>' +
+            '<div><div class="am-lbl">Stock MRP</div><div class="am-val c-green">' + inr(finInv.retail_value_inr || 0) + '</div></div>' +
+          '</div>' +
+          '<div class="agent-foot"><span>Sales − Ads − RTO − Other Expenses · Expense Ledger</span><button class="btn sm primary" data-jump="finance">Open Accounts &rarr;</button></div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>10 / Creator Seeding CRM</h3><span class="badge green">' + (crSum.total || 0) + ' CREATORS</span></div>' +
+          '<div class="agent-metrics">' +
+            '<div><div class="am-lbl">Zero-Budget</div><div class="am-val c-green">' + (crSum.barter_count || 0) + '</div></div>' +
+            '<div><div class="am-lbl">Human Hw</div><div class="am-val">' + (crSum.human_hardware_count || 0) + '</div></div>' +
+            '<div><div class="am-lbl">DMs Sent</div><div class="am-val c-blue">' + (crSum.outreach_sent || 0) + '</div></div>' +
+          '</div>' +
+          '<div class="agent-foot"><span>1-Click Luxury DM Copy · Live Status Tracker</span><button class="btn sm primary" data-jump="creators">Open CRM &rarr;</button></div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>11 / Autopilot &amp; WA Concierge</h3><span class="badge green">' + (ap.active_launchagents || 0) + '/' + (ap.total_launchagents || 7) + ' ACTIVE</span></div>' +
+          '<div class="agent-metrics">' +
+            '<div><div class="am-lbl">LaunchAgents</div><div class="am-val c-green">' + (ap.active_launchagents || 0) + ' ON</div></div>' +
+            '<div><div class="am-lbl">WA Inbox</div><div class="am-val">' + (ap.wa_inbox_count || 0) + '</div></div>' +
+            '<div><div class="am-lbl">Quiet Guard</div><div class="am-val">10P–9A</div></div>' +
+          '</div>' +
+          '<div class="agent-foot"><span>macOS Reboot-Safe Schedulers · 2-Way WA Auto-COD</span><button class="btn sm primary" data-jump="autopilot">Open Autopilot &rarr;</button></div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>12 / Daily Delivery &amp; NDR Shield</h3><span class="badge ' + ((((STATE.ndr || {}).summary || {}).fake_attempts_detected || 0) ? 'red' : 'green') + '">' + ((((STATE.ndr || {}).summary || {}).fake_attempts_detected || 0) ? (((STATE.ndr || {}).summary || {}).fake_attempts_detected + ' FAKE NDR') : 'DELHIVERY LIVE') + '</span></div>' +
+          '<div class="agent-metrics">' +
+            '<div><div class="am-lbl">Attempts Today</div><div class="am-val">' + (((((STATE.ndr || {}).daily_report || {}).today || {}).total_attempts) || 0) + '</div></div>' +
+            '<div><div class="am-lbl">Successful</div><div class="am-val c-green">' + (((((STATE.ndr || {}).daily_report || {}).today || {}).successful) || 0) + '</div></div>' +
+            '<div><div class="am-lbl">Failed (NDR)</div><div class="am-val c-red">' + (((((STATE.ndr || {}).daily_report || {}).today || {}).failed) || 0) + '</div></div>' +
+          '</div>' +
+          '<div class="agent-foot"><span>Daily Attempts · Success % · Auto Fake-NDR Complaint</span><button class="btn sm primary" data-jump="ndr">Open Report &rarr;</button></div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('viewRoot').innerHTML = html;
+    document.querySelectorAll('[data-jump]').forEach(function (el) {
+      el.addEventListener('click', function () { switchView(el.dataset.jump); });
+    });
+  }
+
+  function renderInventory() {
+    var inv = STATE.inventory || {};
+    var readyRows = inv.ready_rows || [];
+    var preorderRows = inv.preorder_rows || [];
+    var allRows = readyRows.concat(preorderRows);
+
+    var urgentAlerts = [], soldOut = 0, lastPc = 0, readyUnits = 0, restockUnits = 0;
+    readyRows.forEach(function (r) {
+      readyUnits += r.total_stock || 0;
+      var rec = computeReorder(inv, r, invThresh, invBatch);
+      restockUnits += rec.total;
+      sortSizes(Object.keys(r.sizes || {})).forEach(function (s) {
+        var q = r.sizes[s] || 0;
+        if (q < invThresh) {
+          if (q <= 0) soldOut++;
+          else if (q === 1) lastPc++;
+          urgentAlerts.push({ title: r.title, size: s, qty: q, price: r.avg_price || 0, orderQty: rec.map[s] || 0 });
+        }
+      });
+    });
+
+    var filtered = allRows.filter(function (r) {
+      if (invTab === 'ready' && r.is_preorder) return false;
+      if (invTab === 'preorder' && !r.is_preorder) return false;
+      if (invTab === 'low') {
+        if (r.is_preorder) return false;
+        if (!Object.keys(r.sizes || {}).some(function (s) { return (r.sizes[s] || 0) < invThresh; })) return false;
+      }
+      if (invQuery && (r.title || '').toLowerCase().indexOf(invQuery) === -1) return false;
+      return true;
+    });
+
+    urgentAlerts.sort(function (a, b) { return a.qty - b.qty || a.title.localeCompare(b.title); });
+    var urgentHtml = !urgentAlerts.length
+      ? '<div class="empty">All Ready-to-Ship variants have ' + invThresh + '+ units in stock.</div>'
+      : '<table><thead><tr><th>Status</th><th>Product (Colorway)</th><th>Size</th><th>Stock Left</th><th>MRP</th><th>Suggested Order</th></tr></thead><tbody>' +
+        urgentAlerts.map(function (a) {
+          var b = a.qty <= 0 ? '<span class="badge red">SOLD OUT (0)</span>' : '<span class="badge amber">LOW (' + a.qty + ' LEFT)</span>';
+          return '<tr><td>' + b + '</td><td class="prod-name">' + esc(a.title) + '</td><td class="mono"><strong>' + esc(a.size) + '</strong></td><td class="mono ' + (a.qty <= 0 ? 'c-red' : 'c-amber') + '"><strong>' + a.qty + '</strong></td><td class="mono">' + inr(a.price) + '</td><td class="mono"><strong>Order ' + a.orderQty + ' pcs</strong></td></tr>';
+        }).join('') + '</tbody></table>';
+
+    var matrixHtml = !filtered.length
+      ? '<div class="empty">No products match this filter.</div>'
+      : '<table><thead><tr><th>Product (Colorway)</th><th>Status</th><th>Live Stock by Size</th><th>Total</th><th>Recommended Order (Per Size)</th><th>Order Total</th></tr></thead><tbody>' +
+        filtered.map(function (r) {
+          var sizes = sortSizes(Object.keys(r.sizes || {}));
+          var rec = computeReorder(inv, r, invThresh, invBatch);
+          var stockChips = sizes.map(function (s) {
+            var q = r.sizes[s] || 0;
+            var cls = r.is_preorder ? '' : (q <= 0 ? 'zero' : (q < invThresh ? 'low' : ''));
+            return '<span class="chip ' + cls + '"><span class="sz">' + esc(s) + '</span>' + q + '</span>';
+          }).join('');
+          var recSizes = sizes.filter(function (s) { return (rec.map[s] || 0) > 0; });
+          var recChips = recSizes.length
+            ? recSizes.map(function (s) { return '<span class="chip order"><span class="sz">' + esc(s) + '</span>+' + rec.map[s] + '</span>'; }).join('')
+            : '<span style="color:var(--muted);font-size:12px;">Stocked</span>';
+          var anyZero = !r.is_preorder && sizes.some(function (s) { return (r.sizes[s] || 0) <= 0; });
+          var anyLow = !r.is_preorder && sizes.some(function (s) { return (r.sizes[s] || 0) < invThresh; });
+          var hBadge = r.is_preorder ? '<span class="badge purple">1ST JAN PRE-ORDER</span>' : (anyZero ? '<span class="badge red">REORDER NOW</span>' : (anyLow ? '<span class="badge amber">LOW (&lt;' + invThresh + ')</span>' : '<span class="badge green">HEALTHY</span>'));
+          return '<tr><td><div class="prod-name">' + esc(r.title) + '</div><div class="prod-meta">' + inr(r.avg_price) + ' · 90d Sold: ' + (r.sold_90 || 0) + '</div></td><td>' + hBadge + '</td><td><div class="chips">' + stockChips + '</div></td><td class="mono"><strong>' + (r.total_stock || 0) + '</strong></td><td><div class="chips">' + recChips + '</div></td><td class="mono"><strong>' + (rec.total ? rec.total + ' pcs' : '—') + '</strong></td></tr>';
+        }).join('') + '</tbody></table>';
+
+    document.getElementById('viewRoot').innerHTML = '' +
+      '<div class="kpis">' +
+        '<div class="kpi"><div class="kpi-label">Ready-to-Ship Stock</div><div class="kpi-val">' + readyUnits + '</div><div class="kpi-sub">' + readyRows.length + ' colorways</div></div>' +
+        '<div class="kpi ' + (soldOut ? 'alert' : '') + '"><div class="kpi-label">Sold Out (0 Units)</div><div class="kpi-val ' + (soldOut ? 'c-red' : 'c-green') + '">' + soldOut + '</div><div class="kpi-sub">Ready-to-ship variants</div></div>' +
+        '<div class="kpi ' + (lastPc ? 'warn' : '') + '"><div class="kpi-label">Low Stock (&lt;' + invThresh + ')</div><div class="kpi-val ' + (urgentAlerts.length ? 'c-amber' : 'c-green') + '">' + urgentAlerts.length + '</div><div class="kpi-sub">' + lastPc + ' at last piece (1)</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Restock Units Needed</div><div class="kpi-val">' + restockUnits + '</div><div class="kpi-sub">Across low ready SKUs</div></div>' +
+        '<div class="kpi"><div class="kpi-label">1st Jan Pre-Orders</div><div class="kpi-val">' + preorderRows.length + '</div><div class="kpi-sub">Colorways staged</div></div>' +
+      '</div>' +
+      '<div class="controls">' +
+        '<div class="tabs" id="invTabs">' +
+          '<button class="tab ' + (invTab === 'all' ? 'active' : '') + '" data-t="all">All Catalog</button>' +
+          '<button class="tab ' + (invTab === 'low' ? 'active' : '') + '" data-t="low">Low Stock Alert</button>' +
+          '<button class="tab ' + (invTab === 'ready' ? 'active' : '') + '" data-t="ready">Ready-to-Ship</button>' +
+          '<button class="tab ' + (invTab === 'preorder' ? 'active' : '') + '" data-t="preorder">1st Jan Pre-Order</button>' +
+        '</div>' +
+        '<div class="ctrl-right">' +
+          '<label class="ctrl-group">Alert &lt; <select id="invThreshSel"><option value="2"' + (invThresh === 2 ? ' selected' : '') + '>2 units</option><option value="3"' + (invThresh === 3 ? ' selected' : '') + '>3 units</option><option value="5"' + (invThresh === 5 ? ' selected' : '') + '>5 units</option></select></label>' +
+          '<label class="ctrl-group">Batch <select id="invBatchSel"><option value="15"' + (invBatch === 15 ? ' selected' : '') + '>15 pcs</option><option value="20"' + (invBatch === 20 ? ' selected' : '') + '>20 pcs</option><option value="30"' + (invBatch === 30 ? ' selected' : '') + '>30 pcs</option><option value="50"' + (invBatch === 50 ? ' selected' : '') + '>50 pcs</option></select></label>' +
+          '<input class="search-input" id="invSearch" type="search" value="' + esc(invQuery) + '" placeholder="Filter product / color...">' +
+        '</div>' +
+      '</div>' +
+      (invTab === 'preorder' ? '' : '<div class="section-head"><h3>Immediate Reorder Alerts (Ready-to-Ship)</h3><span>' + urgentAlerts.length + ' variants below ' + invThresh + ' units</span></div><div class="table-wrap">' + urgentHtml + '</div>') +
+      '<div class="section-head"><h3>Live Stock Matrix &amp; Per-Size Reorder Plan</h3><span>Streetwear Curve: S 15% · M 30% · L 35% · XL 20%</span></div><div class="table-wrap">' + matrixHtml + '</div>';
+
+    document.querySelectorAll('#invTabs .tab').forEach(function (b) {
+      b.addEventListener('click', function () { invTab = b.dataset.t; renderInventory(); });
+    });
+    document.getElementById('invThreshSel').addEventListener('change', function (e) { invThresh = Number(e.target.value); renderInventory(); });
+    document.getElementById('invBatchSel').addEventListener('change', function (e) { invBatch = Number(e.target.value); renderInventory(); });
+    document.getElementById('invSearch').addEventListener('input', function (e) { invQuery = e.target.value.trim().toLowerCase(); renderInventory(); });
+  }
+
+  function renderCarts() {
+    var carts = STATE.carts || {};
+    var sum = carts.summary || {};
+    var rows = (carts.rows || []).filter(function (r) {
+      if (cartTab === 'active') return r.is_recent_48h && !r.recovered;
+      if (cartTab === 'sent') return Boolean(r.touch1_sent_at || r.touch2_sent_at);
+      if (cartTab === 'recovered') return r.recovered;
+      return true;
+    });
+
+    var tbl = !rows.length
+      ? '<div class="empty">No abandoned checkouts in this view. Hourly autopilot scans Shopify automatically (9:15 AM – 9:15 PM IST).</div>'
+      : '<table><thead><tr><th>Checkout</th><th>Customer</th><th>Items</th><th>Value</th><th>WhatsApp Status</th><th>Actions</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          var bCls = r.recovered ? 'green' : (r.touch1_sent_at ? 'blue' : (r.is_recent_48h ? 'amber' : 'muted'));
+          return '<tr>' +
+            '<td class="mono"><strong>#' + esc(String(r.checkout_id).slice(-6)) + '</strong><div class="prod-meta">' + esc(r.created_at) + '</div></td>' +
+            '<td><div class="prod-name">' + esc(r.customer_name) + '</div><div class="prod-meta">' + esc(r.phone ? '+' + r.phone : (r.email || 'No contact')) + (r.city ? ' · ' + esc(r.city) : '') + '</div></td>' +
+            '<td>' + esc(r.items) + '</td>' +
+            '<td class="mono"><strong>' + inr(r.total_inr) + '</strong></td>' +
+            '<td><span class="badge ' + bCls + '">' + esc(r.status) + '</span>' + (r.touch1_sent_at ? '<div class="prod-meta">T1: ' + esc(r.touch1_sent_at) + '</div>' : '') + '</td>' +
+            '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+              '<a class="btn sm" href="' + esc(r.checkout_url) + '" target="_blank" rel="noopener">Checkout &#8599;</a>' +
+              (r.wa_link ? '<a class="btn sm" href="' + esc(r.wa_link) + '" target="_blank" rel="noopener">WhatsApp &#8599;</a>' : '') +
+            '</div></td></tr>';
+        }).join('') + '</tbody></table>';
+
+    document.getElementById('viewRoot').innerHTML = '' +
+      '<div class="kpis cols-4">' +
+        '<div class="kpi"><div class="kpi-label">Active Carts (48h)</div><div class="kpi-val">' + (sum.active_48h_count || 0) + '</div><div class="kpi-sub">' + (sum.total_carts_loaded || 0) + ' total in Shopify</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Recoverable (48h)</div><div class="kpi-val c-amber">' + inr(sum.active_48h_value) + '</div><div class="kpi-sub">Autopilot: ' + esc(carts.autopilot || 'Hourly') + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">WhatsApp Touches Sent</div><div class="kpi-val c-blue">' + (sum.touches_sent || 0) + '</div><div class="kpi-sub">From ' + esc(carts.sender_phone || '+91 95992 22877') + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Recovered Revenue</div><div class="kpi-val c-green">' + inr(sum.recovered_inr) + '</div><div class="kpi-sub">' + (sum.recovered_count || 0) + ' recovered orders</div></div>' +
+      '</div>' +
+      '<div class="controls"><div class="tabs" id="cartTabs">' +
+        '<button class="tab ' + (cartTab === 'all' ? 'active' : '') + '" data-t="all">All Checkouts</button>' +
+        '<button class="tab ' + (cartTab === 'active' ? 'active' : '') + '" data-t="active">Active (48h)</button>' +
+        '<button class="tab ' + (cartTab === 'sent' ? 'active' : '') + '" data-t="sent">WhatsApp Sent</button>' +
+        '<button class="tab ' + (cartTab === 'recovered' ? 'active' : '') + '" data-t="recovered">Recovered</button>' +
+      '</div><span style="font-size:11px;color:var(--muted)">Direct checkout redirect · Max 2 touches · Quiet hours 10 PM–9 AM IST</span></div>' +
+      '<div class="table-wrap">' + tbl + '</div>';
+
+    document.querySelectorAll('#cartTabs .tab').forEach(function (b) {
+      b.addEventListener('click', function () { cartTab = b.dataset.t; renderCarts(); });
+    });
+  }
+
+  function renderOrders() {
+    var ord = STATE.orders || {};
+    var sum = ord.summary || {};
+    var allRows = ord.rows || [];
+    var callRows = allRows.filter(function (r) { return r.needs_call; });
+
+    var rows = allRows.filter(function (r) {
+      if (ordTab === 'cod') return r.payment_type === 'COD' && !r.cancelled;
+      if (ordTab === 'prepaid') return r.payment_type === 'PREPAID' && !r.cancelled;
+      if (ordTab === 'call') return r.needs_call;
+      return true;
+    });
+
+    var callBanner = !callRows.length ? '' :
+      '<div class="section-head"><h3 class="c-red">CALL BEFORE PACKING — Unconfirmed COD Orders (&gt; 2 hrs)</h3><span>' + callRows.length + ' order(s) need a 15-sec studio call</span></div>' +
+      '<div class="table-wrap" style="border-color:var(--red)"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>COD Value</th><th>Age</th><th>Action</th></tr></thead><tbody>' +
+      callRows.map(function (r) {
+        return '<tr><td class="mono"><strong>' + esc(r.order_name) + '</strong></td>' +
+          '<td><div class="prod-name">' + esc(r.customer_name) + '</div><div class="prod-meta">' + esc(r.city) + ' · +' + esc(r.phone) + '</div></td>' +
+          '<td>' + esc(r.items) + '</td><td class="mono"><strong>' + inr(r.total_inr) + '</strong></td><td class="mono c-red">' + r.age_h + 'h</td>' +
+          '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+            (r.phone ? '<a class="btn sm" href="tel:+' + esc(r.phone) + '">Call</a>' : '') +
+            (r.wa_link ? '<a class="btn sm" href="' + esc(r.wa_link) + '" target="_blank">WhatsApp</a>' : '') +
+            '<button class="btn sm green js-confirm-cod" data-oid="' + esc(r.order_id) + '" data-oname="' + esc(r.order_name) + '">Mark Confirmed &#10003;</button>' +
+          '</div></td></tr>';
+      }).join('') + '</tbody></table></div>';
+
+    var tbl = !rows.length
+      ? '<div class="empty">No orders match this filter.</div>'
+      : '<table><thead><tr><th>Order</th><th>Customer</th><th>Payment</th><th>Items &amp; Value</th><th>COD / Confirmation Status</th><th>Fulfillment &amp; Lifecycle</th><th>Action</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          var pBadge = r.payment_type === 'COD' ? '<span class="badge amber">COD</span>' : '<span class="badge green">PREPAID</span>';
+          var cCls = r.cod_status === 'CALL BEFORE PACKING' ? 'red'
+            : (r.cod_status.indexOf('CONFIRMED') !== -1 ? 'green'
+              : (r.cod_status === 'CANCELLED' ? 'muted'
+                : (r.cod_status.indexOf('WA PING') !== -1 ? 'blue' : 'muted')));
+          var life = [
+            r.confirm_sent_at ? 'Confirm ✓' : 'Confirm —',
+            r.shipped_sent_at ? 'Track ✓' : (r.fulfillment_status === 'FULFILLED' ? 'Shipped' : 'Unfulfilled'),
+            r.ugc_sent_at ? 'Mask UGC ✓' : 'UGC —'
+          ].join(' · ');
+          var actHtml = (r.payment_type === 'COD' && !r.cod_confirmed && !r.cancelled)
+            ? '<button class="btn sm green js-confirm-cod" data-oid="' + esc(r.order_id) + '" data-oname="' + esc(r.order_name) + '">Confirm COD &#10003;</button>'
+            : (r.tracking_url ? '<a class="btn sm" href="' + esc(r.tracking_url) + '" target="_blank">Track &#8599;</a>' : '<span style="color:var(--muted);font-size:11px">—</span>');
+          return '<tr>' +
+            '<td class="mono"><strong>' + esc(r.order_name) + '</strong><div class="prod-meta">' + esc(r.created_at) + '</div></td>' +
+            '<td><div class="prod-name">' + esc(r.customer_name) + '</div><div class="prod-meta">' + esc(r.city) + (r.phone ? ' · +' + esc(r.phone) : '') + '</div></td>' +
+            '<td>' + pBadge + '</td>' +
+            '<td><div>' + esc(r.items) + '</div><div class="prod-meta mono"><strong>' + inr(r.total_inr) + '</strong></div></td>' +
+            '<td><span class="badge ' + cCls + '">' + esc(r.cod_status) + '</span></td>' +
+            '<td class="prod-meta">' + esc(life) + '</td>' +
+            '<td>' + actHtml + '</td></tr>';
+        }).join('') + '</tbody></table>';
+
+    document.getElementById('viewRoot').innerHTML = '' +
+      '<div class="kpis">' +
+        '<div class="kpi"><div class="kpi-label">Active Orders</div><div class="kpi-val">' + (sum.total_orders || 0) + '</div><div class="kpi-sub">Total Rev: ' + inr(sum.total_rev) + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Prepaid Orders</div><div class="kpi-val c-green">' + (sum.prepaid_count || 0) + '</div><div class="kpi-sub">' + inr(sum.prepaid_rev) + ' (' + (sum.prepaid_pct || 0) + '%)</div></div>' +
+        '<div class="kpi"><div class="kpi-label">COD Orders</div><div class="kpi-val c-amber">' + (sum.cod_count || 0) + '</div><div class="kpi-sub">' + inr(sum.cod_rev) + ' (' + (sum.cod_pct || 0) + '%)</div></div>' +
+        '<div class="kpi"><div class="kpi-label">COD Confirmed</div><div class="kpi-val c-green">' + (sum.cod_confirmed || 0) + '</div><div class="kpi-sub">' + (sum.cod_pending_wa || 0) + ' awaiting WA reply</div></div>' +
+        '<div class="kpi ' + ((sum.cod_call_flag || 0) ? 'alert' : '') + '"><div class="kpi-label">Call Before Packing</div><div class="kpi-val ' + ((sum.cod_call_flag || 0) ? 'c-red' : 'c-green') + '">' + (sum.cod_call_flag || 0) + '</div><div class="kpi-sub">Unconfirmed COD &gt; 2h</div></div>' +
+      '</div>' +
+      '<div class="split-box">' +
+        '<div class="split-head"><span>PREPAID: ' + (sum.prepaid_pct || 0) + '% (' + (sum.prepaid_count || 0) + ' orders · ' + inr(sum.prepaid_rev) + ')</span><span class="c-amber">COD: ' + (sum.cod_pct || 0) + '% (' + (sum.cod_count || 0) + ' orders · ' + inr(sum.cod_rev) + ')</span></div>' +
+        '<div class="split-bar"><div class="split-prepaid" style="width:' + (sum.prepaid_pct || 0) + '%"></div><div class="split-cod" style="width:' + (sum.cod_pct || 0) + '%"></div></div>' +
+      '</div>' +
+      callBanner +
+      '<div class="controls" style="margin-top:18px"><div class="tabs" id="ordTabs">' +
+        '<button class="tab ' + (ordTab === 'all' ? 'active' : '') + '" data-t="all">All Orders</button>' +
+        '<button class="tab ' + (ordTab === 'cod' ? 'active' : '') + '" data-t="cod">COD Only</button>' +
+        '<button class="tab ' + (ordTab === 'prepaid' ? 'active' : '') + '" data-t="prepaid">Prepaid Only</button>' +
+        '<button class="tab ' + (ordTab === 'call' ? 'active' : '') + '" data-t="call">Call Before Packing</button>' +
+      '</div><span style="font-size:11px;color:var(--muted)">Autopilot: ' + esc(ord.autopilot || 'Every 30 mins') + '</span></div>' +
+      '<div class="table-wrap">' + tbl + '</div>';
+
+    document.querySelectorAll('#ordTabs .tab').forEach(function (b) {
+      b.addEventListener('click', function () { ordTab = b.dataset.t; renderOrders(); });
+    });
+    document.querySelectorAll('.js-confirm-cod').forEach(function (btn) {
+      btn.addEventListener('click', function () { confirmCodOrder(btn.dataset.oid, btn.dataset.oname, btn); });
+    });
+  }
+
+  function renderMeta() {
+    var m = STATE.meta || {};
+    var td = m.today || {};
+    var w7 = m.last_7d || {};
+    var ig = m.instagram || {};
+    var wa = m.whatsapp || {};
+
+    var adsetsHtml = !(m.adsets || []).length
+      ? '<div class="empty">No ad sets loaded.</div>'
+      : '<table><thead><tr><th>Ad Set</th><th>Status</th><th>Daily Budget</th><th>Optimization</th></tr></thead><tbody>' +
+        (m.adsets || []).map(function (a) {
+          var cls = a.status === 'ACTIVE' ? 'green' : 'muted';
+          return '<tr><td class="prod-name">' + esc(a.name) + '</td><td><span class="badge ' + cls + '">' + esc(a.status) + '</span></td><td class="mono">' + inr(a.daily_budget_inr) + '/day</td><td class="mono">' + esc(a.goal || '—') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+
+    var adsHtml = !(m.ads || []).length
+      ? '<div class="empty">No active or recent ad spend in the last 7 days.</div>'
+      : '<table><thead><tr><th>Ad</th><th>Status</th><th>7d Spend</th><th>Impr / Clicks</th><th>CTR / CPC</th><th>VC / ATC / Purch</th></tr></thead><tbody>' +
+        (m.ads || []).map(function (a) {
+          var cls = a.status === 'ACTIVE' ? 'green' : 'muted';
+          return '<tr><td class="prod-name">' + esc(a.name) + '</td><td><span class="badge ' + cls + '">' + esc(a.status) + '</span></td><td class="mono"><strong>' + inr(a.spend) + '</strong></td><td class="mono">' + a.impressions.toLocaleString('en-IN') + ' / ' + a.clicks + '</td><td class="mono">' + a.ctr + '% / ' + inr(a.cpc) + '</td><td class="mono">' + a.view_content + ' / ' + a.add_to_cart + ' / <strong>' + a.purchase + '</strong></td></tr>';
+        }).join('') + '</tbody></table>';
+
+    var postsHtml = !(ig.recent_posts || []).length
+      ? '<div class="empty">No recent Instagram posts loaded.</div>'
+      : '<table><thead><tr><th>Type</th><th>Caption</th><th>Posted</th><th>Likes / Comments</th><th>Link</th></tr></thead><tbody>' +
+        (ig.recent_posts || []).map(function (p) {
+          return '<tr><td><span class="badge blue">' + esc(p.type) + '</span></td><td>' + esc(p.caption || '—') + '</td><td class="mono prod-meta">' + esc(p.timestamp) + '</td><td class="mono">' + p.likes + ' / ' + p.comments + '</td><td><a class="btn sm" href="' + esc(p.permalink) + '" target="_blank">Open &#8599;</a></td></tr>';
+        }).join('') + '</tbody></table>';
+
+    var tplHtml = !(wa.templates || []).length
+      ? '<div class="empty">No WhatsApp templates loaded.</div>'
+      : '<table><thead><tr><th>Template Name</th><th>Category</th><th>Status</th></tr></thead><tbody>' +
+        (wa.templates || []).map(function (t) {
+          var cls = t.status === 'APPROVED' ? 'green' : (t.status === 'PENDING' ? 'amber' : 'red');
+          return '<tr><td class="mono">' + esc(t.name) + '</td><td><span class="badge muted">' + esc(t.category) + '</span></td><td><span class="badge ' + cls + '">' + esc(t.status) + '</span></td></tr>';
+        }).join('') + '</tbody></table>';
+
+    document.getElementById('viewRoot').innerHTML = '' +
+      '<div class="kpis">' +
+        '<div class="kpi"><div class="kpi-label">Meta Spend Today</div><div class="kpi-val">' + inr(td.spend) + '</div><div class="kpi-sub">' + (td.clicks || 0) + ' clicks · ' + (td.add_to_cart || 0) + ' ATC · ' + (td.purchase || 0) + ' Purch</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Last 7 Days Spend</div><div class="kpi-val">' + inr(w7.spend) + '</div><div class="kpi-sub">CTR ' + (w7.ctr || 0) + '% · CPC ' + inr(w7.cpc) + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">7d Funnel (VC / ATC / P)</div><div class="kpi-val">' + (w7.view_content || 0) + ' / ' + (w7.add_to_cart || 0) + ' / ' + (w7.purchase || 0) + '</div><div class="kpi-sub">IC: ' + (w7.initiate_checkout || 0) + ' · LPV: ' + (w7.landing_page_view || 0) + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Primary Ad Funds</div><div class="kpi-val" style="font-size:18px">' + esc((m.primary_account || {}).available_funds || '—') + '</div><div class="kpi-sub">Founder Reel Reserve: ' + esc((m.founder_reel_account || {}).available_funds || '—') + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">@' + esc(ig.username || 'grphx.in') + ' &amp; WhatsApp</div><div class="kpi-val">' + (ig.followers || 0).toLocaleString('en-IN') + '</div><div class="kpi-sub">WA ' + esc(wa.phone || '') + ' · ' + esc(wa.status || '') + '</div></div>' +
+      '</div>' +
+      '<div class="section-head"><h3>Ad Sets (' + esc((m.primary_account || {}).id || '') + ')</h3><span>Active &amp; paused ad sets</span></div><div class="table-wrap">' + adsetsHtml + '</div>' +
+      '<div class="section-head"><h3>Ads Performance (Last 7 Days)</h3><span>Direct from Meta Graph API</span></div><div class="table-wrap">' + adsHtml + '</div>' +
+      '<div class="section-head"><h3>@' + esc(ig.username || 'grphx.in') + ' Recent Reels &amp; Posts</h3><span>' + (ig.media_count || 0) + ' total posts</span></div><div class="table-wrap">' + postsHtml + '</div>' +
+      '<div class="section-head"><h3>WhatsApp Cloud API Templates (' + esc(wa.phone || '') + ')</h3><span>Quality: ' + esc(wa.quality || '—') + ' · Display Name: ' + esc(wa.name_status || '—') + '</span></div><div class="table-wrap">' + tplHtml + '</div>';
+  }
+
+  function renderCompetitors() {
+    var comp = STATE.competitors || {};
+    var wl = comp.watchlist || [];
+    var outs = comp.reel_outliers || [];
+    var wins = comp.winning_ads || [];
+    var gen = (comp.generated_at || '').slice(0, 16).replace('T', ' ');
+
+    var outHtml = !outs.length
+      ? '<div class="empty">No viral outlier Reels loaded yet. Click "Run Live Apify Scan" top-right to scrape fresh reels.</div>'
+      : '<table><thead><tr><th>Brand</th><th>Views</th><th>Brand Median</th><th>Outlier</th><th>Likes / Cmt</th><th>Winning Hook / Concept</th><th>Reel</th></tr></thead><tbody>' +
+        outs.map(function (r) {
+          return '<tr>' +
+            '<td class="prod-name">@' + esc(r.brand) + '</td>' +
+            '<td class="mono"><strong>' + Number(r.views || 0).toLocaleString('en-IN') + '</strong></td>' +
+            '<td class="mono prod-meta">' + Number(r.median_views || 0).toLocaleString('en-IN') + '</td>' +
+            '<td><span class="badge green">' + esc(r.outlier_score) + 'x</span></td>' +
+            '<td class="mono">' + Number(r.likes || 0).toLocaleString('en-IN') + ' / ' + Number(r.comments || 0) + '</td>' +
+            '<td>' + esc(r.hook || '—') + '</td>' +
+            '<td><a class="btn sm" href="' + esc(r.url) + '" target="_blank" rel="noopener">Watch &#8599;</a></td></tr>';
+        }).join('') + '</tbody></table>';
+
+    var winAdsHtml = !wins.length ? '' :
+      '<div class="section-head"><h3>Longest-Running Paid Winners (21+ Days Active)</h3><span>Strongest public ROAS signal</span></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Brand</th><th>Days Live</th><th>CTA</th><th>Winning Hook</th></tr></thead><tbody>' +
+      wins.map(function (a) {
+        return '<tr><td class="prod-name">' + esc(a.page) + '</td><td><span class="badge amber">' + esc(a.days_live) + 'd</span></td><td class="mono">' + esc(a.cta || 'Shop Now') + '</td><td>' + esc(a.hook || '—') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+
+    var wlHtml = !wl.length
+      ? '<div class="empty">Watchlist empty.</div>'
+      : '<table><thead><tr><th>Brand</th><th>Tier</th><th>Market</th><th>Meta Ad Library</th><th>Instagram Reels</th></tr></thead><tbody>' +
+        wl.map(function (w) {
+          var tCls = w.tier === 'India' ? 'amber' : 'blue';
+          return '<tr>' +
+            '<td class="prod-name">' + esc(w.name) + ' <span class="prod-meta">@' + esc(w.ig) + '</span></td>' +
+            '<td><span class="badge ' + tCls + '">' + esc(w.tier) + '</span></td>' +
+            '<td class="mono">' + esc(w.country) + '</td>' +
+            '<td><a class="btn sm" href="' + esc(w.ad_library_url) + '" target="_blank" rel="noopener">Active Ads &#8599;</a></td>' +
+            '<td><a class="btn sm" href="' + esc(w.ig_reels_url) + '" target="_blank" rel="noopener">@' + esc(w.ig) + ' Reels &#8599;</a></td></tr>';
+        }).join('') + '</tbody></table>';
+
+    document.getElementById('viewRoot').innerHTML = '' +
+      '<div class="kpis cols-4">' +
+        '<div class="kpi"><div class="kpi-label">Tracked Benchmarks</div><div class="kpi-val">' + wl.length + '</div><div class="kpi-sub">4 Global · 4 India Luxury</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Viral Outlier Reels</div><div class="kpi-val c-green">' + outs.length + '</div><div class="kpi-sub">&gt;= 2.0x account median views</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Top Viral Outlier</div><div class="kpi-val">' + (outs[0] ? outs[0].outlier_score + 'x' : '—') + '</div><div class="kpi-sub">' + (outs[0] ? '@' + esc(outs[0].brand) + ' (' + Number(outs[0].views).toLocaleString('en-IN') + ' views)' : 'Run scan') + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Last Apify Scrape</div><div class="kpi-val" style="font-size:16px">' + esc(gen || 'Not Run') + '</div><div class="kpi-sub">On-demand scan preserves free credits</div></div>' +
+      '</div>' +
+      '<div class="section-head"><h3>Viral Outlier Competitor Reels (&gt;= 2.0x Median)</h3><span>Click Watch to study exact 0–3s hook &amp; pacing</span></div>' +
+      '<div class="table-wrap">' + outHtml + '</div>' +
+      winAdsHtml +
+      '<div class="section-head"><h3>Live Peer Watchlist — 1-Click Meta Ad Library &amp; IG Reels</h3><span>Ads active 30+ days = strongest profitable ROAS signal</span></div>' +
+      '<div class="table-wrap">' + wlHtml + '</div>';
+  }
+
+  function renderVideoStudio() {
+    var v = STATE.video_studio || {};
+    var mods = v.ssd_models || [];
+    var wfs = v.workflows || [];
+    var ups = v.upgrades || [];
+    var totalGb = mods.reduce(function (acc, m) { return acc + Number(m.size_gb || 0); }, 0);
+
+    var upHtml = '<table><thead><tr><th>Open-Source Upgrade</th><th>Studio Impact</th><th>Status</th></tr></thead><tbody>' +
+      ups.map(function (u) {
+        return '<tr><td class="prod-name">' + esc(u.name) + '</td><td>' + esc(u.impact) + '</td><td><span class="badge green">' + esc(u.status) + '</span></td></tr>';
+      }).join('') + '</tbody></table>';
+
+    var wfHtml = !wfs.length ? '<div class="empty">No workflows found.</div>' :
+      '<table><thead><tr><th>ComfyUI Workflow JSON</th><th>GRPHX Motion Rules &amp; Target</th><th>Notes</th></tr></thead><tbody>' +
+      wfs.map(function (w) {
+        return '<tr><td class="mono"><strong>' + esc(w.file) + '</strong><div class="prod-meta">' + esc(w.name) + '</div></td><td>' + esc(w.rules) + '</td><td class="prod-meta">' + esc(w.est) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+
+    var modHtml = !mods.length ? '<div class="empty">Connect /Volumes/GRPHX_AI SSD to inspect local model weights.</div>' :
+      '<table><thead><tr><th>Model Folder / File</th><th>Size</th><th>SSD Path</th></tr></thead><tbody>' +
+      mods.map(function (m) {
+        return '<tr><td class="prod-name">' + esc(m.name) + '</td><td class="mono"><strong>' + esc(m.size_gb) + ' GB</strong></td><td class="mono prod-meta">' + esc(m.path) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+
+    var pilotCard = !v.pilot_available ? '' :
+      '<div class="section-head"><h3>Active Pilot Frame — GRPHX FITS IN GTA VI (Male + Female Duo)</h3><span>Ready for Wan 2.2 I2V / Animate</span></div>' +
+      '<div class="table-wrap" style="padding:14px"><img src="/assets/gta6_pilot.jpg" alt="GRPHX GTA VI Pilot Duo" style="width:100%;max-width:780px;display:block;border:1px solid var(--border-strong)"></div>';
+
+    document.getElementById('viewRoot').innerHTML = '' +
+      '<div class="kpis cols-4">' +
+        '<div class="kpi"><div class="kpi-label">GRPHX_AI SSD</div><div class="kpi-val ' + (v.ssd_mounted ? 'c-green' : 'c-amber') + '">' + (v.ssd_mounted ? 'MOUNTED' : 'OFFLINE') + '</div><div class="kpi-sub">' + totalGb.toFixed(1) + ' GB weights cached</div></div>' +
+        '<div class="kpi"><div class="kpi-label">ComfyUI Workflows</div><div class="kpi-val">' + wfs.length + '</div><div class="kpi-sub">I2V Fast · First+Last · Animate</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Render Speedup</div><div class="kpi-val c-green">~3x</div><div class="kpi-sub">SageAttn v2 + LightX2V + TeaCache</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Serverless GPU</div><div class="kpi-val">₹0/hr</div><div class="kpi-sub">Idle cost on Modal L40S worker</div></div>' +
+      '</div>' +
+      '<div class="split-box">' +
+        '<div class="split-head"><span>1-CLICK DEPLOY COMMANDS (~/Projects/grphx-creative-os)</span><div style="display:flex;gap:8px"><button class="btn sm" id="copyVastBtn">Copy Vast.ai v2.0 Cmd</button><button class="btn sm primary" id="copyModalBtn">Copy Modal Serverless Cmd</button></div></div>' +
+        '<div class="mono prod-meta" style="line-height:1.7"><strong>Vast.ai GPU:</strong> ' + esc(v.vast_cmd || '') + '<br><strong>Modal Serverless:</strong> ' + esc(v.modal_cmd || '') + '</div>' +
+      '</div>' +
+      pilotCard +
+      '<div class="section-head"><h3>Upgraded Open-Source Video AI Stack (v2.0)</h3><span>Wired into ~/Projects/grphx-creative-os</span></div><div class="table-wrap">' + upHtml + '</div>' +
+      '<div class="section-head"><h3>Ready-to-Run ComfyUI API Workflows</h3><span>Anti-shrug &amp; dropped-shoulder rules baked in</span></div><div class="table-wrap">' + wfHtml + '</div>' +
+      '<div class="section-head"><h3>Local Model Weights (/Volumes/GRPHX_AI/Models)</h3><span>Auto-scanned from SSD</span></div><div class="table-wrap">' + modHtml + '</div>';
+
+    var cv = document.getElementById('copyVastBtn');
+    if (cv) cv.addEventListener('click', function () { navigator.clipboard.writeText(v.vast_cmd || '').then(function () { showToast('Copied Vast.ai v2.0 command'); }); });
+    var cm = document.getElementById('copyModalBtn');
+    if (cm) cm.addEventListener('click', function () { navigator.clipboard.writeText(v.modal_cmd || '').then(function () { showToast('Copied Modal deploy command'); }); });
+  }
+
+  function renderDecisions() {
+    var dec = STATE.decisions || {};
+    var k = dec.kpis || {};
+    var list = dec.decisions || [];
+    var gr = dec.guardrails || [];
+    var stack = dec.open_source_stack || [];
+    var brief = dec.ai_ceo_brief || null;
+
+    var briefHtml = '';
+    if (brief && brief.headline) {
+      var moves = (brief.top_3_moves_today || []).map(function (m) { return '<li style="margin:4px 0">' + esc(m) + '</li>'; }).join('');
+      briefHtml =
+        '<div class="split-box" style="margin-bottom:18px;border-color:#2c5e3a">' +
+          '<div class="split-head"><span>ZERO-LOAD CLOUD AI CEO BRIEF (' + esc(dec.engine_mode || 'CLOUD_LLM_HYBRID') + ')</span><span class="badge green">LIVE AI SYNTHESIS · 0% MAC RAM</span></div>' +
+          '<div style="font-size:14px;font-weight:600;margin-bottom:8px">' + esc(brief.headline) + '</div>' +
+          (moves ? '<ul style="padding-left:18px;margin:0 0 8px 0;color:#d6d6dc;font-size:13px">' + moves + '</ul>' : '') +
+          (brief.do_not_do_today ? '<div class="mono prod-meta" style="color:#f0a84a"><strong>DO NOT DO TODAY:</strong> ' + esc(brief.do_not_do_today) + '</div>' : '') +
+        '</div>';
+    } else {
+      briefHtml =
+        '<div class="split-box" style="margin-bottom:18px">' +
+          '<div class="split-head"><span>ENGINE MODE: ' + esc(dec.engine_mode || 'DETERMINISTIC_OPEN_SOURCE') + '</span><span class="badge green">₹0 GUARDRAILS LIVE</span></div>' +
+          '<div class="mono prod-meta">Running deterministic cross-agent rules (0% Mac RAM). To activate live Cloud AI CEO Briefs (<strong>Qwen4-35B-A3B</strong> / <strong>Muse-Glimmer-1.5-30B</strong> / <strong>Llama 4 Scout</strong>), copy <code>.env.llm.example</code> to <code>.env.llm</code> and paste any 1 free key (<code>HF_TOKEN</code>, <code>GROQ_API_KEY</code>, or <code>OPENROUTER_API_KEY</code>).</div>' +
+        '</div>';
+    }
+
+    var decRows = list.map(function (d) {
+      var pCls = d.priority === 'P0' ? 'red' : (d.priority === 'P1' ? 'amber' : 'green');
+      return '<tr>' +
+        '<td><span class="badge ' + pCls + '">' + esc(d.priority) + '</span></td>' +
+        '<td class="mono" style="font-size:11px">' + esc(d.category) + '</td>' +
+        '<td><strong>' + esc(d.verdict) + '</strong><div class="prod-meta" style="margin-top:4px">' + esc(d.action) + '</div></td>' +
+        '<td class="mono" style="font-size:11px">' + esc(d.metric) + '</td>' +
+        '<td><span class="badge">' + esc(d.guardrail) + '</span></td>' +
+      '</tr>';
+    }).join('') || '<tr><td colspan="5" class="mono">No active alerts — all agents nominal.</td></tr>';
+
+    var grRows = gr.map(function (g) {
+      var cls = (g.status === 'PASS' || g.status === 'OPEN') ? 'green' : ((g.status === 'HOLD' || g.status === 'ACTION') ? 'red' : 'amber');
+      return '<tr><td><strong>' + esc(g.rule) + '</strong></td><td><span class="badge ' + cls + '">' + esc(g.status) + '</span></td><td class="mono" style="font-size:12px">' + esc(g.reason) + '</td></tr>';
+    }).join('');
+
+    var stRows = stack.map(function (s) {
+      return '<tr><td><strong>' + esc(s.tool) + '</strong></td><td class="prod-meta">' + esc(s.role) + '</td><td><span class="badge green">' + esc(s.status) + '</span></td></tr>';
+    }).join('');
+
+    document.getElementById('viewRoot').innerHTML =
+      '<div class="kpi-grid">' +
+        '<div class="kpi"><div class="kpi-label">Brand Health Score</div><div class="kpi-val">' + esc(dec.health_score || 0) + '/100</div><div class="kpi-sub">Cross-agent live audit (' + esc(dec.generated_at || '') + ')</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Meta 7d VC → ATC</div><div class="kpi-val">' + esc(k.meta_vc_to_atc_pct || 0) + '%</div><div class="kpi-sub">Spend ' + inr(k.meta_7d_spend || 0) + ' · CPC ' + inr(k.meta_7d_cpc || 0) + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Broken Ready Sizes</div><div class="kpi-val">' + esc(k.low_stock_ready_count || 0) + '</div><div class="kpi-sub">Variants under 2 units</div></div>' +
+        '<div class="kpi"><div class="kpi-label">COD Share / WA</div><div class="kpi-val">' + esc(k.cod_mix_pct || 0) + '%</div><div class="kpi-sub">WA Templates: ' + esc(k.wa_templates_approved || '—') + '</div></div>' +
+      '</div>' +
+      briefHtml +
+      '<div class="section-head"><h3>Prioritized Cross-Agent Decisions</h3><span>Ordered P0 → P2 from live Shopify + Meta + Social telemetry</span></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Pri</th><th>Domain</th><th>Decision &amp; Next Action</th><th>Live Evidence</th><th>Guardrail</th></tr></thead><tbody>' + decRows + '</tbody></table></div>' +
+      '<div class="section-head"><h3>Active Safety Guardrails</h3><span>Inspired by open-source claude-ads &amp; Groply</span></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Guardrail Rule</th><th>Status</th><th>Live Evaluation</th></tr></thead><tbody>' + grRows + '</tbody></table></div>' +
+      '<div class="section-head"><h3>Integrated GitHub Open-Source &amp; OpenAI Stack</h3><span>Wired across GRPHX™ OS &amp; ~/Projects/grphx-creative-os</span></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Tool / Repo</th><th>Role</th><th>Status</th></tr></thead><tbody>' + stRows + '</tbody></table></div>';
+  }
+
+  function renderCro() {
+    var c = STATE.cro || {};
+    var f = c.funnel || {};
+    var cnt = f.counts || {};
+    var rates = f.rates || {};
+    var stages = f.stages || [];
+    var pages = c.pages || [];
+    var backlog = c.backlog || [];
+
+    var stageRows = stages.map(function (s) {
+      var cls = s.status === 'PASS' ? 'green' : ((s.status === 'CRITICAL' || s.status === 'ALERT') ? 'red' : 'amber');
+      return '<tr><td><strong>' + esc(s.stage) + '</strong></td><td class="mono">' + esc(s.count) + '</td><td class="mono"><strong>' + esc(s.actual) + '</strong></td><td class="mono">' + esc(s.target) + '</td><td><span class="badge ' + cls + '">' + esc(s.status) + '</span></td></tr>';
+    }).join('');
+
+    var pageRows = pages.map(function (p) {
+      var failed = Object.keys(p.checks || {}).filter(function (k) { return !p.checks[k]; });
+      var cls = p.score >= 85 ? 'green' : (p.score >= 70 ? 'amber' : 'red');
+      return '<tr>' +
+        '<td><strong>' + esc(p.label) + '</strong><div class="mono prod-meta">' + esc(p.url || '') + '</div></td>' +
+        '<td class="mono">' + esc(p.status) + ' · ' + esc(p.load_ms) + 'ms · ' + esc(p.html_kb) + 'KB</td>' +
+        '<td class="mono">' + esc(p.img_count || 0) + ' imgs / ' + esc(p.video_count || 0) + ' vid</td>' +
+        '<td><span class="badge ' + cls + '">' + esc(p.score) + '/100</span></td>' +
+        '<td class="mono" style="font-size:11px;color:#f0a84a">' + esc(failed.length ? failed.join(', ') : 'ALL PASS') + '</td>' +
+      '</tr>';
+    }).join('');
+
+    var fixRows = backlog.map(function (b) {
+      var cls = b.priority === 'P0' ? 'red' : (b.priority === 'P1' ? 'amber' : 'green');
+      return '<tr>' +
+        '<td><span class="badge ' + cls + '">' + esc(b.priority) + '</span></td>' +
+        '<td class="mono" style="font-size:11px">' + esc(b.area) + '<div class="prod-meta">' + esc(b.file) + '</div></td>' +
+        '<td><strong>' + esc(b.title) + '</strong><div class="prod-meta" style="margin-top:4px">' + esc(b.evidence) + '</div><div class="mono" style="margin-top:6px;font-size:11px;color:#b8f0c8">FIX: ' + esc(b.fix) + '</div></td>' +
+        '<td class="mono" style="font-size:11px">' + esc(b.impact) + '</td>' +
+      '</tr>';
+    }).join('') || '<tr><td colspan="4" class="mono">No CRO leaks detected.</td></tr>';
+
+    document.getElementById('viewRoot').innerHTML =
+      '<div class="kpi-grid">' +
+        '<div class="kpi"><div class="kpi-label">Storefront CRO Score</div><div class="kpi-val">' + esc(c.cro_score || 0) + '/100</div><div class="kpi-sub">Audited ' + esc(c.generated_at || '') + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">LPV → Product View</div><div class="kpi-val">' + esc(rates.lpv_to_vc || 0) + '%</div><div class="kpi-sub">' + esc(cnt.lpv || 0) + ' LPV → ' + esc(cnt.vc || 0) + ' VC (target ≥35%)</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Product View → ATC</div><div class="kpi-val">' + esc(rates.vc_to_atc || 0) + '%</div><div class="kpi-sub">' + esc(cnt.vc || 0) + ' VC → ' + esc(cnt.atc || 0) + ' ATC (target ≥6%)</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Est. Monthly Unlock</div><div class="kpi-val">' + inr(f.projected_monthly_unlock_inr || 0) + '</div><div class="kpi-sub">Lifting VC→ATC to 6% at same spend</div></div>' +
+      '</div>' +
+      '<div class="section-head"><h3>7-Day Meta → Storefront Funnel Drop-Off</h3><span>Exact stage-by-stage conversion audit</span></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Funnel Stage</th><th>Count</th><th>Actual</th><th>Benchmark</th><th>Status</th></tr></thead><tbody>' + stageRows + '</tbody></table></div>' +
+      '<div class="section-head"><h3>Live Mobile Page Audit (www.grphx.in)</h3><span>Fetched as iPhone Safari · speed, trust signals &amp; schema</span></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Page</th><th>Speed / Size</th><th>Media</th><th>Score</th><th>Missing Signals</th></tr></thead><tbody>' + pageRows + '</tbody></table></div>' +
+      '<div class="section-head"><h3>Prioritized CRO Fix Backlog</h3><span>Luxury minimalist compliant — zero D2C spam</span></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Pri</th><th>Area &amp; File</th><th>Leak Diagnosis &amp; Exact Fix</th><th>Expected Lift</th></tr></thead><tbody>' + fixRows + '</tbody></table></div>';
+  }
+
+  function renderFinance() {
+    var fin = STATE.finance || {};
+    var w7 = fin.window_7d || {};
+    var w30 = fin.window_30d || {};
+    var wall = fin.all_time || {};
+    var inv = fin.inventory_valuation || {};
+    var exps = fin.expenses || [];
+    var todayIso = new Date().toISOString().slice(0, 10);
+
+    var rto7 = w7.total_rto_cost != null ? w7.total_rto_cost : (w7.rto_reserve || 0);
+    var rto30 = w30.total_rto_cost != null ? w30.total_rto_cost : (w30.rto_reserve || 0);
+    var rtoAll = wall.total_rto_cost != null ? wall.total_rto_cost : (wall.rto_reserve || 0);
+    var np7 = w7.net_profit != null ? w7.net_profit : (w7.cm3 || 0);
+    var np30 = w30.net_profit != null ? w30.net_profit : (w30.cm3 || 0);
+    var npAll = wall.net_profit != null ? wall.net_profit : (wall.cm3 || 0);
+
+    var pnlRows = [
+      ['Orders (Prepaid / COD)', (w7.orders || 0) + ' (' + (w7.prepaid_orders || 0) + '/' + (w7.cod_orders || 0) + ')', (w30.orders || 0) + ' (' + (w30.prepaid_orders || 0) + '/' + (w30.cod_orders || 0) + ')', (wall.orders || 0) + ' (' + (wall.prepaid_orders || 0) + '/' + (wall.cod_orders || 0) + ')'],
+      ['<strong>Total Gross Sales</strong>', '<strong>' + inr(w7.gross_rev) + '</strong>', '<strong>' + inr(w30.gross_rev) + '</strong>', '<strong>' + inr(wall.gross_rev) + '</strong>'],
+      ['Less: Advertising Cost (Meta Ads)', '<span class="c-red">-' + inr(w7.ad_spend) + '</span>', '<span class="c-red">-' + inr(w30.ad_spend) + '</span>', '<span class="c-red">-' + inr(wall.ad_spend) + '</span>'],
+      ['Less: RTO Loss &amp; Reserve', '-' + inr(rto7), '-' + inr(rto30), '-' + inr(rtoAll)],
+      ['Less: Garment COGS', '-' + inr(w7.cogs), '-' + inr(w30.cogs), '-' + inr(wall.cogs)],
+      ['Less: Shipping + Packaging + PG Fees', '-' + inr((w7.ship_pack || 0) + (w7.pg_fees || 0)), '-' + inr((w30.ship_pack || 0) + (w30.pg_fees || 0)), '-' + inr((wall.ship_pack || 0) + (wall.pg_fees || 0))],
+      ['Less: Other Expenses (Logged)', '-' + inr(w7.other_expenses || 0), '-' + inr(w30.other_expenses || 0), '-' + inr(wall.other_expenses || 0)],
+      ['<strong>TRUE NET PROFIT / (LOSS)</strong>', '<strong class="' + (np7 >= 0 ? 'c-green' : 'c-red') + '">' + inr(np7) + '</strong>', '<strong class="' + (np30 >= 0 ? 'c-green' : 'c-red') + '">' + inr(np30) + '</strong>', '<strong class="' + (npAll >= 0 ? 'c-green' : 'c-red') + '">' + inr(npAll) + '</strong>'],
+      ['Blended MER (Sales / Ad Spend)', '—', '<strong>' + Number(w30.mer || 0).toFixed(2) + 'x</strong>', '—']
+    ];
+
+    var inpStyle = 'height:34px;background:var(--bg);border:1px solid var(--border-strong);color:var(--ink);padding:0 10px;font-size:12px;outline:none;';
+
+    var pay = fin.payout_reconciliation || {};
+    var bc = fin.beancount || {};
+    var bcAccts = bc.accounts || [];
+
+    var bcTbl = !bcAccts.length
+      ? '<div class="empty">Sync Finance once to generate your Beancount Double-Entry Balance Sheet.</div>'
+      : '<table><thead><tr><th>Double-Entry Account (Beancount)</th><th>Type</th><th>Balance (INR)</th></tr></thead><tbody>' +
+        bcAccts.map(function (a) {
+          var tCls = a.type === 'ASSET' ? 'green' : (a.type === 'INCOME' ? 'blue' : 'amber');
+          return '<tr><td class="mono"><strong>' + esc(a.account) + '</strong></td><td><span class="badge ' + tCls + '">' + esc(a.type) + '</span></td><td class="mono"><strong>' + inr(a.balance_inr) + '</strong></td></tr>';
+        }).join('') + '</tbody></table>';
+
+    var expTbl = !exps.length
+      ? '<div class="empty">No extra expenses logged yet. Log manually or drop any Meta/Delhivery/Vendor GST PDF bill below — auto-deducts from Net Profit &amp; tracks GST ITC.</div>'
+      : '<table><thead><tr><th>Date</th><th>Category</th><th>Vendor / Description</th><th>GST ITC</th><th>Total</th><th>Action</th></tr></thead><tbody>' +
+        exps.map(function (e) {
+          var isRto = String(e.category || '').toLowerCase().indexOf('rto') !== -1;
+          var metaSub = [e.vendor, e.gstin ? 'GSTIN: ' + e.gstin : '', e.invoice_no ? '#' + e.invoice_no : ''].filter(Boolean).join(' · ');
+          return '<tr>' +
+            '<td class="mono prod-meta">' + esc(e.expense_date) + '</td>' +
+            '<td><span class="badge ' + (isRto ? 'red' : 'muted') + '">' + esc(e.category) + '</span></td>' +
+            '<td><div>' + esc(e.description) + '</div>' + (metaSub ? '<div class="mono prod-meta">' + esc(metaSub) + '</div>' : '') + '</td>' +
+            '<td class="mono c-green">' + (Number(e.gst_itc_inr || 0) > 0 ? inr(e.gst_itc_inr) : '—') + '</td>' +
+            '<td class="mono c-red"><strong>-' + inr(e.amount_inr) + '</strong></td>' +
+            '<td><button class="btn sm js-del-exp" data-id="' + esc(e.id) + '">Remove</button></td>' +
+          '</tr>';
+        }).join('') + '</tbody></table>';
+
+    document.getElementById('viewRoot').innerHTML = '' +
+      '<div class="kpis">' +
+        '<div class="kpi"><div class="kpi-label">Total Sales (30d)</div><div class="kpi-val">' + inr(w30.gross_rev || 0) + '</div><div class="kpi-sub">All-Time: ' + inr(wall.gross_rev || 0) + ' (' + (wall.orders || 0) + ' ord)</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Less: Ad Spend (30d)</div><div class="kpi-val c-amber">-' + inr(w30.ad_spend || 0) + '</div><div class="kpi-sub">Bal ' + inr(fin.meta_balance_inr || 0) + ' · ' + (fin.ad_runway_days != null ? fin.ad_runway_days + 'd runway' : '—') + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Less: RTO + Other Exp (30d)</div><div class="kpi-val c-red">-' + inr((rto30 || 0) + (w30.other_expenses || 0)) + '</div><div class="kpi-sub">RTO: ' + inr(rto30) + ' · GST ITC: ' + inr(bc.total_gst_itc_inr || 0) + '</div></div>' +
+        '<div class="kpi ' + (np30 < 0 ? 'alert' : '') + '"><div class="kpi-label">True Net Profit (30d)</div><div class="kpi-val ' + (np30 >= 0 ? 'c-green' : 'c-red') + '">' + inr(np30) + '</div><div class="kpi-sub">After Ads, RTO, COGS &amp; Expenses</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Bank Settled vs Pending</div><div class="kpi-val c-green">' + inr(pay.total_bank_settled_inr || 0) + '</div><div class="kpi-sub">Pending COD/PG: ' + inr(pay.total_pending_receivables_inr || 0) + '</div></div>' +
+      '</div>' +
+
+      '<div class="section-head"><h3>GRPHX Accounts P&amp;L Statement (Sales &minus; Ads &minus; RTO &minus; COGS &minus; Other Expenses)</h3><div style="display:flex;gap:8px"><a class="btn sm" href="/api/finance/beancount">Export .beancount &#8595;</a><button class="btn sm" id="btnExportAccountsCsv">Export CA CSV &#8595;</button></div></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Accounting Line Item</th><th>Last 7 Days</th><th>Last 30 Days</th><th>All-Time</th></tr></thead><tbody>' +
+      pnlRows.map(function (r) {
+        return '<tr><td>' + r[0] + '</td><td class="mono">' + r[1] + '</td><td class="mono">' + r[2] + '</td><td class="mono">' + r[3] + '</td></tr>';
+      }).join('') +
+      '</tbody></table></div>' +
+
+      '<div class="agent-grid" style="margin-top:18px;margin-bottom:18px">' +
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>A / GST Invoice &amp; Bill PDF Auto-Reader</h3><span class="badge green">PYPDF + QWEN 3.8</span></div>' +
+          '<div class="prod-meta">Upload any <strong>Meta Ads GST PDF</strong>, <strong>Delhivery RTO/Freight Bill</strong>, or <strong>Fabric/Label Vendor PDF</strong> &mdash; auto-extracts Vendor, GSTIN, GST ITC &amp; Total into your Expense Ledger.</div>' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+            '<input id="inpBillPdf" type="file" accept=".pdf,application/pdf" style="font-size:12px;color:var(--muted);flex:1">' +
+            '<button class="btn primary" id="btnUploadBill">Parse &amp; Log PDF</button>' +
+          '</div>' +
+          '<div id="outBillParse" class="mono prod-meta"></div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>C / COD Remittance &amp; Bank Payout Reconciler</h3><span class="badge blue">DELHIVERY + RAZORPAY</span></div>' +
+          '<div class="prod-meta">Upload <strong>Delhivery COD Remittance CSV</strong> or <strong>Razorpay Settlement CSV</strong> to reconcile Settled Bank Cash vs Pending Courier/PG Receivables.</div>' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+            '<select id="selPayoutSrc" style="' + inpStyle + '"><option value="DELHIVERY_COD">Delhivery COD CSV</option><option value="RAZORPAY_PREPAID">Razorpay Payout CSV</option></select>' +
+            '<input id="inpPayoutCsv" type="file" accept=".csv,text/csv" style="font-size:12px;color:var(--muted);flex:1">' +
+            '<button class="btn primary" id="btnUploadCsv">Reconcile CSV</button>' +
+          '</div>' +
+          '<div class="mono prod-meta">COD Pending: <strong>' + inr(pay.pending_with_courier_cod_inr || 0) + '</strong> · Prepaid PG Pending: <strong>' + inr(pay.pending_with_pg_prepaid_inr || 0) + '</strong> · Settled Entries: <strong>' + (pay.settlement_count || 0) + '</strong></div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="section-head"><h3>Log Manual Business Expense / RTO Cost</h3><span>Deducts immediately from 7d / 30d / All-Time Net Profit</span></div>' +
+      '<div class="split-box" style="margin-bottom:18px">' +
+        '<div style="display:grid;grid-template-columns:135px 190px 1fr 125px auto;gap:8px;align-items:center">' +
+          '<input id="expDate" type="date" value="' + todayIso + '" style="' + inpStyle + '">' +
+          '<select id="expCat" style="' + inpStyle + '">' +
+            '<option>RTO / Return Shipping</option>' +
+            '<option>Packaging / Masks / Labels</option>' +
+            '<option>Creator / Shoot / Video GPU</option>' +
+            '<option>Manufacturing / Sampling</option>' +
+            '<option>Shopify / Software / Tools</option>' +
+            '<option>Studio / Team / Rent</option>' +
+            '<option>Other Expense</option>' +
+          '</select>' +
+          '<input id="expDesc" type="text" placeholder="e.g. Delhivery RTO bill / DTF labels / Vast.ai GPU..." style="' + inpStyle + '">' +
+          '<input id="expAmt" type="number" min="1" step="1" placeholder="Amount ₹" style="' + inpStyle + '">' +
+          '<button class="btn primary" id="btnAddExp">+ Add Expense</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="table-wrap">' + expTbl + '</div>' +
+      '<div class="section-head"><h3>B / Double-Entry Accounting Ledger (Beancount Standard)</h3><span>Strictly balanced Debits = Credits · Saved at scratch/finance_reports/grphx_books.beancount</span></div>' +
+      '<div class="table-wrap">' + bcTbl + '</div>';
+
+    document.getElementById('btnUploadBill').addEventListener('click', function (e) {
+      var fEl = document.getElementById('inpBillPdf');
+      var outEl = document.getElementById('outBillParse');
+      if (!fEl.files || !fEl.files[0]) { showToast('Choose a PDF invoice first'); return; }
+      var file = fEl.files[0];
+      e.target.disabled = true;
+      outEl.textContent = 'Parsing PDF with pypdf + Qwen 3.8 27B...';
+      var reader = new FileReader();
+      reader.onload = function () {
+        fetch('/api/finance/upload-bill', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: file.name, pdf_base64: reader.result })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res.ok && res.state) {
+              STATE = res.state;
+              render();
+              var p = res.parsed || {};
+              showToast('Logged ' + (p.vendor || 'Bill') + ' ' + inr(p.total_inr || 0) + ' (ITC ' + inr(p.gst_itc_inr || 0) + ')');
+            } else {
+              outEl.style.color = 'var(--red)';
+              outEl.textContent = res.error || 'Parse failed';
+              e.target.disabled = false;
+            }
+          })
+          .catch(function () { outEl.textContent = 'Upload error'; e.target.disabled = false; });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btnUploadCsv').addEventListener('click', function (e) {
+      var fEl = document.getElementById('inpPayoutCsv');
+      if (!fEl.files || !fEl.files[0]) { showToast('Choose a Delhivery or Razorpay CSV first'); return; }
+      e.target.disabled = true;
+      var reader = new FileReader();
+      reader.onload = function () {
+        fetch('/api/finance/reconcile-csv', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source: document.getElementById('selPayoutSrc').value, csv_text: reader.result })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res.ok && res.state) {
+              STATE = res.state;
+              render();
+              var r0 = res.result || {};
+              showToast('Reconciled ' + (r0.inserted_rows || 0) + ' payouts (' + inr(r0.newly_settled_inr || 0) + ')');
+            } else {
+              showToast(res.error || 'Reconcile failed');
+              e.target.disabled = false;
+            }
+          })
+          .catch(function () { showToast('CSV upload failed'); e.target.disabled = false; });
+      };
+      reader.readAsText(fEl.files[0]);
+    });
+
+    document.getElementById('btnAddExp').addEventListener('click', function (e) {
+      var amt = Number(document.getElementById('expAmt').value || 0);
+      if (amt <= 0) { showToast('Enter amount > ₹0'); return; }
+      e.target.disabled = true;
+      fetch('/api/finance/expense', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          expense_date: document.getElementById('expDate').value,
+          category: document.getElementById('expCat').value,
+          description: document.getElementById('expDesc').value,
+          amount_inr: amt
+        })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res.ok && res.state) {
+            STATE = res.state;
+            render();
+            showToast('Expense logged & Net Profit updated!');
+          } else {
+            showToast(res.error || 'Failed to add expense');
+          }
+        })
+        .catch(function () { showToast('Failed to add expense'); });
+    });
+
+    document.querySelectorAll('.js-del-exp').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        fetch('/api/finance/expense/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: Number(btn.dataset.id) })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res.ok && res.state) { STATE = res.state; render(); showToast('Expense removed'); }
+          });
+      });
+    });
+
+    document.getElementById('btnExportAccountsCsv').addEventListener('click', function () {
+      var csv = [
+        'Line_Item,Last_7_Days_INR,Last_30_Days_INR,All_Time_INR',
+        ['Total_Gross_Sales', w7.gross_rev || 0, w30.gross_rev || 0, wall.gross_rev || 0].join(','),
+        ['Less_Meta_Ads', -(w7.ad_spend || 0), -(w30.ad_spend || 0), -(wall.ad_spend || 0)].join(','),
+        ['Less_RTO_Cost_and_Reserve', -rto7, -rto30, -rtoAll].join(','),
+        ['Less_COGS', -(w7.cogs || 0), -(w30.cogs || 0), -(wall.cogs || 0)].join(','),
+        ['Less_Ship_Pack_PG', -((w7.ship_pack || 0) + (w7.pg_fees || 0)), -((w30.ship_pack || 0) + (w30.pg_fees || 0)), -((wall.ship_pack || 0) + (wall.pg_fees || 0))].join(','),
+        ['Less_Other_Expenses', -(w7.other_expenses || 0), -(w30.other_expenses || 0), -(wall.other_expenses || 0)].join(','),
+        ['TRUE_NET_PROFIT', np7, np30, npAll].join(','),
+        '',
+        'Expense_Date,Category,Description,Amount_INR'
+      ];
+      exps.forEach(function (e) {
+        csv.push([e.expense_date, '"' + String(e.category).replace(/"/g, '""') + '"', '"' + String(e.description).replace(/"/g, '""') + '"', e.amount_inr].join(','));
+      });
+      var blob = new Blob([csv.join('\n')], { type: 'text/csv' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'GRPHX_Accounts_PnL_' + todayIso + '.csv';
+      a.click();
+      showToast('Exported GRPHX Accounts CSV');
+    });
+  }
+
+  function renderCreators() {
+    var cr = STATE.creators || {};
+    var sum = cr.summary || {};
+    var rows = (cr.rows || []).filter(function (r) {
+      if (crTab === 'barter' && r.tier !== 'barter') return false;
+      if (crTab === 'human_hardware' && r.tier !== 'human_hardware') return false;
+      if (crTab === 'active' && r.status === 'vetted') return false;
+      if (crQuery) {
+        var hay = ((r.handle || '') + ' ' + (r.name || '') + ' ' + (r.city || '') + ' ' + (r.sku || '') + ' ' + (r.notes || '')).toLowerCase();
+        if (hay.indexOf(crQuery) === -1) return false;
+      }
+      return true;
+    });
+
+    var tbl = !rows.length
+      ? '<div class="empty">No creators match this filter.</div>'
+      : '<table><thead><tr><th>Creator</th><th>Tier / City</th><th>Followers / Views</th><th>Score</th><th>Assigned In-Stock SKU</th><th>Status</th><th>Outreach</th></tr></thead><tbody>' +
+        rows.map(function (r, idx) {
+          var tBadge = r.tier === 'barter' ? '<span class="badge green">ZERO-BUDGET BARTER</span>' : '<span class="badge purple">HUMAN HARDWARE</span>';
+          var stOpts = ['vetted', 'outreach_sent', 'confirmed', 'shipped', 'posted'].map(function (st) {
+            return '<option value="' + st + '"' + (r.status === st ? ' selected' : '') + '>' + st.toUpperCase() + '</option>';
+          }).join('');
+          var igUrl = 'https://www.instagram.com/' + encodeURIComponent((r.handle || '').replace(/^@/, '')) + '/';
+          return '<tr>' +
+            '<td><div class="prod-name">' + esc(r.handle) + '</div><div class="prod-meta">' + esc(r.name) + ' · Code: ' + esc(r.code) + '</div></td>' +
+            '<td>' + tBadge + '<div class="prod-meta">' + esc(r.city) + ' · ' + esc(r.niche) + '</div></td>' +
+            '<td class="mono">' + Number(r.followers || 0).toLocaleString('en-IN') + ' / ' + Number(r.median_views || 0).toLocaleString('en-IN') + '</td>' +
+            '<td class="mono"><strong>' + esc(r.vet_score) + '</strong></td>' +
+            '<td><div>' + esc(r.sku) + '</div><div class="prod-meta">Size: ' + esc(r.size) + '</div></td>' +
+            '<td><select class="js-cr-status" data-handle="' + esc(r.handle) + '" style="height:28px;background:var(--bg);border:1px solid var(--border-strong);color:var(--ink);font-size:10px;padding:0 6px">' + stOpts + '</select></td>' +
+            '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+              '<button class="btn sm primary js-copy-dm" data-idx="' + idx + '">Copy DM</button>' +
+              '<a class="btn sm" href="' + igUrl + '" target="_blank" rel="noopener">IG &#8599;</a>' +
+            '</div></td></tr>';
+        }).join('') + '</tbody></table>';
+
+    document.getElementById('viewRoot').innerHTML = '' +
+      '<div class="kpis cols-4">' +
+        '<div class="kpi"><div class="kpi-label">Active Real Creators</div><div class="kpi-val">' + (sum.total || 0) + '</div><div class="kpi-sub">Loaded in seeding_ledger.db</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Zero-Budget Barter</div><div class="kpi-val c-green">' + (sum.barter_count || 0) + '</div><div class="kpi-sub">Verified high views/follower</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Human Hardware Icons</div><div class="kpi-val">' + (sum.human_hardware_count || 0) + '</div><div class="kpi-sub">B-Boy · Skate · Parkour · Cali</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Outreach / Shipped</div><div class="kpi-val c-blue">' + (sum.outreach_sent || 0) + ' / ' + (sum.shipped || 0) + '</div><div class="kpi-sub">' + (sum.posted || 0) + ' collab posts live</div></div>' +
+      '</div>' +
+      '<div class="controls">' +
+        '<div class="tabs" id="crTabs">' +
+          '<button class="tab ' + (crTab === 'all' ? 'active' : '') + '" data-t="all">All (' + (sum.total || 0) + ')</button>' +
+          '<button class="tab ' + (crTab === 'barter' ? 'active' : '') + '" data-t="barter">Zero-Budget Barter (' + (sum.barter_count || 0) + ')</button>' +
+          '<button class="tab ' + (crTab === 'human_hardware' ? 'active' : '') + '" data-t="human_hardware">Human Hardware (' + (sum.human_hardware_count || 0) + ')</button>' +
+          '<button class="tab ' + (crTab === 'active' ? 'active' : '') + '" data-t="active">DM Sent / Active</button>' +
+        '</div>' +
+        '<div class="ctrl-right"><input class="search-input" id="crSearch" type="search" value="' + esc(crQuery) + '" placeholder="Search handle, city, SKU..."></div>' +
+      '</div>' +
+      '<div class="table-wrap">' + tbl + '</div>';
+
+    document.querySelectorAll('#crTabs .tab').forEach(function (b) {
+      b.addEventListener('click', function () { crTab = b.dataset.t; renderCreators(); });
+    });
+    document.getElementById('crSearch').addEventListener('input', function (e) { crQuery = e.target.value.trim().toLowerCase(); renderCreators(); });
+    document.querySelectorAll('.js-copy-dm').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var r = rows[Number(btn.dataset.idx)];
+        if (r && r.dm_copy) {
+          navigator.clipboard.writeText(r.dm_copy).then(function () { showToast('Copied DM for ' + r.handle); });
+        }
+      });
+    });
+    document.querySelectorAll('.js-cr-status').forEach(function (sel) {
+      sel.addEventListener('change', function () { updateCreatorStatus(sel.dataset.handle, sel.value); });
+    });
+  }
+
+  function renderAutopilot() {
+    var ap = STATE.autopilot || {};
+    var las = ap.launchagents || [];
+    var jobs = ap.jobs || {};
+    var inbox = ap.wa_inbox || [];
+
+    var laHtml = '<table><thead><tr><th>macOS LaunchAgent</th><th>Schedule</th><th>Label</th><th>Status</th></tr></thead><tbody>' +
+      las.map(function (a) {
+        return '<tr><td class="prod-name">' + esc(a.title) + '</td><td>' + esc(a.schedule) + '</td><td class="mono prod-meta">' + esc(a.label) + '</td><td><span class="badge ' + (a.active ? 'green' : 'red') + '">' + esc(a.state) + '</span></td></tr>';
+      }).join('') + '</tbody></table>';
+
+    var jobKeys = Object.keys(jobs);
+    var jobHtml = !jobKeys.length
+      ? '<div class="empty">No scheduled runs recorded yet.</div>'
+      : '<table><thead><tr><th>Job</th><th>Last Run</th><th>Status</th><th>Latest Summary</th></tr></thead><tbody>' +
+        jobKeys.map(function (k) {
+          var j = jobs[k] || {};
+          var cls = j.status === 'OK' ? 'green' : (j.status === 'QUIET_HOURS_SKIPPED' ? 'amber' : 'red');
+          return '<tr><td class="mono"><strong>' + esc(k.toUpperCase()) + '</strong></td><td class="mono prod-meta">' + esc(j.last_run || '—') + '</td><td><span class="badge ' + cls + '">' + esc(j.status || '—') + '</span></td><td>' + esc(j.summary || '—') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+
+    var inboxHtml = !inbox.length
+      ? '<div class="empty">No live inbound WhatsApp replies logged yet. Messages sent to +91 95992 22877 appear here automatically — or send a manual message above.</div>'
+      : '<table><thead><tr><th>Time</th><th>Customer</th><th>Message / Reply</th><th>Intent</th><th>Action</th></tr></thead><tbody>' +
+        inbox.map(function (m) {
+          var isManual = m.detected_intent === 'FOUNDER_MANUAL_REPLY';
+          return '<tr>' +
+            '<td class="mono prod-meta">' + esc(m.timestamp) + '</td>' +
+            '<td><div class="prod-name">' + esc(m.sender_name) + '</div><div class="prod-meta">+' + esc(m.phone) + '</div></td>' +
+            '<td><div>' + esc(isManual ? m.reply_text : m.inbound_text) + '</div>' + (!isManual && m.reply_text ? '<div class="prod-meta" style="color:var(--green);margin-top:3px">Bot: ' + esc(String(m.reply_text).slice(0, 120)) + '</div>' : '') + '</td>' +
+            '<td><span class="badge ' + (isManual ? 'green' : 'blue') + '">' + esc(m.detected_intent) + '</span></td>' +
+            '<td><button class="btn sm js-wa-prefill" data-phone="' + esc(m.phone) + '" data-name="' + esc(m.sender_name) + '">Reply</button></td>' +
+          '</tr>';
+        }).join('') + '</tbody></table>';
+
+    var webhookBox = !ap.wa_webhook_url ? '' :
+      '<div class="split-box" style="margin-bottom:18px;border-color:#2c5e3a">' +
+        '<div class="split-head"><span>LIVE CLOUDFLARE HTTPS WEBHOOK (META WHATSAPP CLOUD API)</span><span class="badge green">TUNNEL LIVE</span></div>' +
+        '<div class="mono prod-meta" style="line-height:1.8">' +
+          '<strong>Callback URL:</strong> <code>' + esc(ap.wa_webhook_url) + '</code><br>' +
+          '<strong>Verify Token:</strong> <code>' + esc(ap.wa_verify_token || 'grphx_wa_concierge_2027') + '</code>' +
+        '</div>' +
+      '</div>';
+
+    var inpStyle = 'height:34px;background:var(--bg);border:1px solid var(--border-strong);color:var(--ink);padding:0 10px;font-size:12px;outline:none;';
+    var waReplyBox = '' +
+      '<div class="section-head"><h3>Manual WhatsApp Concierge Reply (+91 95992 22877)</h3><span>Reply directly from GRPHX™ OS (replaces ₹3,000/mo Wati/Interakt CRM)</span></div>' +
+      '<div class="split-box" style="margin-bottom:18px">' +
+        '<div style="display:grid;grid-template-columns:170px 1fr auto;gap:8px;align-items:center">' +
+          '<input id="waManualPhone" type="text" placeholder="+91 98XXXXXXXX" style="' + inpStyle + '">' +
+          '<input id="waManualText" type="text" placeholder="Type manual WhatsApp reply (sizing, checkout link, studio update)..." style="' + inpStyle + '">' +
+          '<button class="btn primary" id="btnSendManualWa">Send WhatsApp &rarr;</button>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('viewRoot').innerHTML = '' +
+      '<div class="kpis cols-4">' +
+        '<div class="kpi"><div class="kpi-label">Active LaunchAgents</div><div class="kpi-val c-green">' + (ap.active_launchagents || 0) + ' / ' + (ap.total_launchagents || 8) + '</div><div class="kpi-sub">Reboot-safe macOS daemons</div></div>' +
+        '<div class="kpi"><div class="kpi-label">India Quiet Hours Guard</div><div class="kpi-val">22:00–09:00</div><div class="kpi-sub">Zero late-night WhatsApp spam</div></div>' +
+        '<div class="kpi"><div class="kpi-label">WA 2-Way Inbox</div><div class="kpi-val">' + (ap.wa_inbox_count || 0) + '</div><div class="kpi-sub">Auto-COD · NDR · Qwen 3.8</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Nightly DB Backup</div><div class="kpi-val c-green">23:55 IST</div><div class="kpi-sub">All 7 SQLite DBs + Beancount</div></div>' +
+      '</div>' +
+      webhookBox +
+      waReplyBox +
+      '<div class="section-head"><h3>2-Way WhatsApp Inbound Concierge Inbox</h3><span>Auto-confirms COD &amp; NDR replies · Click Reply to message directly</span></div><div class="table-wrap">' + inboxHtml + '</div>' +
+      '<div class="section-head"><h3>Permanent macOS LaunchAgents</h3><span>Installed in ~/Library/LaunchAgents</span></div><div class="table-wrap">' + laHtml + '</div>' +
+      '<div class="section-head"><h3>Autopilot Job Execution Ledger</h3><span>From scratch/autopilot/autopilot_status.json</span></div><div class="table-wrap">' + jobHtml + '</div>';
+
+    document.querySelectorAll('.js-wa-prefill').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var ph = document.getElementById('waManualPhone');
+        var tx = document.getElementById('waManualText');
+        if (ph) ph.value = btn.dataset.phone || '';
+        if (tx) tx.focus();
+        showToast('Replying to ' + (btn.dataset.name || btn.dataset.phone));
+      });
+    });
+
+    document.getElementById('btnSendManualWa').addEventListener('click', function (e) {
+      var ph = document.getElementById('waManualPhone').value.trim();
+      var tx = document.getElementById('waManualText').value.trim();
+      if (!ph || !tx) { showToast('Enter phone number and message'); return; }
+      e.target.disabled = true;
+      fetch('/api/wa/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: ph, text: tx })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res.ok && res.state) {
+            STATE = res.state;
+            render();
+            showToast('WhatsApp sent via +91 95992 22877!');
+          } else {
+            showToast(res.error || 'Send failed');
+            e.target.disabled = false;
+          }
+        })
+        .catch(function () { showToast('WhatsApp send failed'); e.target.disabled = false; });
+    });
+  }
+
+  function renderNdr() {
+    var ndr = STATE.ndr || {};
+    var sum = ndr.summary || {};
+    var rows = ndr.rows || [];
+    var dr = ndr.daily_report || {};
+    var td = dr.today || {};
+    var ov = dr.overall || {};
+    var hist = dr.history || [];
+    var ships = dr.shipments || [];
+
+    var histHtml = !hist.length
+      ? '<div class="empty">Daily delivery history builds automatically as orders are dispatched via Delhivery One.</div>'
+      : '<table><thead><tr><th>Date</th><th>Out for Delivery</th><th>Total Attempts</th><th>Successful</th><th>Failed (NDR)</th><th>Fake Confirmed</th><th>RTO</th><th>Success Rate</th></tr></thead><tbody>' +
+        hist.map(function (h) {
+          var rate = Number(h.success_rate_pct || 0);
+          var rCls = rate >= 80 ? 'green' : (rate > 0 ? 'amber' : 'muted');
+          return '<tr>' +
+            '<td class="mono"><strong>' + esc(h.report_date) + '</strong></td>' +
+            '<td class="mono">' + (h.out_for_delivery || 0) + '</td>' +
+            '<td class="mono"><strong>' + (h.total_attempts || 0) + '</strong></td>' +
+            '<td class="mono c-green"><strong>' + (h.successful_deliveries || 0) + '</strong></td>' +
+            '<td class="mono ' + ((h.failed_attempts || 0) ? 'c-red' : '') + '"><strong>' + (h.failed_attempts || 0) + '</strong></td>' +
+            '<td class="mono ' + ((h.fake_attempts_confirmed || 0) ? 'c-red' : '') + '">' + (h.fake_attempts_confirmed || 0) + '</td>' +
+            '<td class="mono">' + (h.rto_count || 0) + '</td>' +
+            '<td><span class="badge ' + rCls + '">' + (h.total_attempts ? rate.toFixed(1) + '%' : '—') + '</span></td>' +
+          '</tr>';
+        }).join('') + '</tbody></table>';
+
+    var shipHtml = !ships.length
+      ? '<div class="empty">No dispatched AWBs yet. Once orders are fulfilled on Shopify / Delhivery One, every shipment\'s Expected Delivery Date, automatic "Delivering Today" WhatsApp alert status, and live scan appear here.</div>'
+      : '<table><thead><tr><th>Order</th><th>Courier / AWB</th><th>Customer</th><th>Expected Date</th><th>Delivering Today WA</th><th>Attempts</th><th>Status</th></tr></thead><tbody>' +
+        ships.map(function (s) {
+          var bCls = s.bucket === 'DELIVERED' ? 'green' : (s.bucket === 'FAILED' || s.bucket === 'RTO' ? 'red' : 'blue');
+          var aStr = s.delivery_alert_status || 'IN_TRANSIT';
+          var aCls = aStr.indexOf('SENT') === 0 ? 'green' : (aStr.indexOf('DUE_TODAY') === 0 ? 'amber' : 'muted');
+          return '<tr>' +
+            '<td class="mono"><strong>' + esc(s.order_name) + '</strong></td>' +
+            '<td class="mono">' + esc(s.courier) + ' · ' + esc(s.awb) + '</td>' +
+            '<td><div class="prod-name">' + esc(s.customer_name) + '</div><div class="prod-meta">' + esc(s.city) + '</div></td>' +
+            '<td class="mono"><strong>' + esc(s.expected_delivery_date || 'Pending ETA') + '</strong></td>' +
+            '<td><span class="badge ' + aCls + '">' + esc(aStr) + '</span></td>' +
+            '<td class="mono">' + (s.attempts || 0) + '</td>' +
+            '<td><span class="badge ' + bCls + '">' + esc(s.status || s.bucket) + '</span></td>' +
+          '</tr>';
+        }).join('') + '</tbody></table>';
+
+    var tbl = !rows.length
+      ? '<div class="empty">No 1st-delivery failures (NDR) detected right now. 30-minute Autopilot monitors Shopify Fulfillments + Delhivery One Live API automatically.</div>'
+      : '<table><thead><tr><th>Order / AWB</th><th>Customer</th><th>Courier Reason</th><th>Customer Verified?</th><th>Partner Complaint / Escalation</th><th>Actions</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          var vCls = r.attempt_verified === 'NO_FAKE_ATTEMPT' ? 'red' : (r.attempt_verified === 'YES_REAL_ATTEMPT' ? 'green' : 'amber');
+          var cCls = (r.complaint_status && r.complaint_status !== 'NONE') ? 'red' : 'muted';
+          return '<tr>' +
+            '<td class="mono"><strong>' + esc(r.order_name) + '</strong><div class="prod-meta">' + esc(r.courier) + ' · ' + esc(r.awb) + '</div></td>' +
+            '<td><div class="prod-name">' + esc(r.customer_name) + '</div><div class="prod-meta">' + esc(r.city) + (r.phone ? ' · +' + esc(r.phone) : '') + '</div></td>' +
+            '<td><div>' + esc(r.ndr_reason) + '</div><div class="prod-meta">' + esc(r.items_summary) + '</div></td>' +
+            '<td><span class="badge ' + vCls + '">' + esc(r.attempt_verified) + '</span>' + (r.customer_reply ? '<div class="prod-meta">"' + esc(r.customer_reply) + '"</div>' : '') + '</td>' +
+            '<td><span class="badge ' + cCls + '">' + esc(r.complaint_status || 'NONE') + '</span>' + (r.complaint_ticket ? '<div class="mono prod-meta">' + esc(r.complaint_ticket) + '</div>' : '') + '</td>' +
+            '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+              (r.wa_link ? '<a class="btn sm" href="' + esc(r.wa_link) + '" target="_blank">WA Customer &#8599;</a>' : '') +
+              (r.mailto_link ? '<a class="btn sm primary" href="' + esc(r.mailto_link) + '">Email Courier &#8599;</a>' : '') +
+            '</div></td></tr>';
+        }).join('') + '</tbody></table>';
+
+    document.getElementById('viewRoot').innerHTML = '' +
+      '<div class="kpis">' +
+        '<div class="kpi"><div class="kpi-label">Attempts Today</div><div class="kpi-val">' + (td.total_attempts || 0) + '</div><div class="kpi-sub">All-time: ' + (ov.total_attempts || 0) + ' · OFD: ' + (td.out_for_delivery || 0) + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Successful Today</div><div class="kpi-val c-green">' + (td.successful || 0) + '</div><div class="kpi-sub">All-time delivered: ' + (ov.successful || 0) + '</div></div>' +
+        '<div class="kpi ' + ((td.failed || 0) ? 'alert' : '') + '"><div class="kpi-label">Failed Today (NDR)</div><div class="kpi-val c-red">' + (td.failed || 0) + '</div><div class="kpi-sub">Fake confirmed: ' + (sum.fake_attempts_detected || 0) + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Delivery Success Rate</div><div class="kpi-val">' + ((td.total_attempts || 0) ? (td.success_rate_pct + '%') : '—') + '</div><div class="kpi-sub">RTO today: ' + (td.rto || 0) + ' · Overall: ' + (ov.success_rate_pct || 0) + '%</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Partner Complaints</div><div class="kpi-val c-amber">' + (sum.complaints_raised || 0) + '</div><div class="kpi-sub">Awaiting WA reply: ' + (sum.awaiting_customer_reply || 0) + '</div></div>' +
+      '</div>' +
+      '<div class="section-head"><h3>Daily Delivery Report (Attempts · Successful · Failed)</h3><span>Auto-logged daily from Delhivery One + Shopify Fulfillments</span></div>' +
+      '<div class="table-wrap">' + histHtml + '</div>' +
+      '<div class="section-head"><h3>1st-Failure NDR Verification &amp; Fake-Attempt Complaints</h3><span>Customer replies NO &rarr; Auto Delhivery RE-ATTEMPT + Formal Complaint</span></div>' +
+      '<div class="table-wrap">' + tbl + '</div>' +
+      '<div class="section-head"><h3>Live Dispatched Shipments Tracker</h3><span>Delhivery One real-time AWB scan status</span></div>' +
+      '<div class="table-wrap">' + shipHtml + '</div>';
+  }
+
+  function saveIntegrationForm(envFile, updates, btn) {
+    if (location.protocol === 'file:') {
+      showToast('Open http://127.0.0.1:8790 to save API keys');
+      return;
+    }
+    var orig = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'SAVING...'; }
+    fetch('/api/settings/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ env_file: envFile, updates: updates })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res.ok && res.state) {
+          STATE = res.state;
+          render();
+          showToast('Saved securely to ' + envFile + ' (chmod 600)');
+        } else {
+          showToast(res.error || 'Save failed');
+        }
+      })
+      .catch(function () { showToast('Save failed'); })
+      .finally(function () { if (btn) { btn.disabled = false; btn.textContent = orig; } });
+  }
+
+  function testIntegration(provider, outElId, btn) {
+    var outEl = document.getElementById(outElId);
+    var orig = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'TESTING...'; }
+    fetch('/api/settings/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: provider })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (outEl) {
+          outEl.style.color = res.ok ? 'var(--green)' : 'var(--red)';
+          outEl.textContent = (res.ok ? '✓ ' : '✗ ') + (res.message || '');
+        }
+        showToast(res.ok ? 'Connection Verified!' : 'Test failed');
+      })
+      .catch(function () { showToast('Test request failed'); })
+      .finally(function () { if (btn) { btn.disabled = false; btn.textContent = orig; } });
+  }
+
+  function renderIntegrations() {
+    var intg = STATE.integrations || {};
+    var dlv = intg.delhivery || {};
+    var llm = intg.llm || {};
+    var sr = intg.shiprocket || {};
+    var core = intg.core || {};
+
+    var inpStyle = 'width:100%;height:38px;background:var(--bg);border:1px solid var(--border-strong);color:var(--ink);padding:0 12px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;outline:none;';
+
+    document.getElementById('viewRoot').innerHTML = '' +
+      '<div class="kpis cols-4">' +
+        '<div class="kpi ' + (dlv.token_set ? '' : 'warn') + '"><div class="kpi-label">Delhivery One API</div><div class="kpi-val ' + (dlv.token_set ? 'c-green' : 'c-amber') + '">' + (dlv.token_set ? 'LINKED' : 'PASTE KEY') + '</div><div class="kpi-sub">' + (dlv.token_set ? esc(dlv.token_mask) : 'Needed for auto NDR + Re-attempt') + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Cloud AI (Groq Qwen 3.8)</div><div class="kpi-val ' + ((llm.groq_set || llm.hf_set || llm.openrouter_set) ? 'c-green' : 'c-amber') + '">' + ((llm.groq_set || llm.hf_set || llm.openrouter_set) ? 'LIVE' : 'NOT SET') + '</div><div class="kpi-sub">' + esc(llm.model || 'qwen/qwen3.8-27b') + ' · 0% Mac RAM</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Shopify + Meta + WA</div><div class="kpi-val c-green">CONNECTED</div><div class="kpi-sub">' + esc(core.shopify_shop || 'grphx-3') + ' · ' + esc(core.wa_phone || '') + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Local Key Vault Security</div><div class="kpi-val">CHMOD 600</div><div class="kpi-sub">100% local · Git &amp; Shopify ignored</div></div>' +
+      '</div>' +
+
+      '<div class="agent-grid">' +
+        '<div class="agent-card" style="border-color:' + (dlv.token_set ? 'var(--border)' : 'var(--amber)') + '">' +
+          '<div class="agent-card-head"><h3>01 / Delhivery One API Token</h3><span class="badge ' + (dlv.token_set ? 'green' : 'amber') + '">' + (dlv.token_set ? 'CONNECTED (' + esc(dlv.token_mask) + ')' : 'PASTE TOKEN BELOW') + '</span></div>' +
+          '<div class="prod-meta" style="line-height:1.6">Open <strong>one.delhivery.com</strong> &rarr; <strong>Settings</strong> &rarr; <strong>API Setup</strong> &rarr; copy your Live API Token &amp; paste here:</div>' +
+          '<input id="inpDlvToken" type="password" placeholder="' + (dlv.token_set ? 'Saved (' + esc(dlv.token_mask) + ') — paste new to replace' : 'Paste Delhivery One API Token here...') + '" style="' + inpStyle + '">' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+            '<button class="btn primary" id="btnSaveDlv">Save Delhivery Token</button>' +
+            '<button class="btn green" id="btnTestDlv">Test Connection &#10003;</button>' +
+            '<span id="outTestDlv" class="mono prod-meta"></span>' +
+          '</div>' +
+          '<div class="agent-foot" style="flex-direction:column;align-items:flex-start;gap:6px">' +
+            '<div><strong>Real-Time Delhivery Push Webhook URL:</strong></div>' +
+            '<div style="display:flex;gap:8px;width:100%;align-items:center"><code style="flex:1;overflow:hidden;text-overflow:ellipsis">' + esc(dlv.webhook_url || 'Start tunnel first') + '</code><button class="btn sm" id="btnCopyDlvWh">Copy URL</button></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>02 / Courier Auto-Complaint Email (Optional SMTP)</h3><span class="badge ' + (dlv.smtp_set ? 'green' : 'muted') + '">' + (dlv.smtp_set ? 'AUTO-EMAIL ON' : 'OPTIONAL') + '</span></div>' +
+          '<div class="prod-meta" style="line-height:1.6">Add your studio Gmail + App Password if you want Fake-NDR complaints auto-emailed to <code>support@delhivery.com</code> without clicking.</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+            '<input id="inpSmtpHost" type="text" value="' + esc(dlv.smtp_host || 'smtp.gmail.com') + '" placeholder="smtp.gmail.com" style="' + inpStyle + '">' +
+            '<input id="inpSmtpUser" type="email" value="' + esc(dlv.smtp_user || '') + '" placeholder="studio@grphx.in" style="' + inpStyle + '">' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+            '<input id="inpSmtpPass" type="password" placeholder="Gmail App Password (16 chars)" style="' + inpStyle + '">' +
+            '<input id="inpFounderCc" type="email" value="' + esc(dlv.founder_cc || '') + '" placeholder="Founder CC email" style="' + inpStyle + '">' +
+          '</div>' +
+          '<div><button class="btn primary" id="btnSaveSmtp">Save Auto-Email SMTP</button></div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>03 / Zero-Load Cloud AI Keys (.env.llm)</h3><span class="badge green">GROQ ACTIVE</span></div>' +
+          '<div class="prod-meta" style="line-height:1.6">Switch models anytime (e.g. <code>qwen/qwen3.8-27b</code> or <code>openai/gpt-oss-120b</code>) or add Hugging Face / OpenRouter keys.</div>' +
+          '<input id="inpGroqKey" type="password" placeholder="' + (llm.groq_set ? 'Groq Saved (' + esc(llm.groq_mask) + ') — leave blank to keep' : 'Paste Groq API Key (gsk_...)') + '" style="' + inpStyle + '">' +
+          '<input id="inpHfKey" type="password" placeholder="' + (llm.hf_set ? 'HF Saved (' + esc(llm.hf_mask) + ')' : 'Optional Hugging Face Token (hf_...)') + '" style="' + inpStyle + '">' +
+          '<input id="inpLlmModel" type="text" value="' + esc(llm.model || 'qwen/qwen3.8-27b') + '" placeholder="qwen/qwen3.8-27b" style="' + inpStyle + '">' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+            '<button class="btn primary" id="btnSaveLlm">Save Cloud AI Keys</button>' +
+            '<button class="btn green" id="btnTestLlm">Test Cloud AI &#10003;</button>' +
+            '<span id="outTestLlm" class="mono prod-meta"></span>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="agent-card">' +
+          '<div class="agent-card-head"><h3>04 / Shiprocket Backup (Optional)</h3><span class="badge ' + (sr.password_set ? 'green' : 'muted') + '">' + (sr.password_set ? 'CONNECTED' : 'OPTIONAL') + '</span></div>' +
+          '<div class="prod-meta" style="line-height:1.6">If you ever add Shiprocket alongside Delhivery One, paste your Shiprocket API User email &amp; password here.</div>' +
+          '<input id="inpSrEmail" type="email" value="' + esc(sr.email || '') + '" placeholder="Shiprocket API User Email" style="' + inpStyle + '">' +
+          '<input id="inpSrPass" type="password" placeholder="' + (sr.password_set ? 'Password Saved — leave blank to keep' : 'Shiprocket API User Password') + '" style="' + inpStyle + '">' +
+          '<div><button class="btn primary" id="btnSaveSr">Save Shiprocket</button></div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('btnSaveDlv').addEventListener('click', function (e) {
+      var tok = document.getElementById('inpDlvToken').value.trim();
+      if (!tok) { showToast('Paste your Delhivery One API token first'); return; }
+      saveIntegrationForm('.env.delhivery', { DELHIVERY_API_TOKEN: tok }, e.target);
+    });
+    document.getElementById('btnTestDlv').addEventListener('click', function (e) {
+      testIntegration('delhivery', 'outTestDlv', e.target);
+    });
+    document.getElementById('btnCopyDlvWh').addEventListener('click', function () {
+      navigator.clipboard.writeText(dlv.webhook_url || '').then(function () { showToast('Copied Delhivery Webhook URL'); });
+    });
+    document.getElementById('btnSaveSmtp').addEventListener('click', function (e) {
+      saveIntegrationForm('.env.delhivery', {
+        SMTP_HOST: document.getElementById('inpSmtpHost').value,
+        SMTP_USER: document.getElementById('inpSmtpUser').value,
+        SMTP_PASS: document.getElementById('inpSmtpPass').value,
+        FOUNDER_CC_EMAIL: document.getElementById('inpFounderCc').value
+      }, e.target);
+    });
+    document.getElementById('btnSaveLlm').addEventListener('click', function (e) {
+      saveIntegrationForm('.env.llm', {
+        GROQ_API_KEY: document.getElementById('inpGroqKey').value,
+        HF_TOKEN: document.getElementById('inpHfKey').value,
+        LLM_MODEL: document.getElementById('inpLlmModel').value
+      }, e.target);
+    });
+    document.getElementById('btnTestLlm').addEventListener('click', function (e) {
+      testIntegration('llm', 'outTestLlm', e.target);
+    });
+    document.getElementById('btnSaveSr').addEventListener('click', function (e) {
+      saveIntegrationForm('.env.shiprocket', {
+        SHIPROCKET_EMAIL: document.getElementById('inpSrEmail').value,
+        SHIPROCKET_PASSWORD: document.getElementById('inpSrPass').value
+      }, e.target);
+    });
+  }
+
+  function renderTrends() {
+    var tr = STATE.trends || {};
+    var gTrends = tr.future_garment_trends || [];
+    var rFormats = tr.viral_reel_formats || [];
+    var ideas = tr.next_drop_capsule_ideas || [];
+    var sigs = tr.live_signals || [];
+
+    var gTbl = !gTrends.length
+      ? '<div class="empty">Click "Sync Trends ↻" top-right to pull live global streetwear RSS + competitor viral Reels and generate your 2027 forecast.</div>'
+      : '<table><thead><tr><th>Future Garment Trend</th><th>Horizon</th><th>Momentum</th><th>Fabric / Spec</th><th>Direct GRPHX Action</th></tr></thead><tbody>' +
+        gTrends.map(function (t) {
+          var m = String(t.momentum || 'HIGH').toUpperCase();
+          var mCls = m === 'EXPLODING' ? 'green' : (m === 'HIGH' ? 'blue' : 'amber');
+          return '<tr>' +
+            '<td><div class="prod-name">' + esc(t.trend) + '</div><div class="prod-meta">' + esc(t.india_demand_signal || '') + '</div></td>' +
+            '<td class="mono prod-meta">' + esc(t.horizon) + '</td>' +
+            '<td><span class="badge ' + mCls + '">' + esc(m) + '</span></td>' +
+            '<td class="prod-meta">' + esc(t.fabric_and_spec) + '</td>' +
+            '<td><strong>' + esc(t.grphx_action) + '</strong></td>' +
+          '</tr>';
+        }).join('') + '</tbody></table>';
+
+    var rTbl = !rFormats.length
+      ? '<div class="empty">No Reel blueprints loaded yet.</div>'
+      : '<table><thead><tr><th>Viral Reel Format</th><th>View Potential</th><th>0–3s Visual Hook</th><th>GRPHX SKU</th><th>Why It Pulls Views &amp; CTA</th></tr></thead><tbody>' +
+        rFormats.map(function (r) {
+          return '<tr>' +
+            '<td class="prod-name">' + esc(r.format_name) + '</td>' +
+            '<td><span class="badge green">' + esc(r.avg_view_potential) + '</span></td>' +
+            '<td>' + esc(r.hook_0_3s) + '</td>' +
+            '<td class="mono prod-meta">' + esc(r.grphx_sku) + '</td>' +
+            '<td><div>' + esc(r.why_it_works) + '</div><div class="mono prod-meta" style="color:var(--green);margin-top:4px">CTA: ' + esc(r.cta) + '</div></td>' +
+          '</tr>';
+        }).join('') + '</tbody></table>';
+
+    var ideasHtml = !ideas.length ? '' :
+      '<div class="split-box" style="margin-top:18px">' +
+        '<div class="split-head"><span>NEXT-DROP CAPSULE RECOMMENDATIONS (SS27 / POST-RESET)</span><span class="badge purple">DESIGN BRIEF</span></div>' +
+        '<ul style="margin:6px 0 0;padding-left:18px;line-height:1.8;font-size:13px">' +
+          ideas.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') +
+        '</ul>' +
+      '</div>';
+
+    var sigTbl = !sigs.length ? '' :
+      '<div class="section-head"><h3>Live Garment Industry Signals Scanned (' + sigs.length + ')</h3><span>Hypebeast · Highsnobiety · Vogue Business · r/streetwear</span></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Source</th><th>Live Headline / Signal</th></tr></thead><tbody>' +
+      sigs.slice(0, 10).map(function (s) {
+        return '<tr><td><span class="badge muted">' + esc(s.source) + '</span></td><td>' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + ' &#8599;</a>' : esc(s.title)) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+
+    document.getElementById('viewRoot').innerHTML = '' +
+      '<div class="kpis cols-4">' +
+        '<div class="kpi"><div class="kpi-label">Forecast Engine</div><div class="kpi-val" style="font-size:16px">' + esc(tr.engine_mode || 'READY') + '</div><div class="kpi-sub">Updated ' + esc(tr.generated_at || '—') + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Live Signals Analyzed</div><div class="kpi-val c-green">' + (tr.sources_count || 0) + '</div><div class="kpi-sub">Fashion RSS + Reddit + ' + (tr.competitor_outliers_used || 0) + ' Viral Reels</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Future Garment Trends</div><div class="kpi-val">' + gTrends.length + '</div><div class="kpi-sub">Silhouettes · GSM · India Demand</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Viral Reel Blueprints</div><div class="kpi-val c-green">' + rFormats.length + '</div><div class="kpi-sub">0–3s Hooks mapped to GRPHX SKUs</div></div>' +
+      '</div>' +
+      (tr.executive_summary ? '<div class="split-box" style="margin-bottom:18px;border-color:#2c5e3a"><div class="split-head"><span>2027 GARMENT &amp; CONTENT EXECUTIVE FORECAST</span><span class="badge green">QWEN 3.8 27B · 0% MAC RAM</span></div><div style="font-size:14px;line-height:1.6">' + esc(tr.executive_summary) + '</div></div>' : '') +
+      '<div class="section-head"><h3>1 / Future Garment Industry Trends (Next 30–180 Days)</h3><span>Mapped directly to GRPHX fabric specs &amp; upcoming drops</span></div><div class="table-wrap">' + gTbl + '</div>' +
+      '<div class="section-head"><h3>2 / Viral Reel Formats Bringing High Views Right Now</h3><span>Shot-by-shot hooks engineered for non-follower reach &amp; DM shares</span></div><div class="table-wrap">' + rTbl + '</div>' +
+      ideasHtml +
+      sigTbl;
+  }
+
+  function renderIgDm() {
+    var d = STATE.ig_dm || {};
+    var ms = d.meta_status || {};
+    var sm = d.summary || {};
+    var fin = STATE.finance || {};
+    var rows = d.interactions || [];
+    var rules = d.keyword_rules || [];
+    var media = ms.recent_media || [];
+    var missing = ms.missing_for_full_auto || [];
+    var mode = ms.mode || 'HYBRID_COPILOT_READY';
+    var isLive = mode === 'LIVE_24X7_AUTO';
+
+    var kpis =
+      '<div class="kpis cols-4">' +
+      '<div class="kpi"><div class="kpi-label">IG Closer Mode</div><div class="kpi-val ' + (isLive ? 'c-green' : 'c-amber') + '" style="font-size:18px">' + esc(isLive ? '24/7 AUTO LIVE' : 'HYBRID READY') + '</div><div class="kpi-sub">' + esc(d.handle || '@grphx.in') + ' · Zero ManyChat Cost</div></div>' +
+      '<div class="kpi"><div class="kpi-label">Today Ad IG DMs</div><div class="kpi-val c-green">' + esc(String(fin.today_dms || 0)) + ' DMs</div><div class="kpi-sub">₹' + esc(String(fin.today_cost_per_dm_inr || 0)) + '/DM · Click-to-IG-DM Live</div></div>' +
+      '<div class="kpi"><div class="kpi-label">Keyword Triggers</div><div class="kpi-val">' + esc(String(rules.length || 6)) + ' Active</div><div class="kpi-sub">RESET · DENIM · BOMBER · SIZE · PRICE</div></div>' +
+      '<div class="kpi"><div class="kpi-label">Leads Logged / Closed</div><div class="kpi-val">' + esc(String(sm.total_logged || 0)) + ' / ' + esc(String(sm.closed_paid || 0)) + '</div><div class="kpi-sub">' + esc(String(sm.sized_leads || 0)) + ' auto-sized · ' + esc(String(sm.recent_posts_comments || 0)) + ' recent comments</div></div>' +
+      '</div>';
+
+    var permBanner =
+      '<div class="split-box" style="margin-bottom:16px">' +
+      '<div class="split-head"><span>META INSTAGRAM API &amp; LIVE HTTPS WEBHOOK DIAGNOSTICS</span><span class="mono" style="font-size:11px">' + esc(d.generated_at || '—') + '</span></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0">' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+      '<span class="badge ' + (ms.has_ig_basic ? 'green' : 'red') + '">instagram_basic ' + (ms.has_ig_basic ? 'OK' : 'MISSING') + '</span>' +
+      '<span class="badge ' + (ms.has_ig_messages ? 'green' : 'amber') + '">instagram_manage_messages ' + (ms.has_ig_messages ? 'LIVE' : 'ADD IN META') + '</span>' +
+      '<span class="badge ' + (ms.has_ig_comments ? 'green' : 'amber') + '">instagram_manage_comments ' + (ms.has_ig_comments ? 'LIVE' : 'ADD IN META') + '</span>' +
+      '<span class="badge green">Webhook Tunnel READY</span>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn" id="btnCopyIgWebhook">Copy Webhook URL</button>' +
+      '<button class="btn" id="btnCopyIgVerify">Copy Verify Token</button>' +
+      '<button class="btn primary" id="btnSimIgDm">Run 3-Lead Simulator</button>' +
+      '</div>' +
+      '</div>' +
+      '<div style="font-size:12px;color:var(--muted);line-height:1.6">' +
+      '<strong>Callback URL:</strong> <code class="mono" style="color:var(--ink)">' + esc(d.webhook_url || '—') + '</code> &nbsp;·&nbsp; ' +
+      '<strong>Verify Token:</strong> <code class="mono" style="color:var(--ink)">' + esc(d.verify_token || 'grphx_wa_concierge_2027') + '</code>' +
+      (missing.length ? '<br><span style="color:#d97706"><strong>To switch from Hybrid Copilot → 100% Hands-Free 24/7 Auto-Send:</strong> In Meta App Dashboard (App <code>1009810174940308</code>) → add <code>' + esc(missing.join(', ')) + '</code> + subscribe <code>messages</code> &amp; <code>comments</code> to the Callback URL above, then paste refreshed token in <strong>13 / API Keys &amp; Setup</strong>. Until then, use the Instant DM Closer Workbench below!</span>' : '') +
+      '</div></div>';
+
+    var workbench =
+      '<div class="split-box" style="margin-bottom:16px">' +
+      '<div class="split-head"><span>INSTANT IG DM &amp; COMMENT CLOSER WORKBENCH (AI SIZE MATCH + DIRECT CHECKOUT LINK)</span><span class="badge green">WORKS RIGHT NOW</span></div>' +
+      '<div style="margin-top:12px">' +
+      '<div style="display:grid;grid-template-columns:180px 130px 1fr auto;gap:10px;align-items:center;margin-bottom:10px">' +
+      '<input id="igLeadHandle" type="text" placeholder="@customer_handle" style="padding:10px 12px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-size:13px">' +
+      '<select id="igLeadChannel" style="padding:10px 10px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-size:12px"><option value="DM">IG DM</option><option value="COMMENT">REEL COMMENT</option></select>' +
+      '<input id="igLeadText" type="text" placeholder="Paste customer IG DM or comment (e.g. bro 5&#39;10 72kg double waist denim link + price?)" style="padding:10px 12px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-size:13px">' +
+      '<button class="btn primary" id="btnGenIgReply">Generate Closer Reply</button>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
+      '<button class="btn" data-ig-preset="bro height 5&#39;10 72kg double waist denim link and price?">Test: Double-Waist + 5&#39;10 72kg</button>' +
+      '<button class="btn" data-ig-preset="RESET!! cropped bomber shrug size M price?">Test: RESET + Bomber Shrug</button>' +
+      '<button class="btn" data-ig-preset="330 gsm trackpant waist 32 COD available h kya?">Test: Trackpant + Waist 32 COD</button>' +
+      '</div>' +
+      '<div id="igDraftPreview" style="display:none;padding:12px 14px;border:1px solid #2c5e3a;background:rgba(44,94,58,0.12)"></div>' +
+      '</div></div>';
+
+    var grid2 = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">';
+
+    var rulesHtml = '<div class="table-wrap"><div class="section-head" style="margin:0;padding:12px 14px"><h3>Active Auto-Closer Keyword Rules</h3><span>Zero ManyChat</span></div>' +
+      '<table><thead><tr><th>Trigger</th><th>Channel</th><th>Auto-Action</th><th>Status</th></tr></thead><tbody>' +
+      rules.map(function (r) {
+        return '<tr><td><strong class="mono">' + esc(r.keyword) + '</strong></td><td>' + esc(r.channel) + '</td><td>' + esc(r.target) + '</td><td><span class="badge green">ON</span></td></tr>';
+      }).join('') +
+      '</tbody></table></div>';
+
+    var mediaHtml = '<div class="table-wrap"><div class="section-head" style="margin:0;padding:12px 14px"><h3>Live @grphx.in Posts &amp; Comment Radar</h3><span>Meta Graph API</span></div>' +
+      '<table><thead><tr><th>Post / Reel</th><th>Type</th><th>Likes</th><th>Comments</th></tr></thead><tbody>' +
+      (media.length ? media.map(function (m) {
+        var cap = (m.caption || '(No caption)').replace(/\n/g, ' ').slice(0, 56);
+        return '<tr><td><a href="' + esc(m.permalink || '#') + '" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline">' + esc(cap) + '</a><div style="font-size:10px;color:var(--muted)">' + esc(m.timestamp || '') + '</div></td><td>' + esc(m.media_type || '') + '</td><td class="mono">' + esc(String(m.like_count || 0)) + '</td><td class="mono"><strong>' + esc(String(m.comments_count || 0)) + '</strong></td></tr>';
+      }).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:18px">Click Sync ig_dm to pull live @grphx.in posts.</td></tr>') +
+      '</tbody></table></div>';
+
+    grid2 += rulesHtml + mediaHtml + '</div>';
+
+    var ledgerHtml = '<div class="section-head"><h3>IG DM &amp; Reel Comment Conversation Ledger (' + esc(String(rows.length)) + ')</h3><span>SQLite Persisted · 1-Click Copy &amp; Stage Tracker</span></div>' +
+      '<div class="table-wrap">' +
+      '<table><thead><tr><th>Time / Channel</th><th>Handle &amp; Message</th><th>Matched SKU / Size</th><th>Auto-Closer Reply</th><th>Stage &amp; Copy</th></tr></thead><tbody>' +
+      (rows.length ? rows.map(function (r) {
+        var st = r.lead_stage || 'NEW';
+        return '<tr>' +
+          '<td class="mono" style="font-size:11px;white-space:nowrap">' + esc(r.timestamp || '') + '<br><span class="badge ' + (r.channel === 'COMMENT' ? 'amber' : 'green') + '">' + esc(r.channel || 'DM') + '</span></td>' +
+          '<td><strong>@' + esc(r.ig_handle || '') + '</strong><div style="font-size:12px;color:var(--muted);margin-top:4px">' + esc(r.inbound_text || '') + '</div></td>' +
+          '<td><strong>' + esc(r.matched_sku || '—') + '</strong>' + (r.recommended_size ? '<div style="margin-top:4px"><span class="badge green">SIZE ' + esc(r.recommended_size) + '</span></div>' : '') + '<div style="font-size:10px;color:var(--muted);margin-top:4px">' + esc(r.detected_intent || '') + '</div></td>' +
+          '<td style="font-size:11.5px;white-space:pre-wrap;max-width:360px">' + esc(r.reply_text || '') + '</td>' +
+          '<td style="white-space:nowrap">' +
+          '<select class="ig-stage-sel" data-id="' + esc(String(r.id)) + '" style="padding:5px 6px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-size:11px;margin-bottom:6px;display:block">' +
+          ['NEW', 'SIZED', 'LINK_SENT', 'CLOSED_PAID', 'ARCHIVED'].map(function (opt) { return '<option value="' + opt + '"' + (opt === st ? ' selected' : '') + '>' + opt + '</option>'; }).join('') +
+          '</select>' +
+          '<button class="btn ig-copy-btn" data-reply="' + esc(r.reply_text || '') + '">Copy Reply</button>' +
+          '</td></tr>';
+      }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">No IG DMs logged yet — paste a real customer DM above or click "Run 3-Lead Simulator" to test!</td></tr>') +
+      '</tbody></table></div>';
+
+    document.getElementById('viewRoot').innerHTML = kpis + permBanner + workbench + grid2 + ledgerHtml;
+
+    var cWh = document.getElementById('btnCopyIgWebhook');
+    if (cWh) cWh.onclick = function () { navigator.clipboard.writeText(d.webhook_url || '').then(function () { showToast('Copied IG Webhook URL'); }); };
+    var cVt = document.getElementById('btnCopyIgVerify');
+    if (cVt) cVt.onclick = function () { navigator.clipboard.writeText(d.verify_token || '').then(function () { showToast('Copied Verify Token'); }); };
+    var simBtn = document.getElementById('btnSimIgDm');
+    if (simBtn) simBtn.onclick = function () {
+      simBtn.disabled = true;
+      simBtn.textContent = 'Simulating...';
+      fetch('/api/ig-dm/simulate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j.ok && j.state) { STATE = j.state; render(); showToast('Simulated 3 IG DM/Comment leads!'); }
+          else showToast('Error: ' + (j.error || 'failed'));
+        })
+        .catch(function (e) { showToast('Error: ' + e); });
+    };
+
+    document.querySelectorAll('[data-ig-preset]').forEach(function (b) {
+      b.onclick = function () {
+        document.getElementById('igLeadHandle').value = '@ig_buyer';
+        document.getElementById('igLeadText').value = b.getAttribute('data-ig-preset');
+      };
+    });
+
+    var genBtn = document.getElementById('btnGenIgReply');
+    if (genBtn) genBtn.onclick = function () {
+      var h = (document.getElementById('igLeadHandle').value || 'ig_lead').trim();
+      var ch = document.getElementById('igLeadChannel').value || 'DM';
+      var tx = (document.getElementById('igLeadText').value || '').trim();
+      if (!tx) { showToast('Paste customer DM text first'); return; }
+      genBtn.disabled = true;
+      genBtn.textContent = 'Generating...';
+      fetch('/api/ig-dm/draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ handle: h, channel: ch, text: tx, send_live: false })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j.ok && j.state) {
+            STATE = j.state;
+            render();
+            var box = document.getElementById('igDraftPreview');
+            if (box && j.result) {
+              box.style.display = 'block';
+              box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><strong>READY TO PASTE REPLY (' + esc(j.result.intent || '') + (j.result.recommended_size ? ' · SIZE ' + esc(j.result.recommended_size) : '') + ')</strong><button class="btn primary" id="btnCopyLastDraft">1-Click Copy Reply</button></div><pre style="white-space:pre-wrap;margin:0;font-family:inherit;font-size:12.5px">' + esc(j.result.reply || '') + '</pre>';
+              document.getElementById('btnCopyLastDraft').onclick = function () {
+                navigator.clipboard.writeText(j.result.reply || '').then(function () { showToast('Reply copied — paste straight into IG DM!'); });
+              };
+            }
+            showToast('Closer reply generated & logged!');
+          } else {
+            showToast('Error: ' + (j.error || 'failed'));
+          }
+        })
+        .catch(function (e) { showToast('Error: ' + e); });
+    };
+
+    document.querySelectorAll('.ig-copy-btn').forEach(function (b) {
+      b.onclick = function () {
+        navigator.clipboard.writeText(b.getAttribute('data-reply') || '').then(function () { showToast('Copied IG closer reply!'); });
+      };
+    });
+
+    document.querySelectorAll('.ig-stage-sel').forEach(function (sel) {
+      sel.onchange = function () {
+        fetch('/api/ig-dm/stage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: Number(sel.getAttribute('data-id')), stage: sel.value })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (j.ok && j.state) { STATE = j.state; render(); showToast('Stage updated → ' + sel.value); }
+          });
+      };
+    });
+  }
+
+  function renderVipDrop() {
+    var d = STATE.vip_drop || {};
+    var sm = d.summary || {};
+    var waves = d.waves || [];
+    var contacts = d.contacts || [];
+    var logs = d.recent_logs || [];
+
+    var kpis =
+      '<div class="kpis cols-4">' +
+      '<div class="kpi"><div class="kpi-label">Total Active VIPs</div><div class="kpi-val c-green">' + esc(String(sm.total_vips || 0)) + '</div><div class="kpi-sub">' + esc(String(sm.waitlist_signups || 0)) + ' waitlist · ' + esc(String(sm.past_buyers || 0)) + ' buyers · ' + esc(String(sm.opted_out || 0)) + ' opt-out</div></div>' +
+      '<div class="kpi"><div class="kpi-label">Email / WA Reachable</div><div class="kpi-val">' + esc(String(sm.email_reachable || 0)) + ' / ' + esc(String(sm.wa_reachable || 0)) + '</div><div class="kpi-sub">SMTP: ' + esc(d.smtp_ready ? (d.smtp_sender || 'LIVE') : 'OFF') + ' · WA: ' + esc(d.wa_ready ? 'LIVE' : 'OFF') + '</div></div>' +
+      '<div class="kpi"><div class="kpi-label">Cross-Channel IG Leads</div><div class="kpi-val">' + esc(String(sm.ig_dm_leads || 0)) + '</div><div class="kpi-sub">Warm @grphx.in DM + Comment leads</div></div>' +
+      '<div class="kpi"><div class="kpi-label">Drop Waves Delivered</div><div class="kpi-val c-green">' + esc(String(sm.total_blasts_sent || 0)) + '</div><div class="kpi-sub">Target: 01.01.2027 · 00:00 IST</div></div>' +
+      '</div>';
+
+    var wavesHtml = '<div class="section-head"><h3>4-Wave 01.01.2027 THE RESET Launch Sequence</h3><span>Monochrome Luxury HTML Email (with New V2 Banner) + WhatsApp · Zero Double-Sends</span></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">' +
+      waves.map(function (w) {
+        var st = w.stats || {};
+        return '<div class="split-box">' +
+          '<div class="split-head"><span><strong>' + esc(w.label || w.id) + '</strong></span><span class="badge ' + ((st.email_sent || st.wa_sent) ? 'green' : 'amber') + '">' + esc(w.scheduled_ist || '') + '</span></div>' +
+          '<div style="font-size:12px;margin:8px 0 4px"><strong>Subject:</strong> ' + esc(w.subject || '') + '</div>' +
+          '<div style="font-size:11.5px;color:var(--muted);white-space:pre-wrap;line-height:1.5;max-height:92px;overflow:auto;margin-bottom:10px">' + esc(w.body || '') + '</div>' +
+          '<div style="font-size:11px;margin-bottom:10px" class="mono">Sent -> Email: <strong>' + esc(String(st.email_sent || 0)) + '</strong> · WA: <strong>' + esc(String(st.wa_sent || 0)) + '</strong></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button class="btn vip-test-email" data-wave="' + esc(w.id) + '">Send Test Email to Me</button>' +
+          '<button class="btn vip-dry-run" data-wave="' + esc(w.id) + '">Dry-Run Preview</button>' +
+          '<button class="btn primary vip-send-live" data-wave="' + esc(w.id) + '" data-channel="email">Launch Email Wave</button>' +
+          '<button class="btn vip-copy-wa" data-wa="' + esc(w.wa_text || '') + '">Copy WA Text</button>' +
+          '</div></div>';
+      }).join('') +
+      '</div>' +
+      '<div id="vipActionResult" style="display:none;margin-bottom:16px;padding:12px 14px;border:1px solid #2c5e3a;background:rgba(44,94,58,0.12);font-size:12px"></div>';
+
+    var addBox = '<div class="split-box" style="margin-bottom:16px">' +
+      '<div class="split-head"><span>QUICK-ADD VIP TO 01.01.2027 EARLY ACCESS LIST</span><span class="mono" style="font-size:11px">SQLITE DEDUPED</span></div>' +
+      '<div style="display:grid;grid-template-columns:160px 1fr 170px 1fr auto;gap:10px;margin-top:10px">' +
+      '<input id="vipAddName" type="text" placeholder="Name (e.g. Kabir)" style="padding:9px 10px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-size:12.5px">' +
+      '<input id="vipAddEmail" type="email" placeholder="Email address" style="padding:9px 10px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-size:12.5px">' +
+      '<input id="vipAddPhone" type="text" placeholder="WhatsApp (+91...)" style="padding:9px 10px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-size:12.5px">' +
+      '<input id="vipAddNote" type="text" placeholder="Product/Size interest (optional)" style="padding:9px 10px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-size:12.5px">' +
+      '<button class="btn primary" id="btnAddVip">Add VIP</button>' +
+      '</div></div>';
+
+    var tbl = '<div class="section-head"><h3>Unified VIP Waitlist &amp; Audience (' + esc(String(contacts.length)) + ')</h3><span>Auto-pulled from Shopify Waitlist (`launch-notify-jan1`), Buyers &amp; WhatsApp Leads</span></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Source</th><th>Name</th><th>Email</th><th>WhatsApp</th><th>Tags / Interest</th><th>Status</th></tr></thead><tbody>' +
+      (contacts.length ? contacts.map(function (c) {
+        var bCls = c.source === 'SHOPIFY_WAITLIST' ? 'green' : (c.source === 'SHOPIFY_BUYER' ? 'purple' : 'muted');
+        return '<tr>' +
+          '<td><span class="badge ' + bCls + '">' + esc(c.source || '') + '</span></td>' +
+          '<td><strong>' + esc(c.name || 'GRPHX VIP') + '</strong></td>' +
+          '<td class="mono" style="font-size:11.5px">' + esc(c.email || '—') + '</td>' +
+          '<td class="mono" style="font-size:11.5px">' + esc(c.phone ? ('+' + c.phone) : '—') + '</td>' +
+          '<td style="font-size:11.5px;color:var(--muted)">' + esc((c.interest_note || c.tags || '—').slice(0, 72)) + '</td>' +
+          '<td><span class="badge ' + (c.opted_out ? 'red' : 'green') + '">' + (c.opted_out ? 'OPTED OUT' : 'ELIGIBLE') + '</span></td>' +
+          '</tr>';
+      }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:22px">No VIP contacts synced yet — click Sync vip_drop or Quick-Add a VIP above!</td></tr>') +
+      '</tbody></table></div>';
+
+    var logTbl = !logs.length ? '' :
+      '<div class="section-head" style="margin-top:16px"><h3>Recent Broadcast Delivery Log (' + logs.length + ')</h3><span>Deduplicated per (Wave × Channel × Contact)</span></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Time</th><th>Wave</th><th>Channel</th><th>Recipient</th><th>Status</th></tr></thead><tbody>' +
+      logs.slice(0, 15).map(function (l) {
+        return '<tr><td class="mono" style="font-size:11px">' + esc(l.timestamp) + '</td><td class="mono">' + esc(l.wave_id) + '</td><td>' + esc(l.channel.toUpperCase()) + '</td><td class="mono">' + esc(l.recipient) + '</td><td><span class="badge ' + (l.status === 'SENT' ? 'green' : 'red') + '">' + esc(l.status) + '</span></td></tr>';
+      }).join('') + '</tbody></table></div>';
+
+    document.getElementById('viewRoot').innerHTML = kpis + wavesHtml + addBox + tbl + logTbl;
+
+    function showVipBox(msg) {
+      var b = document.getElementById('vipActionResult');
+      if (b) { b.style.display = 'block'; b.innerHTML = msg; }
+    }
+
+    var addBtn = document.getElementById('btnAddVip');
+    if (addBtn) addBtn.onclick = function () {
+      var nm = (document.getElementById('vipAddName').value || '').trim();
+      var em = (document.getElementById('vipAddEmail').value || '').trim();
+      var ph = (document.getElementById('vipAddPhone').value || '').trim();
+      var nt = (document.getElementById('vipAddNote').value || '').trim();
+      if (!em && !ph) { showToast('Enter Email or WhatsApp number'); return; }
+      fetch('/api/vip-drop/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nm, email: em, phone: ph, note: nt }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j.ok && j.state) { STATE = j.state; render(); showToast('VIP added to 01.01 list!'); } else showToast(j.error || 'Error'); });
+    };
+
+    document.querySelectorAll('.vip-test-email').forEach(function (b) {
+      b.onclick = function () {
+        var wid = b.getAttribute('data-wave');
+        b.disabled = true; b.textContent = 'Sending Test...';
+        fetch('/api/vip-drop/test-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ wave_id: wid }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            b.disabled = false; b.textContent = 'Send Test Email to Me';
+            if (j.ok) { showToast('Test email sent to ' + j.sent_to); showVipBox('<strong>TEST EMAIL SENT LIVE:</strong> Wave <code>' + esc(wid) + '</code> delivered to <strong>' + esc(j.sent_to) + '</strong> (' + esc(j.detail) + ')'); }
+            else showToast('SMTP Error: ' + (j.error || 'failed'));
+          });
+      };
+    });
+
+    document.querySelectorAll('.vip-dry-run').forEach(function (b) {
+      b.onclick = function () {
+        var wid = b.getAttribute('data-wave');
+        fetch('/api/vip-drop/dispatch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ wave_id: wid, channel: 'email', dry_run: true }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (j.ok) {
+              var list = (j.preview || []).map(function (p) { return esc(p.name) + ' &lt;' + esc(p.recipient) + '&gt;'; }).join(', ');
+              showVipBox('<strong>DRY-RUN PREVIEW (' + esc(wid) + '):</strong> <strong>' + esc(String(j.eligible_count)) + '</strong> eligible VIP emails (' + esc(String(j.skipped_duplicate)) + ' already sent). ' + (list ? '<br>Recipients: ' + list : ''));
+            }
+          });
+      };
+    });
+
+    document.querySelectorAll('.vip-send-live').forEach(function (b) {
+      b.onclick = function () {
+        var wid = b.getAttribute('data-wave');
+        var ch = b.getAttribute('data-channel') || 'email';
+        if (!confirm('Send LIVE ' + ch.toUpperCase() + ' blast for ' + wid + ' to all eligible VIP contacts?')) return;
+        b.disabled = true; b.textContent = 'Launching...';
+        fetch('/api/vip-drop/dispatch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ wave_id: wid, channel: ch, dry_run: false }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (j.ok && j.state) {
+              STATE = j.state; render();
+              showToast('Wave ' + wid + ' sent: ' + j.sent_count + ' delivered!');
+            } else { b.disabled = false; b.textContent = 'Launch Email Wave'; showToast(j.error || 'Failed'); }
+          });
+      };
+    });
+
+    document.querySelectorAll('.vip-copy-wa').forEach(function (b) {
+      b.onclick = function () {
+        navigator.clipboard.writeText(b.getAttribute('data-wa') || '').then(function () { showToast('Copied WhatsApp drop blast text!'); });
+      };
+    });
+  }
+
+  function renderTopBar() {
+    var titles = {
+      overview: ['00 / STUDIO OVERVIEW', 'GRPHX-3.MYSHOPIFY.COM · ALL 12 AUTONOMOUS AGENTS · AUTO-UPDATES EVERY ' + (STATE.auto_sync_hours || 2) + 'H'],
+      inventory: ['01 / INVENTORY & REORDER AGENT', 'EXACT LIVE SHOPIFY STOCK · <2 ALERTS · S/M/L/XL PO FORECASTER'],
+      carts: ['02 / ABANDONED CART RECOVERY AGENT', 'SHOPIFY ABANDONED CHECKOUTS · WHATSAPP +91 95992 22877 AUTOPILOT'],
+      orders: ['03 / ORDER LIFECYCLE & COD SHIELD AGENT', 'PREPAID VS COD SPLIT · COD CONFIRMATION TRACKER · MASK UGC LOOP'],
+      meta: ['04 / META ADS & SOCIAL MEDIA AGENT', 'LIVE META ADS SPEND, FUNDS, IG DM LEADS, @GRPHX.IN ORGANIC & WHATSAPP TEMPLATES'],
+      competitors: ['05 / COMPETITOR OUTLIER RADAR', 'APIFY VIRAL REELS SCRAPER + 1-CLICK META AD LIBRARY ACROSS 8 PEERS'],
+      video_studio: ['06 / VIDEO AI STUDIO v2.5', 'WAN 2.2 14B + SAM 2 + WAN VACE INPAINTING + MMAUDIO + OPENAI VISION QA'],
+      decisions: ['07 / AUTONOMOUS DECISION ENGINE', 'CROSS-AGENT GUARDRAILS (META × INVENTORY × COD × SOCIAL) + LIVE IG DM VELOCITY'],
+      cro: ['08 / STOREFRONT CRO & CONVERSION AGENT', 'LIVE WWW.GRPHX.IN MOBILE AUDIT · FUNNEL LEAK DETECTOR · LIQUID FIX BACKLOG'],
+      finance: ['09 / ACCOUNTS, P&L & EXPENSE LEDGER AGENT', 'TOTAL SALES − ADVERTISING − RTO − COGS/SHIP − OTHER EXPENSES = TRUE NET PROFIT'],
+      creators: ['10 / CREATOR SEEDING & UGC CRM', '36 REAL CREATORS · 1-CLICK PERSONALIZED DM COPY · LIVE PIPELINE TRACKER'],
+      autopilot: ['11 / TRUE AUTOPILOT & 2-WAY WHATSAPP CONCIERGE', '8 REBOOT-SAFE MACOS LAUNCHAGENTS · NIGHTLY DB BACKUP · MANUAL & AUTO WA CONCIERGE'],
+      ndr: ['12 / 1ST DELIVERY FAILURE (NDR) & FAKE-ATTEMPT SHIELD', 'SHOPIFY + SHIPROCKET NDR SCAN · 2-WAY WHATSAPP YES/NO · AUTO COURIER ESCALATION'],
+      integrations: ['13 / API KEYS & INTEGRATIONS VAULT', '1-CLICK COPY & PASTE TOKEN SETUP · CHMOD 600 LOCAL VAULT · LIVE CONNECTION TESTER'],
+      trends: ['14 / GARMENT FUTURE TRENDS & VIRAL REEL AI AGENT', 'LIVE FASHION RSS + STREETWEAR RADAR + APIFY VIRAL OUTLIERS + QWEN 3.8 27B FORECAST'],
+      ig_dm: ['15 / INSTAGRAM DM & REEL COMMENT AUTO-CLOSER AGENT', 'OFFICIAL META IG API + REAL-TIME WEBHOOK + HEIGHT/WEIGHT SIZE ENGINE + DIRECT WWW.GRPHX.IN CHECKOUT CLOSER'],
+      vip_drop: ['16 / 01.01.2027 VIP WAITLIST & DROP-DAY BROADCAST AGENT', 'SHOPIFY WAITLIST + PAST BUYERS + WA LEADS · 4-WAVE LUXURY EMAIL & WHATSAPP BLAST · ZERO META AD SPEND']
+    };
+    var t = titles[activeView] || titles.overview;
+    document.getElementById('viewHeading').textContent = t[0];
+    document.getElementById('viewSub').textContent = t[1];
+
+    var acts = [];
+    if (activeView === 'inventory') {
+      acts.push('<button class="btn" id="actCopyPo">Copy Factory PO</button>');
+      acts.push('<button class="btn" id="actCsvPo">Export PO CSV</button>');
+      acts.push('<button class="btn" id="actSyncOne">Sync Inventory &#8635;</button>');
+    } else if (activeView === 'competitors') {
+      acts.push('<button class="btn primary" id="actSyncOne">Run Live Apify Scan &#8635;</button>');
+    } else if (activeView !== 'overview') {
+      acts.push('<button class="btn" id="actSyncOne">Sync ' + activeView + ' &#8635;</button>');
+    }
+    if (activeView !== 'competitors') {
+      acts.push('<button class="btn primary" id="actSyncAll">Sync All Agents &#8635;</button>');
+    }
+    document.getElementById('topActions').innerHTML = acts.join('');
+
+    var sAll = document.getElementById('actSyncAll');
+    if (sAll) sAll.addEventListener('click', function () { triggerSync('all', sAll); });
+    var sOne = document.getElementById('actSyncOne');
+    if (sOne) sOne.addEventListener('click', function () { triggerSync(activeView, sOne); });
+
+    var copyPo = document.getElementById('actCopyPo');
+    if (copyPo) copyPo.addEventListener('click', function () {
+      var inv = STATE.inventory || {};
+      var src = invTab === 'preorder' ? (inv.preorder_rows || []) : (inv.ready_rows || []);
+      var lines = ['GRPHX REORDER PO (' + (inv.generated_at || '') + ' · Batch ' + invBatch + ')', ''];
+      var grand = 0;
+      src.forEach(function (r) {
+        var rec = computeReorder(inv, r, invThresh, invBatch);
+        if (rec.total > 0) {
+          var p = sortSizes(Object.keys(rec.map)).filter(function (s) { return rec.map[s] > 0; }).map(function (s) { return s + ':' + rec.map[s]; }).join(' · ');
+          lines.push('- ' + r.title + ' -> ' + p + ' (Total: ' + rec.total + ' pcs)');
+          grand += rec.total;
+        }
+      });
+      if (!grand) { showToast('No reorder items in this tab'); return; }
+      lines.push('', 'GRAND TOTAL: ' + grand + ' pcs');
+      navigator.clipboard.writeText(lines.join('\n')).then(function () { showToast('Copied Factory PO (' + grand + ' pcs)'); });
+    });
+
+    var csvPo = document.getElementById('actCsvPo');
+    if (csvPo) csvPo.addEventListener('click', function () {
+      var inv = STATE.inventory || {};
+      var src = invTab === 'preorder' ? (inv.preorder_rows || []) : (inv.ready_rows || []);
+      var csv = ['Product,Type,S,M,L,XL,2XL,3XL,ONE SIZE,Total_Order'];
+      var cnt = 0;
+      src.forEach(function (r) {
+        var rec = computeReorder(inv, r, invThresh, invBatch);
+        if (rec.total > 0) {
+          var m = rec.map;
+          var os = (m['ONE SIZE'] || 0) + (m['ONE SIZE (F)'] || 0);
+          csv.push(['"' + r.title.replace(/"/g, '""') + '"', r.is_preorder ? 'Pre-Order' : 'Ready-to-Ship', m.S || 0, m.M || 0, m.L || 0, m.XL || 0, m['2XL'] || 0, m['3XL'] || 0, os, rec.total].join(','));
+          cnt += rec.total;
+        }
+      });
+      if (!cnt) { showToast('No reorder items to export'); return; }
+      var blob = new Blob([csv.join('\n')], { type: 'text/csv' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'GRPHX_Reorder_PO.csv';
+      a.click();
+      showToast('Exported GRPHX_Reorder_PO.csv');
+    });
+  }
+
+  function render() {
+    updateSidebarMeta();
+    renderTopBar();
+
+    var errs = STATE.errors || {};
+    var errKeys = Object.keys(errs);
+    document.getElementById('errSlot').innerHTML = errKeys.length
+      ? '<div class="err-banner">' + errKeys.map(function (k) { return '<strong>' + esc(k.toUpperCase()) + ':</strong> ' + esc(errs[k]); }).join(' &nbsp;|&nbsp; ') + '</div>'
+      : '';
+
+    if (activeView === 'overview') renderOverview();
+    else if (activeView === 'inventory') renderInventory();
+    else if (activeView === 'carts') renderCarts();
+    else if (activeView === 'orders') renderOrders();
+    else if (activeView === 'meta') renderMeta();
+    else if (activeView === 'competitors') renderCompetitors();
+    else if (activeView === 'video_studio') renderVideoStudio();
+    else if (activeView === 'decisions') renderDecisions();
+    else if (activeView === 'cro') renderCro();
+    else if (activeView === 'finance') renderFinance();
+    else if (activeView === 'creators') renderCreators();
+    else if (activeView === 'autopilot') renderAutopilot();
+    else if (activeView === 'ndr') renderNdr();
+    else if (activeView === 'integrations') renderIntegrations();
+    else if (activeView === 'trends') renderTrends();
+    else if (activeView === 'ig_dm') renderIgDm();
+    else if (activeView === 'vip_drop') renderVipDrop();
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () { switchView(btn.dataset.view); });
+  });
+
+  // Quietly poll cached server state every 5 mins so the open browser tab auto-updates after each 2-hour backend sync
+  if (location.protocol !== 'file:') {
+    setInterval(function () {
+      fetch('/api/state').then(function (r) { return r.json(); }).then(function (fresh) {
+        if (fresh && fresh.last_full_sync && fresh.last_full_sync !== STATE.last_full_sync) {
+          STATE = fresh;
+          render();
+          showToast('Dashboard auto-refreshed');
+        }
+      }).catch(function () {});
+    }, 300000);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

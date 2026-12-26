@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shipping & Delivery — GRPHX AW27 Preview</title>
+  <link rel="stylesheet" href="assets/grphx-aw27-shipping.css">
+  <style>
+    /* Preview container styling */
+    body {
+      background-color: #fafaf8;
+    }
+  </style>
+</head>
+<body>
+  <div class="grphx-aw27-shipping-page">
+    <!-- Topbar Header -->
+    <header role="banner">
+      <div class="header-left">
+        <button class="menu-btn" id="menuOpen" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
+          MENU
+        </button>
+      </div>
+
+      <a class="brand" href="/" aria-label="GRPHX Home">GRPHX</a>
+
+      <div class="header-right">
+        <button class="iconbtn" id="searchOpen" type="button" aria-label="Search">
+          <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6"/></svg>
+          <span>SEARCH</span>
+        </button>
+        <a class="iconbtn" id="bagOpen" href="/cart" aria-label="Shopping bag">
+          <svg viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+          <span id="shippingBagCount">BAG (0)</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Search Panel Overlay -->
+    <div id="searchPanel" class="search-panel" role="dialog" aria-modal="true" aria-label="Search site">
+      <button id="searchClose" class="search-close-btn" type="button">CLOSE ✕</button>
+      <form action="/search" method="get" role="search">
+        <input name="q" type="search" placeholder="SEARCH GRPHX" aria-label="Search products and collections">
+      </form>
+    </div>
+
+    <!-- Navigation Drawer Backdrop Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Navigation Sidebar Drawer -->
+    <aside class="sidebar" id="sidebar" aria-hidden="true" aria-label="Main menu">
+      <div class="sidebar-head">
+        <a class="sidebar-logo" href="/">GRPHX</a>
+        <button class="close-btn" id="menuClose" type="button" aria-label="Close menu">×</button>
+      </div>
+      <nav class="menu-list">
+        <a href="/collections/aw27-the-reset">NEW ARRIVALS</a>
+        <a href="/collections/aw27-the-reset">AW 27 — THE RESET</a>
+        <a href="/collections/aw27-the-reset?filter=HOODIES">HOODIES</a>
+        <a href="/collections/aw27-the-reset?filter=SWEATSHIRTS">SWEATSHIRTS</a>
+        <a href="/collections/aw27-the-reset?filter=T-SHIRTS">T-SHIRTS</a>
+        <a href="/collections/aw27-the-reset?filter=BOTTOMS">TRACKPANTS</a>
+        <a href="/collections/aw27-the-reset?filter=VESTS">VESTS</a>
+        <a href="/collections/aw27-the-reset?filter=LOOKS">ACCESSORIES</a>
+        <div class="sidebar-rule"></div>
+        <a href="/pages/about-grphx-1">ABOUT GRPHX</a>
+        <a href="/pages/contact">SUPPORT &amp; CONTACT</a>
+        <a href="/pages/shipping-delivery" class="active">SHIPPING &amp; DELIVERY</a>
+        <a href="/pages/returns-exchanges">RETURNS &amp; EXCHANGES</a>
+        <a href="https://instagram.com/grphx.in" target="_blank" rel="noopener">INSTAGRAM</a>
+      </nav>
+      <div class="currency-badge">IN / ₹ · INDIA</div>
+    </aside>
+
+    <!-- Hero Headline -->
+    <section class="hero-stage" aria-labelledby="shipping-title">
+      <div class="eyebrow">GRPHX / CUSTOMER CARE</div>
+      <h1 id="shipping-title">SHIPPING &<br>DELIVERY.</h1>
+      <p class="intro">
+        Clear timelines, nationwide tracking, and transparent delivery terms. Everything you need to know about dispatch, transit, and delivery support.
+      </p>
+    </section>
+
+    <!-- Main Content Layout -->
+    <main class="main-content">
+      <!-- Sticky Table of Contents -->
+      <aside class="shipping-toc" aria-label="Policy navigation">
+        <div class="toc-label">POLICY NAVIGATION / 01–06</div>
+        <nav class="toc-nav">
+          <a href="#sec-01" class="toc-link active">01 / ORDER DISPATCH</a>
+          <a href="#sec-02" class="toc-link">02 / DELIVERY TIMELINE</a>
+          <a href="#sec-03" class="toc-link">03 / SHIPPING CHARGES</a>
+          <a href="#sec-04" class="toc-link">04 / ORDER TRACKING</a>
+          <a href="#sec-05" class="toc-link">05 / PRE-ORDERS</a>
+          <a href="#sec-06" class="toc-link">06 / DELIVERY SUPPORT</a>
+        </nav>
+
+        <div class="toc-cta-box">
+          <h3>CUSTOMER CARE</h3>
+          <p>Need delivery assistance or have an urgent query about your order? Reach out directly with your order number.</p>
+          <a href="mailto:grphx.shop@gmail.com?subject=GRPHX%20Shipping%20%26%20Delivery%20Enquiry%20-%20Order%20" class="btn-email">
+            EMAIL SUPPORT ↗
+          </a>
+          <a href="https://wa.me/919599222877?text=Hi%20GRPHX%2C%20I%20have%20an%20enquiry%20regarding%20shipping%2Fdelivery%20for%20order%20" class="btn-wa" target="_blank" rel="noopener">
+            WHATSAPP SUPPORT ↗
+          </a>
+        </div>
+      </aside>
+
+      <!-- Numbered Policy Sections 01–06 -->
+      <div class="shipping-body">
+        <!-- Section 01 -->
+        <section class="policy-section" id="sec-01">
+          <div class="section-header">
+            <span class="section-num">01 /</span>
+            <h2 class="section-title">ORDER DISPATCH</h2>
+          </div>
+          <p class="section-text">
+            In-stock orders are dispatched within <strong>48 hours</strong> of order confirmation.
+          </p>
+          <ul class="section-list">
+            <li><strong>Processing &amp; Quality Check:</strong> Every garment undergoes a thorough quality inspection and precision packaging at our fulfillment center before dispatch.</li>
+            <li><strong>Dispatch Schedule:</strong> Dispatches operate Monday through Saturday, excluding national public holidays and courier non-operational days.</li>
+            <li><strong>Confirmation:</strong> Once your package is collected by our logistics partner, your order status updates to Dispatched.</li>
+          </ul>
+        </section>
+
+        <!-- Section 02 -->
+        <section class="policy-section" id="sec-02">
+          <div class="section-header">
+            <span class="section-num">02 /</span>
+            <h2 class="section-title">DELIVERY TIMELINE</h2>
+          </div>
+          <p class="section-text">
+            Estimated delivery is <strong>4–5 business days FROM THE DATE OF DISPATCH</strong>, depending on the customer's location and courier serviceability.
+          </p>
+          <ul class="section-list">
+            <li><strong>Metro Destinations:</strong> Major metropolitan centers typically receive shipments within 3–4 business days following dispatch.</li>
+            <li><strong>Rest of India:</strong> Tier-2 cities, regional zones, and out-of-metro locations typically deliver within 4–5 business days from dispatch.</li>
+          </ul>
+          <div class="highlight-box">
+            <strong>PLEASE NOTE:</strong> Delivery estimates are calculated from the date of dispatch and may vary due to public holidays, remote regional locations, extreme weather conditions, or unforeseen courier transit delays.
+          </div>
+        </section>
+
+        <!-- Section 03 -->
+        <section class="policy-section" id="sec-03">
+          <div class="section-header">
+            <span class="section-num">03 /</span>
+            <h2 class="section-title">SHIPPING CHARGES</h2>
+          </div>
+          <p class="section-text">
+            <strong>Free standard shipping</strong> on eligible orders across India.
+          </p>
+          <ul class="section-list">
+            <li><strong>Prepaid Orders:</strong> All eligible prepaid orders (UPI, Credit/Debit Cards, Net Banking) qualify for complimentary standard shipping across all serviceable domestic PIN codes.</li>
+            <li><strong>Cash on Delivery (COD):</strong> COD is available across serviceable PIN codes. Any applicable COD charges must be displayed at checkout before order placement.</li>
+            <li><strong>Transparent Pricing:</strong> No unexpected fees or surprise surcharges are collected at doorstep. The total displayed on your order confirmation is final.</li>
+          </ul>
+        </section>
+
+        <!-- Section 04 -->
+        <section class="policy-section" id="sec-04">
+          <div class="section-header">
+            <span class="section-num">04 /</span>
+            <h2 class="section-title">ORDER TRACKING</h2>
+          </div>
+          <p class="section-text">
+            Customers receive tracking information after dispatch.
+          </p>
+          <ul class="section-list">
+            <li><strong>Automated Notifications:</strong> Once your parcel is scanned into the courier logistics network, an automated email and SMS notification will be transmitted with your unique Air Waybill (AWB) number and direct tracking link.</li>
+            <li><strong>Live Tracking:</strong> You can track real-time transit milestones from dispatch to doorstep delivery directly through the tracking link.</li>
+            <li><strong>Assistance:</strong> If you do not receive tracking details within 48 hours of your order confirmation, please check your spam folder or reach out to customer support.</li>
+          </ul>
+        </section>
+
+        <!-- Section 05 -->
+        <section class="policy-section" id="sec-05">
+          <div class="section-header">
+            <span class="section-num">05 /</span>
+            <h2 class="section-title">PRE-ORDERS</h2>
+          </div>
+          <p class="section-text">
+            Pre-order items may have different dispatch timelines, which must be communicated on their product pages.
+          </p>
+          <ul class="section-list">
+            <li><strong>Custom Schedules:</strong> Limited capsule drops, exclusive archive releases, or pre-order pieces require specific production and finishing cycles.</li>
+            <li><strong>Product Page Transparency:</strong> The precise estimated dispatch timeline for each pre-order item is clearly published directly on its product page.</li>
+            <li><strong>Combined Orders:</strong> If your purchase contains both in-stock garments and pre-order silhouettes, your order will be dispatched in accordance with the specified pre-order timeline unless agreed otherwise.</li>
+          </ul>
+        </section>
+
+        <!-- Section 06 -->
+        <section class="policy-section" id="sec-06">
+          <div class="section-header">
+            <span class="section-num">06 /</span>
+            <h2 class="section-title">DELIVERY SUPPORT</h2>
+          </div>
+          <p class="section-text">
+            Customers can contact GRPHX at <strong>grphx.shop@gmail.com</strong> for delivery assistance. Include the order number.
+          </p>
+          <ul class="section-list">
+            <li><strong>Email Support:</strong> Send your query to <strong>grphx.shop@gmail.com</strong> with your order number (e.g., #GX-1048) in the subject line.</li>
+            <li><strong>WhatsApp Concierge:</strong> Message our customer care team at <strong>+91 95992 22877</strong> for swift resolution.</li>
+            <li><strong>Assistance Scope:</strong> Our support team coordinates address updates prior to dispatch, delivery rescheduling, courier escalation, and proof-of-delivery queries.</li>
+          </ul>
+        </section>
+
+        <!-- Action Assistance Bar -->
+        <div class="action-bar">
+          <h3>NEED DELIVERY ASSISTANCE?</h3>
+          <p>Have your Order Number ready and reach out to our dedicated support team:</p>
+          <div class="action-buttons">
+            <a href="mailto:grphx.shop@gmail.com?subject=GRPHX%20Delivery%20Assistance%20-%20Order%20" class="btn-action-primary">
+              EMAIL SUPPORT ↗
+            </a>
+            <a href="https://wa.me/919599222877?text=Hi%20GRPHX%2C%20I%20need%20assistance%20with%20delivery%20for%20order%20" class="btn-action-secondary" target="_blank" rel="noopener">
+              START ON WHATSAPP ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- AW27 Footer -->
+    <footer id="footer">
+      <div class="footer-grid">
+        <div>
+          <strong>GRPHX</strong>
+          <p>NOT MADE TO FIT IN.</p>
+        </div>
+        <div>
+          <div class="foot-col-title">COLLECTION</div>
+          <p>
+            <a href="/collections/aw27-the-reset">THE RESET / AW27</a><br>
+            <a href="/pages/about-grphx-1">ABOUT GRPHX</a>
+          </p>
+        </div>
+        <div>
+          <div class="foot-col-title">CUSTOMER CARE</div>
+          <p>
+            <a href="/pages/contact">SUPPORT &amp; CONTACT</a><br>
+            <a href="/pages/shipping-delivery">SHIPPING &amp; DELIVERY</a><br>
+            <a href="/pages/returns-exchanges">RETURNS &amp; EXCHANGES</a><br>
+            <a href="https://instagram.com/grphx.in" target="_blank" rel="noopener">INSTAGRAM / @GRPHX.IN</a>
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© GRPHX 2026 · ALL RIGHTS RESERVED.</span>
+        <span>INDIA / INR</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="assets/grphx-aw27-shipping.js"></script>
+</body>
+</html>

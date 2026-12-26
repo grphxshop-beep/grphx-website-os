@@ -1,0 +1,96 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "grphx_aw27_home": {
+      "type": "grphx-aw27-home",
+      "blocks": {
+        "why_card_1": {
+          "type": "why_card",
+          "settings": {
+            "image_alt": "GRPHX editorial study: weight matters.",
+            "title": "01 / WEIGHT MATTERS.",
+            "text": "Heavyweight tees. Structured trackpants. Fabric that gives the silhouette substance."
+          }
+        },
+        "why_card_2": {
+          "type": "why_card",
+          "settings": {
+            "image_alt": "GRPHX editorial study: different by design.",
+            "title": "02 / DIFFERENT BY DESIGN.",
+            "text": "Oversized isn’t one fit. We explore proportions, volume and unconventional shapes."
+          }
+        },
+        "why_card_3": {
+          "type": "why_card",
+          "settings": {
+            "image_alt": "GRPHX editorial study: details with purpose.",
+            "title": "03 / DETAILS WITH PURPOSE.",
+            "text": "Unexpected layers, functional elements and considered garment details."
+          }
+        },
+        "why_card_4": {
+          "type": "why_card",
+          "settings": {
+            "image_alt": "GRPHX editorial study: style without rules.",
+            "title": "04 / STYLE WITHOUT RULES.",
+            "text": "Wear the pieces individually or combine them into a look that’s entirely your own."
+          }
+        }
+      },
+      "block_order": [
+        "why_card_1",
+        "why_card_2",
+        "why_card_3",
+        "why_card_4"
+      ],
+      "settings": {
+        "brand_text": "GRPHX",
+        "use_hero_video": true,
+        "hero_image_alt": "GRPHX — THE RESET campaign film",
+        "hero_title_line_1": "",
+        "hero_title_line_2": "THE RESET — 01.01.2027",
+        "hero_cta_label": "SHOP THE RESET",
+        "scroll_cue_text": "SCROLL TO EXPLORE ↓",
+        "why_eyebrow": "NOT JUST ANOTHER STREETWEAR LABEL.",
+        "why_heading": "WHY GRPHX?",
+        "why_index": "001 / 004",
+        "why_closing": "NOT MADE TO FIT IN.",
+        "back_to_top_label": "BACK TO CAMPAIGN ↑",
+        "why_bottom_meta": "GRPHX / THE RESET",
+        "footer_brand": "GRPHX",
+        "footer_center": "EXPERIMENTAL STREETWEAR",
+        "footer_right": "INSTAGRAM: @GRPHX.IN",
+        "currency_label": "IN / ₹",
+        "community_heading": "OWNED BY THE COMMUNITY",
+        "community_caption": "GRPHX lifestyle styling / editorial imagery",
+        "community_image": "shopify://shop_images/ba1297529fe3_grphx_ugc_bedroom_mirrorselfie_02_whitecrocs_4x5_1080x1350_1.jpg",
+        "community_image_2": "shopify://shop_images/eaf5d51f97df_grphx_ugc_balcony_pipingtee_bluejeans_02_newface_4x5_1080x1350_3f3ef101-dfcf-491a-866e-2afbe48f8cec.jpg",
+        "community_image_3": "shopify://shop_images/002825fc7e2c_grphx_ugc_sofa_whitehoodie_blackflaredpants_01_4x5_1080x1350_b097c4e3-33b2-4a84-b7cc-fe8fbd583581.jpg",
+        "community_image_4": "shopify://shop_images/3443a84e9826_grphx_ugc_corridor_female_creamtee_normalblackjeans_02_4x5_1080x1350_af152c4c-af32-4056-ac82-9ee9174d4a18.jpg"
+      }
+    },
+    "grphx_showroom_v3": {
+      "type": "grphx-showroom-v3",
+      "disabled": true,
+      "settings": {}
+    },
+    "grphx_living_lookbook": {
+      "type": "grphx-living-lookbook",
+      "disabled": true,
+      "settings": {}
+    }
+  },
+  "order": [
+    "grphx_aw27_home",
+    "grphx_showroom_v3",
+    "grphx_living_lookbook"
+  ]
+}

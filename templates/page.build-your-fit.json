@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "main": {
+      "type": "grphx-build-your-fit",
+      "settings": {
+        "intro": "Pick from every tee on the site, then a bottom. We don’t discount singles. This set is the only place you pay 5% less than the tag.",
+        "tee_collection": "oversized-tees",
+        "tee_heading": "Choose a tee · 240 GSM",
+        "bottom_collection": "bottomwear",
+        "bottom_heading": "Choose a bottom · 330 GSM",
+        "bundle_percent": 5
+      }
+    }
+  },
+  "order": ["main"]
+}

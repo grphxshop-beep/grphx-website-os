@@ -1,0 +1,445 @@
+{%- liquid
+  assign banner_media = section.settings.banner_media | default: 'image'
+  assign banner_image = section.settings.banner_image
+  assign banner_image_mobile = section.settings.banner_image_mobile
+  assign banner_video = section.settings.banner_video
+  assign banner_video_url = section.settings.banner_video_url
+  assign autoplay = section.settings.enable_video_autoplay
+  assign loop_video = section.settings.enable_video_loop
+  assign show_controls = true
+  if autoplay
+    assign show_controls = false
+  endif
+
+  assign grid_collection = section.settings.collection
+  if grid_collection == blank
+    assign grid_collection = collection
+  endif
+
+  assign use_current_collection = false
+  if grid_collection != blank and collection != blank and grid_collection.handle == collection.handle
+    assign use_current_collection = true
+  endif
+
+  assign products_per_page = section.settings.products_per_page | default: 12
+  assign columns = section.settings.columns_desktop | default: 3
+  assign heading = section.settings.heading | default: 'Module: Bottom'
+  assign banner_alt = heading | default: grid_collection.title | default: shop.name
+-%}
+
+{% style %}
+  #Gcl-{{ section.id }} {
+    --gcl-bg: #ffffff;
+    --gcl-text: #000000;
+    --gcl-card: #f3f3f3;
+    --gcl-banner-h: {{ section.settings.banner_height }}px;
+    --gcl-banner-h-mobile: {{ section.settings.banner_height_mobile }}px;
+    --gcl-pad-top: {{ section.settings.padding_top }}px;
+    --gcl-pad-bottom: {{ section.settings.padding_bottom }}px;
+    --gcl-cols: {{ columns }};
+    background: var(--gcl-bg);
+    color: var(--gcl-text);
+  }
+
+  #Gcl-{{ section.id }} .gcl {
+    background: var(--gcl-bg);
+    color: var(--gcl-text);
+  }
+
+  #Gcl-{{ section.id }} .gcl__banner {
+    width: 100%;
+    height: var(--gcl-banner-h);
+    min-height: var(--gcl-banner-h);
+    overflow: hidden;
+    background: #f3f3f3;
+    position: relative;
+  }
+
+  #Gcl-{{ section.id }} .gcl__banner-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f3f3;
+    color: #000000;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  #Gcl-{{ section.id }} .gcl__banner-media,
+  #Gcl-{{ section.id }} .gcl__banner-media img,
+  #Gcl-{{ section.id }} .gcl__banner-media video,
+  #Gcl-{{ section.id }} .gcl__banner-media iframe,
+  #Gcl-{{ section.id }} .gcl__banner-media svg,
+  #Gcl-{{ section.id }} .gcl__video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border: 0;
+  }
+
+  #Gcl-{{ section.id }} .gcl__banner-media {
+    position: absolute;
+    inset: 0;
+  }
+
+  #Gcl-{{ section.id }} .gcl__banner-img--desktop {
+    display: none;
+  }
+
+  #Gcl-{{ section.id }} .gcl__banner-img--mobile {
+    display: block;
+  }
+
+  #Gcl-{{ section.id }} .gcl__inner {
+    width: min(1200px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: var(--gcl-pad-top) 0 var(--gcl-pad-bottom);
+    background: var(--gcl-bg);
+  }
+
+  #Gcl-{{ section.id }} .gcl__heading {
+    margin: 0 0 28px;
+    color: #000000;
+    background: transparent;
+    text-align: left;
+    font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    opacity: 1;
+  }
+
+  #Gcl-{{ section.id }} .gcl__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  #Gcl-{{ section.id }} .gcl__empty {
+    color: #000000;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  @media screen and (min-width: 750px) {
+    #Gcl-{{ section.id }} .gcl__banner {
+      height: var(--gcl-banner-h);
+    }
+
+    #Gcl-{{ section.id }} .gcl__banner-img--desktop {
+      display: block;
+    }
+
+    #Gcl-{{ section.id }} .gcl__banner-img--mobile {
+      display: none;
+    }
+
+    #Gcl-{{ section.id }} .gcl__inner {
+      width: min(1200px, calc(100% - 80px));
+    }
+
+    #Gcl-{{ section.id }} .gcl__heading {
+      margin-bottom: 36px;
+    }
+
+    #Gcl-{{ section.id }} .gcl__grid {
+      grid-template-columns: repeat(var(--gcl-cols), minmax(0, 1fr));
+      gap: 28px 20px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #Gcl-{{ section.id }} .gcl__banner {
+      height: var(--gcl-banner-h-mobile);
+    }
+  }
+{% endstyle %}
+
+<div id="Gcl-{{ section.id }}" class="gcl">
+  {%- if section.settings.show_banner -%}
+    <div class="gcl__banner">
+      <div class="gcl__banner-media">
+        {%- if banner_media == 'video' and banner_video != blank -%}
+          {{
+            banner_video
+            | video_tag:
+              image_size: '1920x',
+              autoplay: autoplay,
+              loop: loop_video,
+              muted: true,
+              controls: show_controls,
+              class: 'gcl__video'
+          }}
+        {%- elsif banner_media == 'video' and banner_video_url != blank -%}
+          {%- if banner_video_url.type == 'youtube' -%}
+            <iframe
+              src="https://www.youtube.com/embed/{{ banner_video_url.id }}?autoplay={% if autoplay %}1{% else %}0{% endif %}&mute=1&playsinline=1&controls={% if show_controls %}1{% else %}0{% endif %}{% if loop_video %}&loop=1&playlist={{ banner_video_url.id }}{% endif %}"
+              allow="autoplay; encrypted-media"
+              allowfullscreen
+              title="{{ banner_alt | escape }}"
+            ></iframe>
+          {%- elsif banner_video_url.type == 'vimeo' -%}
+            <iframe
+              src="https://player.vimeo.com/video/{{ banner_video_url.id }}?autoplay={% if autoplay %}1{% else %}0{% endif %}&muted=1&loop={% if loop_video %}1{% else %}0{% endif %}&background={% if autoplay %}1{% else %}0{% endif %}"
+              allow="autoplay; encrypted-media"
+              allowfullscreen
+              title="{{ banner_alt | escape }}"
+            ></iframe>
+          {%- endif -%}
+        {%- elsif banner_image != blank -%}
+          {%- if banner_image_mobile != blank -%}
+            {{
+              banner_image
+              | image_url: width: 3840
+              | image_tag:
+                class: 'gcl__banner-img--desktop',
+                loading: 'eager',
+                widths: '750, 1100, 1500, 1780, 2000, 3000, 3840',
+                sizes: '100vw',
+                alt: banner_alt
+            }}
+            {{
+              banner_image_mobile
+              | image_url: width: 1500
+              | image_tag:
+                class: 'gcl__banner-img--mobile',
+                loading: 'eager',
+                widths: '375, 550, 750, 1100, 1500',
+                sizes: '100vw',
+                alt: banner_alt
+            }}
+          {%- else -%}
+            {{
+              banner_image
+              | image_url: width: 3840
+              | image_tag:
+                loading: 'eager',
+                widths: '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840',
+                sizes: '100vw',
+                alt: banner_alt
+            }}
+          {%- endif -%}
+        {%- else -%}
+          <div class="gcl__banner-placeholder">Add image or video</div>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="gcl__inner">
+    {%- if heading != blank -%}
+      <h1 class="gcl__heading">{{ heading | escape }}</h1>
+    {%- endif -%}
+    {%- if grid_collection != blank -%}
+      {%- if use_current_collection -%}
+        {%- paginate collection.products by products_per_page -%}
+          <ul class="gcl__grid">
+            {%- for product in collection.products -%}
+              <li>
+                {% render 'card-product',
+                  card_product: product,
+                  media_aspect_ratio: settings.card_image_ratio,
+                  show_secondary_image: settings.show_secondary_image,
+                  show_vendor: settings.show_vendor_product,
+                  show_rating: settings.show_rating_product,
+                  show_quick_add: settings.enable_quick_add,
+                  show_swatch: settings.show_swatch,
+                  show_wishlist: settings.show_wishlist,
+                  index: forloop.index,
+                  section_id: section.id
+                %}
+              </li>
+            {%- endfor -%}
+          </ul>
+          {%- if paginate.pages > 1 -%}
+            {% render 'pagination', paginate: paginate %}
+          {%- endif -%}
+        {%- endpaginate -%}
+      {%- else -%}
+        <ul class="gcl__grid">
+          {%- for product in grid_collection.products limit: products_per_page -%}
+            <li>
+              {% render 'card-product',
+                card_product: product,
+                media_aspect_ratio: settings.card_image_ratio,
+                show_secondary_image: settings.show_secondary_image,
+                show_vendor: settings.show_vendor_product,
+                show_rating: settings.show_rating_product,
+                show_quick_add: settings.enable_quick_add,
+                show_swatch: settings.show_swatch,
+                show_wishlist: settings.show_wishlist,
+                index: forloop.index,
+                section_id: section.id
+              %}
+            </li>
+          {%- else -%}
+            <li class="gcl__empty">No products in this collection yet.</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    {%- else -%}
+      <p class="gcl__empty">Choose a collection in the theme editor.</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collection landing",
+  "tag": "section",
+  "class": "section-gcl",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.popup"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Announcement bar stays in the header. Heading, then image/video banner, then the collection. Upload a banner image or video in this section."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Module: Bottom"
+    },
+    {
+      "type": "header",
+      "content": "Banner"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_banner",
+      "label": "Show banner below header",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "banner_media",
+      "label": "Banner media",
+      "options": [
+        { "value": "image", "label": "Image" },
+        { "value": "video", "label": "Video" }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image",
+      "label": "Banner image"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image_mobile",
+      "label": "Banner image — mobile"
+    },
+    {
+      "type": "video",
+      "id": "banner_video",
+      "label": "Shopify video"
+    },
+    {
+      "type": "video_url",
+      "id": "banner_video_url",
+      "accept": ["youtube", "vimeo"],
+      "label": "Video URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_autoplay",
+      "label": "Autoplay video",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_loop",
+      "label": "Loop video",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "banner_height",
+      "min": 220,
+      "max": 720,
+      "step": 10,
+      "unit": "px",
+      "label": "Banner height",
+      "default": 560
+    },
+    {
+      "type": "range",
+      "id": "banner_height_mobile",
+      "min": 180,
+      "max": 560,
+      "step": 10,
+      "unit": "px",
+      "label": "Banner height — mobile",
+      "default": 320
+    },
+    {
+      "type": "header",
+      "content": "Collection"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Products shown under the banner. Change this anytime. Defaults to Bottomwear."
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 4,
+      "max": 50,
+      "step": 1,
+      "label": "Products per page",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Columns on desktop",
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection landing"
+    }
+  ]
+}
+{% endschema %}

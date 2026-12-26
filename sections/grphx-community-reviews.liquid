@@ -1,0 +1,431 @@
+
+<style>
+  .gx-community-section {
+    background-color: {{ section.settings.bg_color }};
+    padding: 60px 0;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+  }
+  .gx-community__title {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 500;
+    margin-bottom: 40px;
+    font-family: 'Outfit', sans-serif;
+    color: #000;
+  }
+  .gx-community__slider {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 20px;
+    padding: 0 5%;
+    padding-bottom: 20px;
+  }
+  .gx-community__slider::-webkit-scrollbar {
+    display: none;
+  }
+  .gx-community__card {
+    scroll-snap-align: center;
+    flex: 0 0 320px;
+    background: #fff;
+    border: 1px solid #eaeaea;
+    border-radius: 2px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .gx-community__stars {
+    color: #fbbf24;
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+  }
+  .gx-community__stars .empty {
+    color: #e5e7eb;
+  }
+  .gx-community__author {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .gx-community__name {
+    font-weight: 500;
+    font-size: 1rem;
+    color: #111;
+  }
+  .gx-community__verified {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-style: italic;
+  }
+  .gx-community__verified svg {
+    width: 12px;
+    height: 12px;
+    fill: #10b981;
+  }
+  .gx-community__text {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #374151;
+    flex-grow: 1;
+    margin: 0;
+  }
+  .gx-community__divider {
+    border: 0;
+    border-top: 1px solid #eaeaea;
+    margin: 24px 0 16px;
+  }
+  .gx-community__product {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+  .gx-community__product-img {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #f3f4f6;
+  }
+  .gx-community__product-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gx-community__product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .gx-community__product-title {
+    font-size: 0.85rem;
+    color: #111;
+    font-weight: 500;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .gx-community__product-price {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+  }
+  .gx-community__price {
+    font-weight: 600;
+    color: #111;
+  }
+  .gx-community__price-old {
+    color: #9ca3af;
+    text-decoration: line-through;
+    font-size: 0.75rem;
+  }
+  
+  @media (max-width: 768px) {
+    .gx-community__title {
+      font-size: 2rem;
+    }
+    .gx-community__card {
+      flex: 0 0 85%;
+    }
+  }
+</style>
+
+<div class="gx-community-section">
+  {% if section.settings.title != blank %}
+    <h2 class="gx-community__title">{{ section.settings.title }}</h2>
+  {% endif %}
+  
+  <div class="gx-community__slider">
+    {% for block in section.blocks %}
+      <div class="gx-community__card" {{ block.shopify_attributes }}>
+        <div class="gx-community__stars">
+          {% for i in (1..5) %}
+            {% if i <= block.settings.rating %}
+              <span>★</span>
+            {% else %}
+              <span class="empty">★</span>
+            {% endif %}
+          {% endfor %}
+        </div>
+        
+        <div class="gx-community__author">
+          <span class="gx-community__name">{{ block.settings.author }}</span>
+          <span class="gx-community__verified">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            Verified Buyer
+          </span>
+        </div>
+        
+        <p class="gx-community__text">{{ block.settings.review_text }}</p>
+        
+        {% assign review_product = all_products[block.settings.product] %}
+        {% if review_product != blank %}
+          <hr class="gx-community__divider">
+          <a href="{{ review_product.url }}" class="gx-community__product">
+            <div class="gx-community__product-img">
+              <img src="{{ review_product.featured_image | img_url: '100x100', crop: 'center' }}" alt="{{ review_product.title | escape }}" loading="lazy">
+            </div>
+            <div class="gx-community__product-info">
+              <span class="gx-community__product-title">{{ review_product.title }}</span>
+              <div class="gx-community__product-price">
+                <span class="gx-community__price">Rs. {{ review_product.price | money_without_currency | remove: '.00' }}</span>
+                {% if review_product.compare_at_price > review_product.price %}
+                  <span class="gx-community__price-old">Rs. {{ review_product.compare_at_price | money_without_currency | remove: '.00' }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Community Reviews",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Our Community"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#fcfcfc"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author Name"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Star Rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "review_text",
+          "label": "Review Text"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Linked Product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Community Reviews",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "author": "Rahul Sharma",
+            "rating": 5,
+            "review_text": "Didn't expect the quality to be this good. The stitching is clean, the fit is perfect, and it actually holds its shape. I've already gotten compliments the first day I wore it. Definitely copping another color.",
+            "product": "the-signature-heavyweight-terry-tee-black"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Aditya Patel",
+            "rating": 5,
+            "review_text": "The drop shoulder fit is exactly what I was looking for. Fabric feels premium and heavy, gives a really nice structured look.",
+            "product": "oversized-cream-unisex-tee-gx-logo"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Vikram Singh",
+            "rating": 5,
+            "review_text": "Insane quality for the price. The print is high definition and hasn't faded even after multiple washes. Highly recommend.",
+            "product": "oversized-cream-unisex-tee-ripple-seal-back-print"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Rohan Gupta",
+            "rating": 5,
+            "review_text": "Best streetwear brand in India right now. The silhouette is crazy good and the fabric is super breathable.",
+            "product": "oversized-cream-unisex-tee-organic-contour-back-print"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Kunal Verma",
+            "rating": 5,
+            "review_text": "Material is thick but comfortable. Perfect for everyday wear. The oversized fit is spot on, didn't have to size up.",
+            "product": "oversized-black-unisex-tee-organic-contour-back-print"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Aryan Desai",
+            "rating": 5,
+            "review_text": "Really impressed with the attention to detail. The neck ribbing is thick and doesn't stretch out. Worth every penny.",
+            "product": "oversized-black-unisex-tee-gx-logo"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Sameer Reddy",
+            "rating": 5,
+            "review_text": "This is my third purchase from GRPHX. They never miss. The fit is phenomenal and it looks way more expensive than it is.",
+            "product": "oversized-black-unisex-tee-contour-wave-back-print"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Dev Joshi",
+            "rating": 4,
+            "review_text": "Fabric quality is unmatched. Feels like a luxury streetwear piece. Will definitely be buying more.",
+            "product": "oversized-black-unisex-tee-spine-wave-graphic"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Siddharth Rao",
+            "rating": 5,
+            "review_text": "The graphics are fire and the print adds a really nice texture. Fit is nice and boxy.",
+            "product": "grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Kabir Mehta",
+            "rating": 5,
+            "review_text": "Absolutely love this tee. The color is exactly as shown and the GSM is perfect for Indian weather.",
+            "product": "grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Yash Chauhan",
+            "rating": 5,
+            "review_text": "Finally found a brand that gets the oversized fit right. It drapes perfectly without looking sloppy.",
+            "product": "the-signature-heavyweight-terry-tee"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Neha Kapoor",
+            "rating": 5,
+            "review_text": "The terry cotton feels incredibly soft. Honestly one of the most comfortable pieces in my wardrobe right now.",
+            "product": "minimal-black-relaxed-fit-track-pants"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Priya Iyer",
+            "rating": 4,
+            "review_text": "Fast shipping and amazing packaging. The clothes themselves are top tier. 10/10 experience.",
+            "product": "white-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Ananya Mishra",
+            "rating": 5,
+            "review_text": "Been looking for good quality basics and this hits the mark. Clean, minimal, and premium.",
+            "product": "black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Riya Nair",
+            "rating": 5,
+            "review_text": "The lower is incredibly comfortable. Perfect amount of bagginess and the material is really durable.",
+            "product": "the-signature-heavyweight-terry-tee-black"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Sneha Menon",
+            "rating": 5,
+            "review_text": "Wore this out yesterday and got asked twice where I got it. The design really stands out.",
+            "product": "oversized-cream-unisex-tee-gx-logo"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Kritika Das",
+            "rating": 5,
+            "review_text": "The stitching and finishing are flawless. You can tell they put a lot of effort into the manufacturing.",
+            "product": "oversized-cream-unisex-tee-ripple-seal-back-print"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Megha Agarwal",
+            "rating": 4,
+            "review_text": "Love the subtle branding. It's not loud but still makes a statement. Perfect fit.",
+            "product": "oversized-cream-unisex-tee-organic-contour-back-print"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Shreya Bhatia",
+            "rating": 5,
+            "review_text": "Such a cozy piece. The inside is super soft and the collar fits perfectly around the neck.",
+            "product": "oversized-black-unisex-tee-organic-contour-back-print"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Pooja Khanna",
+            "rating": 5,
+            "review_text": "Great value for money. Similar quality shirts cost double from international brands.",
+            "product": "oversized-black-unisex-tee-gx-logo"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

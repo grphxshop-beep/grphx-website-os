@@ -1,0 +1,292 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-blog",
+      "blocks": {
+        "e6b84b43-97fe-4098-9357-8efb9ba52080": {
+          "type": "collections",
+          "settings": {
+            "heading": "Categories",
+            "link_list": "categories-blog-page",
+            "padding_top": 5,
+            "padding_bottom": 5
+          }
+        },
+        "bfaa660b-8966-45db-8f47-9a67a2cda4ba": {
+          "type": "posts",
+          "settings": {
+            "heading": "Recent Articles",
+            "padding_top": 10,
+            "padding_bottom": 10
+          }
+        },
+        "e2b74895-e2ec-490a-914d-8634bfff9169": {
+          "type": "products",
+          "settings": {
+            "heading": "Best Sellers",
+            "collection": "",
+            "product_list_limit": 6,
+            "products_per_page": 1,
+            "image_ratio": "square",
+            "show_swatch": false,
+            "padding_top": 14,
+            "padding_bottom": 10
+          }
+        },
+        "448a8077-c0df-4fd4-a54a-4799279db8cb": {
+          "type": "text",
+          "settings": {
+            "heading": "GRPHX ARCHIVE",
+            "text": "<p>Architectural streetwear engineered in small batches out of India. Heavyweight fabrics, sculptural proportions, and zero compromise.</p>",
+            "padding_top": 16,
+            "padding_bottom": 0
+          }
+        }
+      },
+      "block_order": [
+        "e6b84b43-97fe-4098-9357-8efb9ba52080",
+        "bfaa660b-8966-45db-8f47-9a67a2cda4ba",
+        "e2b74895-e2ec-490a-914d-8634bfff9169",
+        "448a8077-c0df-4fd4-a54a-4799279db8cb"
+      ],
+      "settings": {
+        "section_width": "customized-width",
+        "customize_width": 1600,
+        "type_style": "special",
+        "articles_per_page": 2,
+        "show_line_separator": true,
+        "show_image": true,
+        "show_date": true,
+        "show_author": true,
+        "show_excerpts": false,
+        "button_transparent": "default",
+        "sidebar_type": "popup",
+        "color_scheme": "",
+        "padding_top": 15,
+        "padding_bottom": 100,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 50
+      }
+    },
+    "90e30edb-d999-4112-99f2-c819a560023e": {
+      "type": "featured-blog",
+      "blocks": {
+        "tags_h48aRz": {
+          "type": "tags",
+          "settings": {
+            "padding_top": 10,
+            "padding_bottom": 5
+          }
+        },
+        "heading_yfNU8w": {
+          "type": "heading",
+          "settings": {
+            "heading_size": "h2",
+            "padding_top": 0,
+            "padding_bottom": 10
+          }
+        },
+        "author_G8f4pA": {
+          "type": "author",
+          "settings": {
+            "text_size": "medium",
+            "padding_top": 0,
+            "padding_bottom": 8
+          }
+        },
+        "date_r7DBfX": {
+          "type": "date",
+          "settings": {
+            "text_size": "medium",
+            "padding_top": 0,
+            "padding_bottom": 0
+          }
+        }
+      },
+      "block_order": [
+        "tags_h48aRz",
+        "heading_yfNU8w",
+        "author_G8f4pA",
+        "date_r7DBfX"
+      ],
+      "settings": {
+        "header_width": "page-width",
+        "content_width": "page-width",
+        "customize_width": 1600,
+        "padding_container_full_w": 0,
+        "show_line_separator": "none",
+        "colors_line_separator": "#c3c3c3",
+        "icon": "check_mark",
+        "heading": "",
+        "heading_size": "default",
+        "show_view_all": "none",
+        "button_label": "",
+        "heading_alignment": "center",
+        "heading_margin_bottom": 60,
+        "blog": "blog-demo-3",
+        "post_limit": 4,
+        "spacing_desktop": 30,
+        "spacing_tablet": 30,
+        "spacing_mobile": 10,
+        "style_layout": "enable_grid",
+        "show_image": true,
+        "image_ratio": "landscape",
+        "image_placement": "image_first",
+        "custom_rouded": false,
+        "custom_block_rouded": 0,
+        "text_per_line": "none",
+        "text_alignment": "left",
+        "grid_number": 2,
+        "grid_number_tablet": 2,
+        "grid_number_mobile": 1,
+        "carousel_number": 3,
+        "carousel_number_tablet": 1.3,
+        "carousel_number_mobile": "1.2",
+        "arrows_type": "all",
+        "enable_pagination_type": "all",
+        "pagination_type": "progressbar",
+        "color_scheme": "",
+        "image_animation": "none",
+        "heading_animation": "none",
+        "text_animation": "none",
+        "padding_top": 100,
+        "padding_bottom": 100,
+        "padding_top_mobile": 50,
+        "padding_bottom_mobile": 50
+      }
+    },
+    "ee9acfaf-4628-41f8-95be-902e78f4c4bb": {
+      "type": "featured-blog-post",
+      "settings": {
+        "show_line_separator": true,
+        "article": "",
+        "image_ratio": "adapt",
+        "show_date": true,
+        "show_author": true,
+        "color_scheme": "",
+        "heading": "Featured collection",
+        "collection": "",
+        "product_color_scheme": "",
+        "carousel_infinite_scroll": false,
+        "enable_pagination_type": "all",
+        "pagination_type": "progressbar_vertical",
+        "padding_top": 100,
+        "padding_bottom": 100,
+        "padding_top_mobile": 50,
+        "padding_bottom_mobile": 50
+      }
+    },
+    "57970167-ee8a-406a-ad95-e7939540df43": {
+      "type": "featured-blog",
+      "blocks": {
+        "tags_eFGMKB": {
+          "type": "tags",
+          "settings": {
+            "padding_top": 0,
+            "padding_bottom": 5
+          }
+        },
+        "heading_zAGgC3": {
+          "type": "heading",
+          "settings": {
+            "heading_size": "h2",
+            "padding_top": 0,
+            "padding_bottom": 10
+          }
+        },
+        "author_XdAdeV": {
+          "type": "author",
+          "settings": {
+            "text_size": "medium",
+            "padding_top": 0,
+            "padding_bottom": 10
+          }
+        },
+        "date_QERDwJ": {
+          "type": "date",
+          "settings": {
+            "text_size": "medium",
+            "padding_top": 0,
+            "padding_bottom": 0
+          }
+        }
+      },
+      "block_order": [
+        "tags_eFGMKB",
+        "heading_zAGgC3",
+        "author_XdAdeV",
+        "date_QERDwJ"
+      ],
+      "settings": {
+        "header_width": "page-width",
+        "content_width": "page-width",
+        "customize_width": 1600,
+        "padding_container_full_w": 0,
+        "show_line_separator": "none",
+        "colors_line_separator": "#c3c3c3",
+        "icon": "none",
+        "heading": "Blog posts",
+        "heading_size": "default",
+        "show_view_all": "button",
+        "button_label": "Button label",
+        "heading_alignment": "left",
+        "heading_margin_bottom": 60,
+        "blog": "",
+        "post_limit": 3,
+        "spacing_desktop": 30,
+        "spacing_tablet": 30,
+        "spacing_mobile": 10,
+        "style_layout": "enable_grid",
+        "show_image": true,
+        "image_ratio": "adapt",
+        "image_placement": "image_first",
+        "custom_rouded": false,
+        "custom_block_rouded": 0,
+        "text_per_line": "none",
+        "text_alignment": "left",
+        "grid_number": 3,
+        "grid_number_tablet": 2,
+        "grid_number_mobile": 1,
+        "carousel_number": 3,
+        "carousel_number_tablet": 1.3,
+        "carousel_number_mobile": "1.2",
+        "arrows_type": "all",
+        "enable_pagination_type": "all",
+        "pagination_type": "progressbar",
+        "color_scheme": "",
+        "image_animation": "none",
+        "heading_animation": "none",
+        "text_animation": "none",
+        "padding_top": 100,
+        "padding_bottom": 100,
+        "padding_top_mobile": 50,
+        "padding_bottom_mobile": 50
+      }
+    },
+    "all-article-tags": {
+      "type": "all-article-tags",
+      "settings": {
+        "section_width": "customized-width",
+        "customize_width": 1600,
+        "padding_top": 42,
+        "padding_bottom": 100
+      }
+    }
+  },
+  "order": [
+    "main",
+    "90e30edb-d999-4112-99f2-c819a560023e",
+    "ee9acfaf-4628-41f8-95be-902e78f4c4bb",
+    "57970167-ee8a-406a-ad95-e7939540df43",
+    "all-article-tags"
+  ]
+}

@@ -1,0 +1,29 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "grphx-aw27-cart",
+      "settings": {
+        "brand_text": "GRPHX",
+        "eyebrow": "GRPHX / AW27",
+        "heading": "YOUR BAG",
+        "empty_title": "YOUR BAG IS EMPTY.",
+        "empty_sub": "Explore Chapter 001 of AW 27 — The Reset.",
+        "footer_tagline": "NOT MADE TO FIT IN.",
+        "copyright": "© 2026 GRPHX. ALL RIGHTS RESERVED.",
+        "currency_label": "IN / ₹"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

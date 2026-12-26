@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "grphx_aw27_returns": {
+      "type": "grphx-aw27-returns",
+      "settings": {}
+    }
+  },
+  "order": [
+    "grphx_aw27_returns"
+  ]
+}

@@ -1,0 +1,14 @@
+{%- comment -%}
+  SEO collection meta descriptions snippet.
+  Call this from collection templates to add proper meta tags.
+  Usage: {% render 'seo-collection-meta' %}
+{%- endcomment -%}
+
+{%- if collection -%}
+  {%- unless collection.description != blank -%}
+    {%- capture auto_description -%}
+      Shop {{ collection.title }} at GRPHX. Premium heavyweight streetwear featuring 240 GSM oversized tees with limited-edition graphics. {{ collection.products_count }} products available. Free shipping & COD across India.
+    {%- endcapture -%}
+    <meta name="description" content="{{ auto_description | strip_newlines | strip | truncate: 160 | escape }}">
+  {%- endunless -%}
+{%- endif -%}

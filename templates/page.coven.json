@@ -1,0 +1,169 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "section_width": "customized-width",
+        "customize_width": 1400,
+        "padding_top": 30,
+        "padding_bottom": 0,
+        "padding_top_mobile": 10,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "rich_text_tnRh8D": {
+      "type": "rich-text",
+      "blocks": {
+        "heading_VwU4b9": {
+          "type": "heading",
+          "settings": {
+            "heading": "THE COVEN",
+            "heading_size": "large",
+            "customize_size": 400,
+            "padding_top": 50,
+            "padding_bottom": 10
+          }
+        },
+        "text_fGDULT": {
+          "type": "text",
+          "settings": {
+            "text": "<p>LoomFury is more than thread — it’s a rebellion stitched in secret. The Coven is your mark. Enter, and claim what the unmarked never will.</p>",
+            "use_custom_text": true,
+            "custom_text_size": "x-small",
+            "show_line_separator": false,
+            "padding_top": 10,
+            "padding_bottom": 10
+          }
+        }
+      },
+      "block_order": [
+        "heading_VwU4b9",
+        "text_fGDULT"
+      ],
+      "name": "t:sections.rich-text.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "show_line_separator": false,
+        "text_alignment": "center",
+        "color_scheme": "accent-2",
+        "padding_top": 30,
+        "padding_bottom": 30,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "newsletter_mJC37D": {
+      "type": "newsletter",
+      "blocks": {
+        "email_form_cCfA6D": {
+          "type": "email_form",
+          "settings": {
+            "description": "",
+            "description_size": "medium",
+            "text": "Enter The Coven",
+            "button_transparent": "default",
+            "show_email": false,
+            "padding_top": 10,
+            "padding_bottom": 10
+          }
+        },
+        "heading_mC3nKt": {
+          "type": "heading",
+          "settings": {
+            "show_line_separator_top": false,
+            "heading": "",
+            "heading_size": "default",
+            "heading_margin_bottom": 0,
+            "description": "<p>What waits inside the circle:</p><p>🗡️ <strong>Early Access:</strong> Be first to summon new drops before the world wakes.</p><p>🕸️ <strong>Secret Drops:</strong> Pieces that never see daylight — for your eyes only.</p><p>🔥 <strong>Ritual Rewards</strong>: Coven-only discounts and midnight markdowns.</p><p>🎁 <strong>Giveaways & Hex Drops</strong>: Random gifts for the marked — patches, stickers, or a lost piece reborn.</p>",
+            "description_size": "medium",
+            "text_margin_bottom": 0,
+            "text_link": "",
+            "primary_text_link": "",
+            "padding_top": 10,
+            "padding_bottom": 10
+          }
+        }
+      },
+      "block_order": [
+        "email_form_cCfA6D",
+        "heading_mC3nKt"
+      ],
+      "name": "t:sections.newsletter.presets.name",
+      "settings": {
+        "type_style": "classic",
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "custom_rouded": false,
+        "custom_block_rouded": 0,
+        "full_width": true,
+        "text_alignment": "center",
+        "text_alignment_mobile": "center",
+        "use_custom_colors_background_content": true,
+        "colors_background_content": "",
+        "color_scheme": "background-1",
+        "use_custom_color": false,
+        "colors_text": "#424242",
+        "colors_background": "#f6eee3",
+        "gradient_background": "",
+        "padding_top": 30,
+        "padding_bottom": 30,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "instagram_PDVBkM": {
+      "type": "instagram",
+      "name": "t:sections.instagram.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "logo_image": "shopify://shop_images/loomfury_logo_final.png",
+        "logo_width": 42,
+        "logo_margin_bottom": 16,
+        "heading": "Tag @loomfury to be featured",
+        "heading_size": "default",
+        "heading_margin_bottom": 16,
+        "show_view_all": "link",
+        "link_label": "Instagram",
+        "url_link": "https://instagram.com/loomfury",
+        "link_margin_bottom": 16,
+        "layout": "floating",
+        "height_floating": 200,
+        "carousel_number": 3,
+        "carousel_number_tablet": 3,
+        "carousel_number_mobile": "1.2",
+        "spacing_desktop": 10,
+        "spacing_tablet": 10,
+        "spacing_mobile": 10,
+        "arrows_type": "all",
+        "arrows_position": "middle-center",
+        "enable_pagination_type": "all",
+        "pagination_type": "progressbar",
+        "carousel_infinite_scroll": false,
+        "color_scheme": "",
+        "text_animation": "none",
+        "padding_top": 41,
+        "padding_bottom": 32,
+        "padding_top_mobile": 25,
+        "padding_bottom_mobile": 0
+      }
+    }
+  },
+  "order": [
+    "main",
+    "rich_text_tnRh8D",
+    "newsletter_mJC37D",
+    "instagram_PDVBkM"
+  ]
+}

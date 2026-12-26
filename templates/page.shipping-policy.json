@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "grphx_aw27_shipping": {
+      "type": "grphx-aw27-shipping",
+      "settings": {}
+    }
+  },
+  "order": [
+    "grphx_aw27_shipping"
+  ]
+}

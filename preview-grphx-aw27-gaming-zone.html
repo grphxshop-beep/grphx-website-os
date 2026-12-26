@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRPHX — AW27 Gaming Zone (Interactive Phase 2 Preview)</title>
+  <style>
+    /* Reset & Base Variables */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0.04em;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 5rem;
+    }
+
+    /* Simulation Control Bar */
+    .sim-bar {
+      background: #111111;
+      border-bottom: 2px solid #333333;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.75rem;
+      font-family: monospace;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .sim-bar-title {
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sim-bar-title::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #00ff66;
+      border-radius: 50%;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .sim-btn-group {
+      display: flex;
+      border: 1px solid #333333;
+      background: #000000;
+    }
+
+    .sim-btn {
+      background: transparent;
+      border: none;
+      color: #888888;
+      padding: 0.4rem 0.8rem;
+      font-family: monospace;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sim-btn:hover {
+      color: #ffffff;
+      background: #1a1a1a;
+    }
+
+    .sim-btn.active {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 700;
+    }
+
+    .sim-toggle {
+      background: #222222;
+      border: 1px solid #444444;
+      color: #ffffff;
+      padding: 0.4rem 0.8rem;
+      font-family: monospace;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+
+    .sim-toggle:hover {
+      border-color: #ffffff;
+    }
+
+    /* GRPHX Header */
+    .gaming-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid #222222;
+      background: rgba(0, 0, 0, 0.98);
+      position: sticky;
+      top: 45px;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .header-left button {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .brand {
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 0.35em;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .wallet-badge {
+      font-family: monospace;
+      font-size: 0.75rem;
+      padding: 0.3rem 0.75rem;
+      border: 1px solid #333333;
+      background: #111111;
+      color: #ffffff;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .wallet-badge strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .bag-link {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      color: #888888;
+      text-decoration: none;
+      letter-spacing: 0.1em;
+    }
+
+    /* Main Container */
+    .gaming-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+    }
+
+    /* Eyebrow & Cycle Pill */
+    .gaming-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #1a1a1a;
+      padding-bottom: 0.75rem;
+    }
+
+    .eyebrow-tag {
+      font-family: monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: #777777;
+    }
+
+    .cycle-pill {
+      font-family: monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      background: #111111;
+      border: 1px solid #333333;
+      color: #aaaaaa;
+      letter-spacing: 0.15em;
+    }
+
+    /* Intro */
+    .gaming-intro {
+      margin-bottom: 3rem;
+    }
+
+    .gaming-title {
+      font-size: 2.8rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+
+    .gaming-subtitle {
+      font-size: 1rem;
+      color: #888888;
+      max-width: 680px;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .gaming-subtitle strong {
+      color: #ffffff;
+    }
+
+    /* Guest Banner */
+    .guest-banner {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      background: #111111;
+      border: 1px solid #333333;
+      margin-top: 1.5rem;
+    }
+
+    .guest-icon {
+      font-size: 1.2rem;
+      color: #ffffff;
+    }
+
+    .guest-text {
+      flex: 1;
+      font-size: 0.8rem;
+      color: #aaaaaa;
+      line-height: 1.4;
+    }
+
+    .guest-text strong {
+      color: #ffffff;
+      letter-spacing: 0.05em;
+    }
+
+    .guest-login-btn {
+      display: inline-block;
+      padding: 0.45rem 0.9rem;
+      background: #ffffff;
+      color: #000000;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+      cursor: pointer;
+    }
+
+    .guest-login-btn:hover {
+      background: #cccccc;
+    }
+
+    /* Active Challenge Card Frame */
+    .challenge-card {
+      border: 1px solid #222222;
+      background: #050505;
+      padding: 2rem;
+      margin-bottom: 3rem;
+      position: relative;
+    }
+
+    .challenge-header {
+      border-bottom: 1px solid #1a1a1a;
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .challenge-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .challenge-type {
+      font-family: monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: #888888;
+      font-weight: 700;
+    }
+
+    .reward-pill {
+      font-family: monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      background: #ffffff;
+      color: #000000;
+      letter-spacing: 0.1em;
+    }
+
+    .challenge-heading {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .challenge-instructions {
+      font-size: 0.9rem;
+      color: #999999;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .challenge-schedule {
+      font-family: monospace;
+      font-size: 0.7rem;
+      color: #555555;
+      margin-top: 0.75rem;
+    }
+
+    /* Stage Area */
+    .game-stage {
+      min-height: 240px;
+    }
+
+    /* FORMAT 1: THE IMPOSTER */
+    .imposter-garment-title {
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: #ffffff;
+      letter-spacing: 0.15em;
+      margin-bottom: 1.25rem;
+      font-weight: 700;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .specs-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .spec-card {
+      border: 1px solid #222222;
+      background: #0a0a0a;
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .spec-card:hover {
+      border-color: #555555;
+      background: #111111;
+    }
+
+    .spec-card.selected {
+      border-color: #ffffff;
+      background: #1a1a1a;
+    }
+
+    .spec-card.selected::after {
+      content: "SELECTED TARGET";
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      font-family: monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      background: #ffffff;
+      color: #000000;
+      padding: 0.15rem 0.4rem;
+      font-weight: 700;
+    }
+
+    .spec-label {
+      font-family: monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: #777777;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      padding-right: 6.5rem;
+    }
+
+    .spec-text {
+      font-size: 0.85rem;
+      color: #cccccc;
+      line-height: 1.5;
+    }
+
+    /* FORMAT 2: FLASH MEMORY */
+    .flash-arena {
+      padding: 1.5rem 0;
+    }
+
+    .flash-timer-bar {
+      width: 100%;
+      height: 4px;
+      background: #222222;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .flash-timer-progress {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      transform-origin: left;
+      transform: scaleX(1);
+    }
+
+    .flash-cards-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .flash-cards-row {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .flash-garment-card {
+      border: 1px solid #222222;
+      background: #0d0d0d;
+      padding: 1.25rem 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .flash-garment-card:hover {
+      border-color: #555555;
+    }
+
+    .flash-garment-card.active-sequence {
+      border-color: #ffffff;
+      background: #1c1c1c;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .flash-garment-code {
+      font-family: monospace;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #ffffff;
+      margin-bottom: 0.35rem;
+    }
+
+    .flash-garment-name {
+      font-size: 0.7rem;
+      color: #888888;
+      line-height: 1.3;
+    }
+
+    .slots-sequence-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .sequence-slot {
+      border: 1px dashed #444444;
+      background: #050505;
+      padding: 1rem 0.5rem;
+      text-align: center;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: #555555;
+    }
+
+    .sequence-slot.filled {
+      border-style: solid;
+      border-color: #ffffff;
+      color: #ffffff;
+      font-weight: 700;
+      background: #111111;
+    }
+
+    /* FORMAT 3: BREAK THE CODE */
+    .cipher-display-box {
+      border: 1px solid #222222;
+      background: #0d0d0d;
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .cipher-digits {
+      font-family: monospace;
+      font-size: 2.2rem;
+      font-weight: 900;
+      letter-spacing: 0.25em;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .cipher-clue {
+      font-family: monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: #777777;
+    }
+
+    .code-input-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .code-input-char {
+      width: 52px;
+      height: 60px;
+      background: #000000;
+      border: 1px solid #333333;
+      color: #ffffff;
+      font-family: monospace;
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-align: center;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .code-input-char:focus {
+      border-color: #ffffff;
+      background: #111111;
+    }
+
+    /* FORMAT 4: THE FINAL LOOK */
+    .look-brief-box {
+      border-left: 2px solid #ffffff;
+      padding-left: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .look-brief-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .look-categories {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .category-group-label {
+      font-family: monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: #777777;
+      margin-bottom: 0.75rem;
+    }
+
+    .category-options-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .category-options-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .look-choice-btn {
+      border: 1px solid #222222;
+      background: #0d0d0d;
+      color: #aaaaaa;
+      padding: 1rem 0.75rem;
+      font-size: 0.8rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 54px;
+    }
+
+    .look-choice-btn:hover {
+      border-color: #555555;
+      color: #ffffff;
+    }
+
+    .look-choice-btn.selected {
+      border-color: #ffffff;
+      background: #1a1a1a;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Action Buttons */
+    .game-action-btn {
+      width: 100%;
+      min-height: 48px;
+      background: #ffffff;
+      color: #000000;
+      border: none;
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0.85rem 1.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .game-action-btn:hover:not(:disabled) {
+      background: #cccccc;
+    }
+
+    .game-action-btn:disabled {
+      background: #222222;
+      color: #555555;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #333333;
+      color: #888888;
+      margin-top: 0.75rem;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: #ffffff;
+      color: #ffffff;
+      background: transparent;
+    }
+
+    /* Feedback Banner */
+    .challenge-feedback {
+      display: none;
+      padding: 1.25rem;
+      margin-top: 1.5rem;
+      border: 1px solid;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .feedback-success {
+      background: #06150a;
+      border-color: #1e4620;
+      color: #8ce195;
+    }
+
+    .feedback-error {
+      background: #150606;
+      border-color: #4a1818;
+      color: #f18c8c;
+    }
+
+    .feedback-already {
+      background: #111111;
+      border-color: #444444;
+      color: #dddddd;
+    }
+
+    /* Protocol Rules Matrix */
+    .rules-card {
+      border: 1px solid #222222;
+      background: #000000;
+      padding: 1.75rem;
+      margin-top: 2rem;
+    }
+
+    .rules-header {
+      font-family: monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: #777777;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid #1a1a1a;
+      padding-bottom: 0.75rem;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .rules-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .rule-item-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.35rem;
+    }
+
+    .rule-item-desc {
+      font-size: 0.75rem;
+      color: #777777;
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    .gaming-footer {
+      border-top: 1px solid #222222;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      margin-top: 4rem;
+    }
+
+    .footer-meta {
+      font-family: monospace;
+      font-size: 0.65rem;
+      color: #555555;
+      letter-spacing: 0.15em;
+    }
+
+    @media (max-width: 480px) {
+      .sim-bar {
+        padding: 0.6rem 1rem;
+        gap: 0.6rem;
+      }
+      .sim-btn-group {
+        flex-wrap: wrap;
+      }
+      .sim-btn {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.65rem;
+      }
+      .gaming-header {
+        padding: 0.85rem 1rem;
+        gap: 0.5rem;
+      }
+      .brand {
+        font-size: 1.15rem;
+        letter-spacing: 0.2em;
+      }
+      .header-right {
+        gap: 0.6rem;
+      }
+      .wallet-badge {
+        font-size: 0.65rem;
+        padding: 0.25rem 0.5rem;
+      }
+      .gaming-title {
+        font-size: 2.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Simulation Control Toolbar -->
+  <div class="sim-bar">
+    <div class="sim-bar-title">
+      GRPHX AW27 GAMING ZONE — INTERACTIVE PREVIEW
+    </div>
+    <div class="sim-controls">
+      <div style="color: #777;">ACTIVE FORMAT:</div>
+      <div class="sim-btn-group" id="formatSwitcher">
+        <button class="sim-btn active" data-fmt="IMPOSTER">01 THE IMPOSTER</button>
+        <button class="sim-btn" data-fmt="FLASH_MEMORY">02 FLASH MEMORY</button>
+        <button class="sim-btn" data-fmt="BREAK_THE_CODE">03 BREAK THE CODE</button>
+        <button class="sim-btn" data-fmt="FINAL_LOOK">04 THE FINAL LOOK</button>
+        <button class="sim-btn" data-fmt="UNAVAILABLE">STANDBY / UNAVAILABLE</button>
+      </div>
+
+      <div style="color: #777; margin-left: 0.5rem;">USER STATE:</div>
+      <button class="sim-toggle" id="authToggleBtn">MODE: AUTHENTICATED</button>
+      <button class="sim-toggle" id="resetClaimBtn">RESET COMPLETION</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="gaming-header">
+    <div class="header-left">
+      <button type="button" aria-label="Open menu">MENU</button>
+    </div>
+    <a class="brand" href="#home" aria-label="GRPHX home">GRPHX</a>
+    <div class="header-right">
+      <span class="wallet-badge" id="previewWalletBadge">PASS: <strong id="previewPointsVal">10</strong> PTS</span>
+      <a class="bag-link" href="#cart">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+        <span>BAG (0)</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="gaming-container">
+    <!-- Top Metadata Bar -->
+    <div class="gaming-top-bar">
+      <div class="eyebrow-tag">ARCHIVE PROTOCOL // AW27 GAMING ZONE</div>
+      <div class="cycle-pill" id="cyclePill">CYCLE: 2026-W47</div>
+    </div>
+
+    <!-- Title & Rules Intro -->
+    <div class="gaming-intro">
+      <h1 class="gaming-title">WEEKLY ARCHIVE<br>CHALLENGE.</h1>
+      <p class="gaming-subtitle">
+        One locked challenge per calendar week. Unlimited attempts.
+        Solve the active protocol to earn exactly <strong>+5 loyalty points</strong> accredited to your archive pass.
+      </p>
+
+      <!-- Guest Mode Banner -->
+      <div class="guest-banner" id="guestBanner" style="display: none;">
+        <div class="guest-icon">&#9888;</div>
+        <div class="guest-text">
+          <strong>GUEST MODE ACTIVE</strong> — You can play and solve the protocol, but authentication is required to claim your +5 points.
+        </div>
+        <button class="guest-login-btn" id="guestSignInBtn">SIGN IN TO CLAIM</button>
+      </div>
+    </div>
+
+    <!-- Active Challenge Card -->
+    <section class="challenge-card" id="challengeCard">
+      <div class="challenge-header">
+        <div class="challenge-meta-row">
+          <div class="challenge-type" id="challengeTypeLabel">WEEKLY PROTOCOL // IMPOSTER</div>
+          <div class="reward-pill">+5 PTS REWARD</div>
+        </div>
+        <h2 class="challenge-heading" id="challengeHeading">THE IMPOSTER // SPEC DETECTIVE</h2>
+        <p class="challenge-instructions" id="challengeInstructions">
+ARCHIVE AUDIT DOSSIER // MONOCHROME TECHNICAL SERIES
+Audit the four candidate specification sheets against the three verified manufacturing axioms:
+• AXIOM 1 (FIBER & WEIGHT): Heavy knitwear must be 100% natural cotton exceeding 420 GSM. Synthetics are permitted only on hardware-bearing technical outerwear.
+• AXIOM 2 (CLOSURES & HARDWARE): Metallic closures and snap fasteners are permitted exclusively on garments with waterproof exterior membranes.
+• AXIOM 3 (DYE & FINISH): High-temperature pigment dyeing is strictly incompatible with silicone-bonded or rubberized fabrics due to membrane delamination.
+
+Three candidates strictly comply with all three axioms. Exactly one violates the rules by asserting an impossible combination. Deduce the imposter specification.
+        </p>
+        <div class="challenge-schedule" id="challengeSchedule">SCHEDULE: 2026-11-16 00:00:00 IST — 2026-11-22 23:59:59 IST</div>
+      </div>
+
+      <!-- Dynamic Stage -->
+      <div class="game-stage" id="gameStage"></div>
+
+      <!-- Live Feedback -->
+      <div class="challenge-feedback" id="challengeFeedback" role="alert"></div>
+    </section>
+
+    <!-- Protocol Rules Matrix -->
+    <section class="rules-card">
+      <div class="rules-header">ARCHIVE REWARD ARCHITECTURE // RULES OF ENGAGEMENT</div>
+      <div class="rules-grid">
+        <div>
+          <div class="rule-item-title">WEEKLY ROTATION</div>
+          <div class="rule-item-desc">One active protocol per ISO week (Monday 00:00 to Sunday 23:59 IST). Rotates across 4 deterministic archive disciplines.</div>
+        </div>
+        <div>
+          <div class="rule-item-title">UNLIMITED ATTEMPTS</div>
+          <div class="rule-item-desc">No penalties for incorrect attempts. Replay freely until verified. Points are awarded solely upon authentic server validation.</div>
+        </div>
+        <div>
+          <div class="rule-item-title">+5 PTS HARD CAP</div>
+          <div class="rule-item-desc">Points are credited at most once per weekly challenge. Subsequent wins within the same cycle remain unlocked for practice at 0 points.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="gaming-footer">
+      <div class="footer-meta">
+        GRPHX ARCHIVE PROTOCOL // TEST_MODE=TRUE // ASIA/KOLKATA (IST)
+      </div>
+    </footer>
+  </main>
+
+  <script>
+  (function() {
+    // State
+    let isCustomerAuthenticated = true;
+    let customerPoints = 10;
+    let completedChallenges = {}; // keyed by format/week
+    let currentFormat = 'IMPOSTER';
+    let selectedState = {};
+
+    // Challenge Definitions (Matching Server Challenges)
+    const challenges = {
+      IMPOSTER: {
+        format: 'IMPOSTER',
+        week: '2026-W47',
+        typeLabel: 'WEEKLY PROTOCOL // IMPOSTER',
+        title: 'THE IMPOSTER // SPEC DETECTIVE',
+        instructions: 'ARCHIVE AUDIT DOSSIER // MONOCHROME TECHNICAL SERIES\nAudit the four candidate specification sheets against the three verified manufacturing axioms:\n• AXIOM 1 (FIBER & WEIGHT): Heavy knitwear must be 100% natural cotton exceeding 420 GSM. Synthetics are permitted only on hardware-bearing technical outerwear.\n• AXIOM 2 (CLOSURES & HARDWARE): Metallic closures and snap fasteners are permitted exclusively on garments with waterproof exterior membranes.\n• AXIOM 3 (DYE & FINISH): High-temperature pigment dyeing is strictly incompatible with silicone-bonded or rubberized fabrics due to membrane delamination.\n\nThree candidates strictly comply with all three axioms. Exactly one violates the rules by asserting an impossible combination. Deduce the imposter specification.',
+        schedule: 'SCHEDULE: 2026-11-16 00:00:00 IST — 2026-11-22 23:59:59 IST',
+        payload: {
+          garment_name: 'AW27 ARCHIVE TECHNICAL CANDIDATES',
+          specs: [
+            { id: 'spec_1', label: 'CANDIDATE 01 // HEAVYWEIGHT HOODIE', text: 'Fabric: 480 GSM 100% loopback cotton knit. Closures: Unlined, thread-only blind stitch hem without metallic hardware. Dye: Cold-water enzyme mineral wash.' },
+            { id: 'spec_2', label: 'CANDIDATE 02 // TECHNICAL SHELL', text: 'Fabric: 3-layer bonded ripstop nylon shell with waterproof exterior membrane. Closures: Matte black YKK AquaGuard metallic zippers and reinforced storm snaps. Dye: Pre-pigmented synthetic filament yarn.' },
+            { id: 'spec_3', label: 'CANDIDATE 03 // TACTICAL ANORAK', text: 'Fabric: Lightweight silicone-bonded technical weather barrier. Closures: Concealed storm placket with internal nylon drawstrings. Dye: High-temperature pigment dye infusion process.' },
+            { id: 'spec_4', label: 'CANDIDATE 04 // UTILITY TRACKPANT', text: 'Fabric: 440 GSM 100% combed cotton french terry. Closures: Encased elastic waistband with braided cotton drawcords and no metal eyelets. Dye: Low-temperature reactive garment dye.' }
+          ]
+        },
+        // Correct answer is spec_3 (Candidate 03 violates Axiom 3: high-temp pigment dye causes delamination on silicone-bonded fabric)
+        correctAnswer: 'spec_3'
+      },
+
+      FLASH_MEMORY: {
+        format: 'FLASH_MEMORY',
+        week: '2026-W48',
+        typeLabel: 'WEEKLY PROTOCOL // FLASH MEMORY',
+        title: 'FLASH MEMORY // RUNWAY SEQUENCE',
+        instructions: 'Observe the 4 runway garments for 3.5 seconds before they vanish. Reconstruct the exact chronological order from memory.',
+        schedule: 'SCHEDULE: 2026-11-23 00:00:00 IST — 2026-11-29 23:59:59 IST',
+        payload: {
+          garments: [
+            { id: 'look_01', code: 'LK-01', name: 'Thermal Quilted Balaclava' },
+            { id: 'look_02', code: 'LK-02', name: 'Oversized Raw-Edge Parka' },
+            { id: 'look_03', code: 'LK-03', name: 'Articulated Cargo Trackpant' },
+            { id: 'look_04', code: 'LK-04', name: 'Heavyweight Cropped Hoodie' }
+          ],
+          selection_pool: [
+            { id: 'look_03', code: 'LK-03', name: 'Articulated Cargo Trackpant' },
+            { id: 'look_01', code: 'LK-01', name: 'Thermal Quilted Balaclava' },
+            { id: 'look_04', code: 'LK-04', name: 'Heavyweight Cropped Hoodie' },
+            { id: 'look_02', code: 'LK-02', name: 'Oversized Raw-Edge Parka' }
+          ]
+        },
+        correctAnswer: ['look_01', 'look_02', 'look_03', 'look_04']
+      },
+
+      BREAK_THE_CODE: {
+        format: 'BREAK_THE_CODE',
+        week: '2026-W49',
+        typeLabel: 'WEEKLY PROTOCOL // BREAK THE CODE',
+        title: 'BREAK THE CODE // ARCHIVE CIPHER',
+        instructions: 'Decrypt the alphanumeric cipher below using the A1Z26 algorithm (01=A, 02=B ... 26=Z) to reveal the secret archive password.',
+        schedule: 'SCHEDULE: 2026-11-30 00:00:00 IST — 2026-12-06 23:59:59 IST',
+        payload: {
+          cipher_string: '07 - 18 - 16 - 08 - 24',
+          hint: 'A1Z26 ENCRYPTION CIPHER (07 = G, 18 = R, ...)',
+          code_length: 5
+        },
+        correctAnswer: 'GRPHX'
+      },
+
+      FINAL_LOOK: {
+        format: 'FINAL_LOOK',
+        week: '2026-W50',
+        typeLabel: 'WEEKLY PROTOCOL // THE FINAL LOOK',
+        title: 'THE FINAL LOOK // SILHOUETTE CURATOR',
+        instructions: 'Assemble the official AW27 Stealth Combat Look by selecting the exact Upperwear, Bottomwear, and Hardware piece from the archive catalog.',
+        schedule: 'SCHEDULE: 2026-12-07 00:00:00 IST — 2026-12-13 23:59:59 IST',
+        payload: {
+          target_look_name: 'AW27 STEALTH COMBAT FIT',
+          slots: {
+            top: [
+              { id: 'BOX-HOOD-BLK', name: 'Heavyweight Boxy Hoodie (Off-Black)' },
+              { id: 'RAW-TEE-WHT', name: 'Raw-Hem Mockneck Tee (Bone)' },
+              { id: 'ZIP-VEST-GRY', name: 'Tactical Ribbed Vest (Charcoal)' }
+            ],
+            bottom: [
+              { id: 'WIDE-TRK-BLK', name: 'Wide-Leg Relaxed Trackpant (Black)' },
+              { id: 'CARGO-PAN-SLT', name: 'Articulated Utility Cargo (Slate)' },
+              { id: 'RAW-SHRT-OLV', name: 'Heavy Terry Boxy Short (Olive)' }
+            ],
+            accessory: [
+              { id: 'BALA-RING-BLK', name: 'Thermal Modular Balaclava (Black)' },
+              { id: 'CHST-BAG-BLK', name: 'Crossbody Utility Chest Rig' },
+              { id: 'WOOL-CAP-CHAR', name: 'Merino Seamless Watch Beanie' }
+            ]
+          }
+        },
+        correctAnswer: { top: 'BOX-HOOD-BLK', bottom: 'CARGO-PAN-SLT', accessory: 'BALA-RING-BLK' }
+      }
+    };
+
+    // DOM Elements
+    const stage = document.getElementById('gameStage');
+    const feedback = document.getElementById('challengeFeedback');
+    const cyclePill = document.getElementById('cyclePill');
+    const typeLabel = document.getElementById('challengeTypeLabel');
+    const heading = document.getElementById('challengeHeading');
+    const instructions = document.getElementById('challengeInstructions');
+    const schedule = document.getElementById('challengeSchedule');
+    const guestBanner = document.getElementById('guestBanner');
+    const pointsVal = document.getElementById('previewPointsVal');
+    const authToggleBtn = document.getElementById('authToggleBtn');
+    const resetClaimBtn = document.getElementById('resetClaimBtn');
+    const guestSignInBtn = document.getElementById('guestSignInBtn');
+    const formatBtns = document.querySelectorAll('#formatSwitcher button');
+
+    // Controls
+    authToggleBtn.addEventListener('click', () => {
+      isCustomerAuthenticated = !isCustomerAuthenticated;
+      authToggleBtn.textContent = isCustomerAuthenticated ? 'MODE: AUTHENTICATED' : 'MODE: GUEST';
+      authToggleBtn.style.background = isCustomerAuthenticated ? '#222222' : '#aa3333';
+      guestBanner.style.display = isCustomerAuthenticated ? 'none' : 'flex';
+      feedback.style.display = 'none';
+    });
+
+    guestSignInBtn.addEventListener('click', () => {
+      isCustomerAuthenticated = true;
+      authToggleBtn.textContent = 'MODE: AUTHENTICATED';
+      authToggleBtn.style.background = '#222222';
+      guestBanner.style.display = 'none';
+      feedback.style.display = 'none';
+    });
+
+    resetClaimBtn.addEventListener('click', () => {
+      completedChallenges = {};
+      feedback.style.display = 'none';
+      loadChallenge(currentFormat);
+    });
+
+    formatBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        formatBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFormat = btn.getAttribute('data-fmt');
+        loadChallenge(currentFormat);
+      });
+    });
+
+    function loadChallenge(fmt) {
+      if (fmt === 'UNAVAILABLE') {
+        cyclePill.textContent = 'CYCLE: STANDBY';
+        typeLabel.textContent = 'PROTOCOL // UNAVAILABLE';
+        heading.textContent = 'CHALLENGE TEMPORARILY UNAVAILABLE';
+        instructions.textContent = 'No active archive challenge is currently available. The system is recalibrating for the next cycle.';
+        schedule.textContent = 'SCHEDULE: NEXT CYCLE ACTIVATES MONDAY 00:00 IST';
+        feedback.style.display = 'none';
+        stage.innerHTML = '<div style="padding: 2.5rem 1rem; text-align: center; border: 1px dashed #333; color: #777; font-family: monospace; font-size: 0.85rem; letter-spacing: 0.1em;">NO CHALLENGE CURRENTLY ACTIVE<br><span style="font-size: 0.75rem; color: #555;">RELOAD ON MONDAY 00:00 IST</span></div>';
+        return;
+      }
+
+      const c = challenges[fmt];
+      cyclePill.textContent = 'CYCLE: ' + c.week;
+      typeLabel.textContent = c.typeLabel;
+      heading.textContent = c.title;
+      instructions.textContent = c.instructions;
+      schedule.textContent = c.schedule;
+      feedback.style.display = 'none';
+
+      if (completedChallenges[fmt]) {
+        feedback.style.display = 'block';
+        feedback.className = 'challenge-feedback feedback-already';
+        feedback.innerHTML = '<strong>PROTOCOL ALREADY COMPLETED THIS WEEK.</strong><br>+5 loyalty points were already accredited. Unlimited replay is available for training.';
+      }
+
+      selectedState = {};
+
+      switch (fmt) {
+        case 'IMPOSTER':
+          renderImposter(c.payload);
+          break;
+        case 'FLASH_MEMORY':
+          renderFlashMemory(c.payload);
+          break;
+        case 'BREAK_THE_CODE':
+          renderBreakTheCode(c.payload);
+          break;
+        case 'FINAL_LOOK':
+          renderFinalLook(c.payload);
+          break;
+      }
+    }
+
+    // FORMAT 1: THE IMPOSTER
+    function renderImposter(p) {
+      selectedState.imposterSelected = null;
+      let html = '<div class="imposter-garment-title">' + p.garment_name + '</div>';
+      html += '<div class="specs-grid">';
+      p.specs.forEach(s => {
+        html += `
+          <div class="spec-card" data-spec-id="${s.id}">
+            <div class="spec-label">${s.label}</div>
+            <div class="spec-text">${s.text}</div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      html += '<button class="game-action-btn" id="submitImposterBtn" disabled>VERIFY SPECIFICATION</button>';
+      stage.innerHTML = html;
+
+      const cards = stage.querySelectorAll('.spec-card');
+      const submitBtn = document.getElementById('submitImposterBtn');
+
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          cards.forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          selectedState.imposterSelected = card.getAttribute('data-spec-id');
+          submitBtn.disabled = false;
+        });
+      });
+
+      submitBtn.addEventListener('click', () => {
+        const isCorrect = selectedState.imposterSelected === challenges.IMPOSTER.correctAnswer;
+        handleSubmission(isCorrect, isCorrect ? 'Deduction confirmed! Candidate 03 violates Axiom 3 (high-temp pigment dye causes delamination on silicone-bonded fabric). +5 loyalty points accredited.' : 'Specification adheres to verified axioms. That candidate is not the imposter — re-examine the rules and retry.');
+      });
+    }
+
+    // FORMAT 2: FLASH MEMORY
+    function renderFlashMemory(p) {
+      selectedState.memorySequence = [];
+      let html = `
+        <div class="flash-arena" id="flashArena">
+          <div class="flash-timer-bar"><div class="flash-timer-progress" id="timerProgress"></div></div>
+          <div class="flash-cards-row" id="flashDisplayRow">
+      `;
+      p.garments.forEach(g => {
+        html += `
+          <div class="flash-garment-card">
+            <div class="flash-garment-code">${g.code}</div>
+            <div class="flash-garment-name">${g.name}</div>
+          </div>
+        `;
+      });
+      html += `
+          </div>
+          <button class="game-action-btn" id="startFlashBtn">INITIATE 3.5S SEQUENCE</button>
+        </div>
+      `;
+      stage.innerHTML = html;
+
+      const startBtn = document.getElementById('startFlashBtn');
+      startBtn.addEventListener('click', () => {
+        const timerProgress = document.getElementById('timerProgress');
+        startBtn.style.display = 'none';
+        timerProgress.style.transition = 'transform 3.5s linear';
+        timerProgress.style.transform = 'scaleX(0)';
+
+        setTimeout(() => {
+          renderFlashReconstruction(p);
+        }, 3500);
+      });
+    }
+
+    function renderFlashReconstruction(p) {
+      selectedState.memorySequence = [];
+      let html = '<div class="imposter-garment-title">RECONSTRUCT SEQUENCE IN ORDER:</div>';
+      html += '<div class="slots-sequence-row" id="slotsRow">';
+      for (let i = 1; i <= 4; i++) {
+        html += `<div class="sequence-slot" data-slot="${i}">SLOT ${i}</div>`;
+      }
+      html += '</div>';
+
+      html += '<div class="flash-cards-row" id="poolRow">';
+      p.selection_pool.forEach(g => {
+        html += `
+          <div class="flash-garment-card" data-gid="${g.id}">
+            <div class="flash-garment-code">${g.code}</div>
+            <div class="flash-garment-name">${g.name}</div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      html += '<button class="game-action-btn" id="submitMemoryBtn" disabled>SUBMIT SEQUENCE</button>';
+      html += '<button class="game-action-btn btn-secondary" id="clearMemoryBtn">RESET ORDER</button>';
+      stage.innerHTML = html;
+
+      const poolCards = stage.querySelectorAll('#poolRow .flash-garment-card');
+      const slots = stage.querySelectorAll('.sequence-slot');
+      const submitBtn = document.getElementById('submitMemoryBtn');
+      const clearBtn = document.getElementById('clearMemoryBtn');
+
+      poolCards.forEach(card => {
+        card.addEventListener('click', () => {
+          const gid = card.getAttribute('data-gid');
+          if (selectedState.memorySequence.includes(gid)) return;
+
+          if (selectedState.memorySequence.length < 4) {
+            selectedState.memorySequence.push(gid);
+            card.classList.add('active-sequence');
+            updateSlots();
+
+            if (selectedState.memorySequence.length === 4) {
+              submitBtn.disabled = false;
+            }
+          }
+        });
+      });
+
+      function updateSlots() {
+        slots.forEach((s, idx) => {
+          if (selectedState.memorySequence[idx]) {
+            const item = p.selection_pool.find(x => x.id === selectedState.memorySequence[idx]);
+            s.textContent = item ? item.code : selectedState.memorySequence[idx];
+            s.classList.add('filled');
+          } else {
+            s.textContent = 'SLOT ' + (idx + 1);
+            s.classList.remove('filled');
+          }
+        });
+      }
+
+      clearBtn.addEventListener('click', () => {
+        selectedState.memorySequence = [];
+        poolCards.forEach(c => c.classList.remove('active-sequence'));
+        updateSlots();
+        submitBtn.disabled = true;
+      });
+
+      submitBtn.addEventListener('click', () => {
+        const correct = JSON.stringify(selectedState.memorySequence) === JSON.stringify(challenges.FLASH_MEMORY.correctAnswer);
+        handleSubmission(correct, correct ? 'Runway sequence verified! +5 loyalty points accredited.' : 'Incorrect sequence. Flash memory requires precision — try again.');
+      });
+    }
+
+    // FORMAT 3: BREAK THE CODE
+    function renderBreakTheCode(p) {
+      let html = `
+        <div class="cipher-display-box">
+          <div class="cipher-digits">${p.cipher_string}</div>
+          <div class="cipher-clue">${p.hint}</div>
+        </div>
+        <div class="code-input-row" id="codeInputRow">
+      `;
+      for (let i = 0; i < p.code_length; i++) {
+        html += `<input type="text" maxlength="1" class="code-input-char" data-idx="${i}" aria-label="Cipher letter ${i+1}">`;
+      }
+      html += `
+        </div>
+        <button class="game-action-btn" id="submitCodeBtn" disabled>DECRYPT & SUBMIT</button>
+      `;
+      stage.innerHTML = html;
+
+      const inputs = stage.querySelectorAll('.code-input-char');
+      const submitBtn = document.getElementById('submitCodeBtn');
+
+      inputs.forEach((input, idx) => {
+        input.addEventListener('input', () => {
+          input.value = input.value.toUpperCase();
+          if (input.value && idx < inputs.length - 1) {
+            inputs[idx + 1].focus();
+          }
+          checkCode();
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !input.value && idx > 0) {
+            inputs[idx - 1].focus();
+          }
+        });
+      });
+
+      function checkCode() {
+        const val = Array.from(inputs).map(i => i.value).join('');
+        submitBtn.disabled = val.length !== p.code_length;
+      }
+
+      submitBtn.addEventListener('click', () => {
+        const val = Array.from(inputs).map(i => i.value).join('');
+        const correct = val === challenges.BREAK_THE_CODE.correctAnswer;
+        handleSubmission(correct, correct ? 'Decryption confirmed! Code GRPHX verified. +5 loyalty points accredited.' : 'Decryption error. Incorrect archive password — recheck the cipher and retry.');
+      });
+    }
+
+    // FORMAT 4: THE FINAL LOOK
+    function renderFinalLook(p) {
+      selectedState.lookCombo = { top: null, bottom: null, accessory: null };
+      let html = `
+        <div class="look-brief-box">
+          <div class="look-brief-name">${p.target_look_name}</div>
+          <div style="font-size: 0.75rem; color: #888;">Select exactly one garment for each category to assemble the cohesive look.</div>
+        </div>
+        <div class="look-categories">
+      `;
+
+      ['top', 'bottom', 'accessory'].forEach(cat => {
+        const catTitle = cat === 'top' ? '01 // UPPERWEAR' : (cat === 'bottom' ? '02 // BOTTOMWEAR' : '03 // HARDWARE');
+        html += `
+          <div>
+            <div class="category-group-label">${catTitle}</div>
+            <div class="category-options-row">
+        `;
+        p.slots[cat].forEach(opt => {
+          html += `
+            <button type="button" class="look-choice-btn" data-cat="${cat}" data-oid="${opt.id}">
+              ${opt.name}
+            </button>
+          `;
+        });
+        html += '</div></div>';
+      });
+
+      html += '</div>';
+      html += '<button class="game-action-btn" id="submitLookBtn" disabled>ASSEMBLE ARCHIVE FIT</button>';
+      stage.innerHTML = html;
+
+      const choiceBtns = stage.querySelectorAll('.look-choice-btn');
+      const submitBtn = document.getElementById('submitLookBtn');
+
+      choiceBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-cat');
+          const oid = btn.getAttribute('data-oid');
+
+          stage.querySelectorAll(`.look-choice-btn[data-cat="${cat}"]`).forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedState.lookCombo[cat] = oid;
+
+          if (selectedState.lookCombo.top && selectedState.lookCombo.bottom && selectedState.lookCombo.accessory) {
+            submitBtn.disabled = false;
+          }
+        });
+      });
+
+      submitBtn.addEventListener('click', () => {
+        const expected = challenges.FINAL_LOOK.correctAnswer;
+        const actual = selectedState.lookCombo;
+        const correct = actual.top === expected.top && actual.bottom === expected.bottom && actual.accessory === expected.accessory;
+        handleSubmission(correct, correct ? 'Silhouette approved! Look cohesive. +5 loyalty points accredited.' : 'Incompatible combination. Does not align with the AW27 Stealth Combat look — re-curate.');
+      });
+    }
+
+    // Unified Submission & Feedback Handler
+    function handleSubmission(isCorrect, message) {
+      feedback.style.display = 'block';
+
+      if (!isCustomerAuthenticated) {
+        feedback.className = 'challenge-feedback feedback-already';
+        feedback.innerHTML = '<strong>AUTHENTICATION REQUIRED.</strong><br>You solved the protocol, but must be signed into a verified customer account to receive your +5 points.<br><br><button class="guest-login-btn" onclick="document.getElementById(\'guestSignInBtn\').click()">SIGN IN NOW</button>';
+        return;
+      }
+
+      if (isCorrect) {
+        if (completedChallenges[currentFormat]) {
+          feedback.className = 'challenge-feedback feedback-already';
+          feedback.innerHTML = '<strong>ACCURACY CONFIRMED.</strong><br>Challenge already completed for this cycle. Maximum 1 reward per week (+5 PTS previously accredited).';
+        } else {
+          completedChallenges[currentFormat] = true;
+          customerPoints += 5;
+          pointsVal.textContent = customerPoints;
+          feedback.className = 'challenge-feedback feedback-success';
+          feedback.innerHTML = `<strong>CHALLENGE SOLVED.</strong><br>${message}`;
+        }
+      } else {
+        feedback.className = 'challenge-feedback feedback-error';
+        feedback.innerHTML = `<strong>SPECIFICATION REJECTED.</strong><br>${message}`;
+      }
+
+      feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Initial Load
+    loadChallenge('IMPOSTER');
+  })();
+  </script>
+</body>
+</html>

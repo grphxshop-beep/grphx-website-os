@@ -1,0 +1,60 @@
+<section id="gxfit">
+<header><a href="/">GRPHX</a><a href="/collections/the-reset">THE RESET</a><a href="/cart" id="gxFitBag">BAG{% if cart.item_count > 0 %} ({{ cart.item_count }}){% endif %}</a></header>
+<div class="gxintro"><small>GRPHX / THE RESET</small><h1>BUILD YOUR FIT</h1><p>WE DESIGN THE PIECES. YOU DEFINE THE FIT.</p></div>
+{% assign groups = 't-shirts,bottoms' | split: ',' %}
+{% for handle in groups %}
+<section class="gxgroup" data-group="{{ handle }}"><h2>{{ forloop.index }} / {{ handle | upcase }}</h2><div class="gxgrid">
+{% for product in collections[handle].products %}
+{% if product.tags contains 'coming-soon' or product.has_only_default_variant or product.available == false %}{% continue %}{% endif %}
+{% assign fit_image = product.images[1] | image_url: width: 800 %}
+{% case product.handle %}
+{% when "black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit" %}{% assign fit_image = "grphx-look01-collection-3x4.png" | asset_url %}
+{% when "white-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit" %}{% assign fit_image = "grphx-look02-collection-3x4.png" | asset_url %}
+{% when "minimal-black-relaxed-fit-track-pants" %}{% assign fit_image = "grphx-look03-collection-editorial.png" | asset_url %}
+{% when "the-signature-heavyweight-terry-tee-black" %}{% assign fit_image = "https://cdn.shopify.com/s/files/1/0671/8360/7867/files/grphx-black-tee-reset-3x4.png?v=1795920807" %}
+{% when "grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white" %}{% assign fit_image = "https://cdn.shopify.com/s/files/1/0671/8360/7867/files/Contemplative_Editorial_Portrait_in_Cream_and_Denim_2.png?v=1795927840" %}
+{% endcase %}
+<article><img src="{{ fit_image }}" alt="{{ product.title | escape }}" loading="lazy"><h3>{{ product.title | escape }}</h3><label>COLOUR / SIZE<select class="gxvariant"><option value="">SELECT OPTION</option>{% for v in product.variants %}<option value="{{ v.id }}" data-price="{{ v.price }}" data-image="{% assign variant_colour = v.options | join: ' ' | downcase %}{% assign target_media = 0 %}{% case product.handle %}{% when 'the-signature-heavyweight-terry-tee-black' %}{% if variant_colour contains 'off-white' or variant_colour contains 'off white' %}{% assign target_media = 31398126682171 %}{% else %}{% assign target_media = 31395192766523 %}{% endif %}{% when 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white' %}{% if variant_colour contains 'black' %}{% assign target_media = 31402698145851 %}{% else %}{% assign target_media = 31400396423227 %}{% endif %}{% endcase %}{% assign matched_media = product.media | where: 'id', target_media | first %}{% if matched_media %}{{ matched_media.preview_image | image_url: width: 800 }}{% else %}{{ fit_image }}{% endif %}" {% unless v.available %}disabled{% endunless %}>{{ v.title | escape }}{% unless v.available %} — SOLD OUT{% endunless %}</option>{% endfor %}</select></label><button type="button" class="gxchoose">SELECT PIECE</button></article>
+{% endfor %}
+</div></section>
+{% endfor %}
+<section class="gxsummary"><h2>YOUR FIT</h2><div id="gxpreview"></div><p id="gxtotal">SELECT TWO PIECES</p><button id="gxadd" disabled>ADD COMPLETE FIT TO BAG</button><p id="gxstatus" role="status"></p></section>
+</section>
+<style>
+#gxfit{font-family:Arial,Helvetica,sans-serif;color:#171717;background:#fff;padding-bottom:50px}#gxfit header{display:flex;justify-content:space-between;padding:24px 4.1%;border-bottom:1px solid #ddd}#gxfit header a{color:inherit;text-decoration:none;font-weight:700;font-size:var(--gx-text-label,14px)}#gxfit .gxintro{padding:58px 4.1% 30px}#gxfit h1{font:800 clamp(45px,7vw,112px)/.9 Arial;letter-spacing:-.075em;margin:15px 0}#gxfit small,#gxfit p{font-size:var(--gx-text-label,14px);letter-spacing:.08em}#gxfit .gxgroup,#gxfit .gxsummary{margin:0 4.1% 32px;border-top:1px solid #bbb;padding-top:18px}#gxfit h2,#gxfit h3{font:700 12px Arial;letter-spacing:.06em}#gxfit .gxgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#gxfit article{min-width:0}#gxfit article img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#eee}#gxfit label{font-size:var(--gx-text-small,13px);display:block}#gxfit select,#gxfit button{width:100%;border:1px solid #171717;background:white;color:#171717;padding:12px;font:700 11px Arial;margin-top:8px}#gxfit button[aria-pressed=true],#gxfit #gxadd{background:#171717;color:white}#gxfit button:disabled{opacity:.4}#gxpreview{display:flex;gap:12px}#gxpreview img{width:min(40%,240px);object-fit:contain} @media(max-width:650px){#gxfit .gxgrid{grid-template-columns:repeat(2,minmax(0,1fr))}#gxfit .gxintro{padding-top:39px}}
+#gxfit{background:#f6f6f4}#gxfit .gxgroup h2{font-size:18px;letter-spacing:-.02em;margin:0 0 20px}#gxfit .gxgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}#gxfit article img{object-fit:cover;display:block}#gxfit article h3{margin:14px 0 8px}#gxfit article:has(button[aria-pressed=true]) img{outline:2px solid #171717;outline-offset:-2px}#gxfit .gxsummary{background:#171717;color:#fff;padding:24px}#gxfit .gxsummary #gxadd{background:#fff;color:#171717}#gxfit #gxpreview img{width:calc(50% - 6px);max-width:280px;aspect-ratio:3/4;object-fit:cover} @media(min-width:900px){#gxfit .gxgroup{width:60%;margin-right:0}#gxfit .gxsummary{position:sticky;bottom:24px;width:29%;margin-left:auto;margin-top:-270px;min-height:250px}#gxfit .gxgroup:last-of-type{padding-bottom:20px}} @media(max-width:650px){#gxfit .gxgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#gxfit .gxsummary{padding:18px}}
+</style>
+<script>
+(function(){const root=document.getElementById('gxfit');if(!root)return;const picks={};const add=root.querySelector('#gxadd');const status=root.querySelector('#gxstatus');function render(){const items=Object.values(picks);const preview=root.querySelector('#gxpreview');preview.replaceChildren();items.forEach(p=>{const img=document.createElement('img');img.src=p.img;img.alt=p.label;preview.append(img)});root.querySelector('#gxtotal').textContent=items.length?'TOTAL ₹'+(items.reduce((n,p)=>n+p.price,0)/100).toLocaleString('en-IN'):'SELECT TWO PIECES';add.disabled=items.length!==2}root.querySelectorAll('.gxchoose').forEach(b=>{const card=b.closest('article'),select=card.querySelector('select'),group=b.closest('.gxgroup');b.disabled=true;select.addEventListener('change',()=>{b.disabled=!select.value;const image=card.querySelector('img');if(select.selectedOptions[0].dataset.image)image.src=select.selectedOptions[0].dataset.image;if(b.getAttribute('aria-pressed')==='true'){delete picks[group.dataset.group];b.setAttribute('aria-pressed','false');render()}});b.addEventListener('click',()=>{const o=select.selectedOptions[0];if(!o.value||o.disabled)return;group.querySelectorAll('.gxchoose').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');picks[group.dataset.group]={id:Number(o.value),price:Number(o.dataset.price),img:card.querySelector('img').src,label:o.textContent};render()})});add.addEventListener('click',async()=>{add.disabled=true;try{const r=await fetch('/cart/add.js',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:Object.values(picks).map(p=>({id:p.id,quantity:1}))})});if(!r.ok)throw Error();location.href='/cart'}catch(e){status.textContent='Could not add fit. Please retry.';render()}});render()})();
+</script>
+{% schema %}
+{"name":"GRPHX Fit V2","settings":[],"presets":[{"name":"GRPHX Fit V2"}]}
+{% endschema %}
+<style>#gxfit .gxvariant,#gxfit .gxchoose{background:#111;color:#fff;border-color:#111}#gxfit .gxchoose[aria-pressed=true]{outline:2px solid #777;outline-offset:2px}#gxfit .gxchoose[aria-pressed=true]::after{content:" ✓"}</style>
+<style>
+#gxfit .gxcontrols{display:grid;gap:10px;margin-top:12px}#gxfit .gxchoices{display:flex;gap:8px;flex-wrap:wrap}#gxfit .gxchoices button{width:auto;min-width:36px;margin:0;padding:9px;background:white;color:#111}#gxfit .gxchoices button[aria-pressed=true]{background:#111;color:white;outline:1px solid #111;outline-offset:2px}#gxfit .gxchoices button.gxswatch{border-radius:50%;width:32px;min-width:32px;height:32px;padding:0;background:var(--swatch)}#gxfit .gxchoices button:disabled{text-decoration:line-through;opacity:.35}#gxfit .gxcontrols small{font-size:var(--gx-text-small,13px)}
+</style>
+<script>
+(function(){document.querySelectorAll('#gxfit .gxvariant').forEach(select=>{
+const variants=Array.from(select.options).slice(1).map(o=>{const parts=o.textContent.replace(/ — SOLD OUT$/,'').trim().split(' / ');const size=parts.find(p=>/^(XXS|XS|S|M|L|XL|XXL|2XL|3XL|4XL|5XL)$/i.test(p))||parts[parts.length-1];return {o,size,colour:parts.filter(p=>p!==size).join(' / ')}});
+if(!variants.length)return;
+const wrap=document.createElement('div');wrap.className='gxcontrols';select.parentElement.after(wrap);select.parentElement.hidden=true;
+const colours=[...new Set(variants.map(v=>v.colour))];let colour=colours.find(c=>variants.some(v=>v.colour===c&&!v.o.disabled))||colours[0],size='';
+function sync(){const v=variants.find(v=>v.colour===colour&&v.size===size&&!v.o.disabled);select.value=v?v.o.value:'';select.dispatchEvent(new Event('change'));if(!v){const sample=variants.find(v=>v.colour===colour);if(sample&&sample.o.dataset.image)select.closest('article').querySelector('img').src=sample.o.dataset.image}}
+function draw(){wrap.replaceChildren();function group(label,values,active,choose,isColour){const title=document.createElement('small');title.textContent=label;wrap.append(title);const row=document.createElement('div');row.className='gxchoices';values.forEach(value=>{const b=document.createElement('button');b.type='button';b.textContent=isColour?'':value;b.setAttribute('aria-label',value);b.title=value;b.setAttribute('aria-pressed',String(value===active));if(isColour){b.className='gxswatch';b.style.setProperty('--swatch',/off.?white/i.test(value)?'#e4dfd4':/white/i.test(value)?'#fff':/black/i.test(value)?'#111':'#aaa')}else b.disabled=!variants.some(v=>v.colour===colour&&v.size===value&&!v.o.disabled);b.onclick=()=>{choose(value);sync();draw()};row.append(b)});wrap.append(row)}
+if(colours.some(Boolean))group('COLOUR — '+colour.toUpperCase(),colours,colour,c=>{colour=c;size=''},true);group('SELECT SIZE',[...new Set(variants.filter(v=>v.colour===colour).map(v=>v.size))],size,s=>size=s,false)}
+draw();sync();
+});
+fetch('/cart.js',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(c=>{const b=document.getElementById('gxFitBag');if(b&&c&&typeof c.item_count==='number')b.textContent=c.item_count>0?'BAG ('+c.item_count+')':'BAG'}).catch(()=>{});
+})();
+</script>
+<style>
+body:has(#gxfit) #shopify-section-header,
+body:has(#gxfit) #shopify-section-announcement-bar,
+body:has(#gxfit) .shopify-section-group-header-group{display:none!important}
+</style>
+<footer class="gxfit-endnote"><span>GRPHX — NOT MADE TO FIT IN.</span><a href="/collections/the-reset">THE RESET</a></footer>
+<style>
+body:has(#gxfit) #shopify-section-footer,body:has(#gxfit) .shopify-section-group-footer-group{display:none!important}
+.gxfit-endnote{margin:0 4.1%;padding:25px 0 50px;border-top:1px solid #ccc;display:flex;justify-content:space-between;gap:20px;font:11px Arial;letter-spacing:.05em;color:#6c6c6c}.gxfit-endnote a{color:inherit;text-decoration:none}@media(max-width:650px){.gxfit-endnote{margin:0 4%;font-size:var(--gx-text-small,13px);flex-direction:column}}
+</style>

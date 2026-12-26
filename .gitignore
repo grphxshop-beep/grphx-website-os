@@ -1,0 +1,27 @@
+# Secrets & local reports
+.env
+.env.*
+scratch/meta_reports/
+.DS_Store
+
+.env.shopify
+.env.social
+
+# Local caches, heavy exports, backups & binary archives (keep repo lean)
+__pycache__/
+*.pyc
+exports/
+scratch/
+backups/
+isolated-themes/
+banner-update-20261127/
+topwear-audit.vcTMx1/
+topwear-fix.uj9DVt/
+assets/campaigns/
+*.mp4
+*.zip
+*.db
+*.pdf
+GRPHX_DTF_Roll_Files/
+GRPHX_AW27_*_Extracted_Reference.html
+GRPHX_AW27_Complete_Website_Partner_Preview*.html

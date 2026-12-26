@@ -1,0 +1,777 @@
+{% comment %}
+  GRPHX — Represent-Style 50/50 Product Details + 4:5 Autoplaying Studio Video Split
+  Desktop (>= 1024px): Centered craftsmanship callouts (Left 50%, #FFFFFF) + Full-bleed 4:5 looping muted video (Right 50%).
+  Mobile  (< 1024px):  Full-width 4:5 looping muted video stacked directly above centered craftsmanship callouts.
+  Supports automatic live colour-swatch switching on multi-colourway products (Artisan Tee & Signature Tee).
+{% endcomment %}
+
+{% liquid
+  assign gx_split_video = ''
+  assign gx_split_poster = ''
+  assign gx_split_active_key = ''
+  assign gx_has_color_variants = false
+  assign gx_det_down = detected_color | default: '' | downcase
+
+  if show_look01_gif
+    assign gx_has_color_variants = true
+    if gx_det_down contains 'white' or gx_det_down contains 'off' or gx_det_down contains 'cream'
+      assign gx_split_active_key = 'light'
+      assign gx_split_video = 'grphx-pdp-contrast-offwhite.mp4'
+      assign gx_split_poster = 'grphx-pdp-contrast-offwhite-poster.jpg'
+      assign gx_c1_h = '330 GSM Heavyweight Fleece'
+      assign gx_c1_p = 'Warm off-white heavyweight cotton fleece crafted for structured volume and a clean, substantial hand feel.'
+      assign gx_c2_h = 'Relaxed Wide-Leg Cut'
+      assign gx_c2_p = 'Full-length wide silhouette drops straight to a double-stitched hem with a ribbed waistband and contrast black drawcords.'
+      assign gx_c3_h = 'Charcoal Overlock Seams'
+      assign gx_c3_p = 'Deep charcoal ladder overlock stitching starts cleanly at the pocket line, curving down the front leg to the hem.'
+      assign gx_c4_h = 'Signature GX Mark'
+      assign gx_c4_p = 'Crisp matte-black GX mark with metallic graphite star detailing printed cleanly on the upper left thigh.'
+    else
+      assign gx_split_active_key = 'black'
+      assign gx_split_video = 'grphx-pdp-contrast-black.mp4'
+      assign gx_split_poster = 'grphx-pdp-contrast-black-poster.jpg'
+      assign gx_c1_h = '330 GSM Heavyweight Fleece'
+      assign gx_c1_p = 'Substantial matte-black cotton fleece engineered for a structured drape and lasting shape across repeated wears.'
+      assign gx_c2_h = 'Relaxed Wide-Leg Cut'
+      assign gx_c2_p = 'Full-length architectural silhouette stacks cleanly at the hem with a ribbed elasticated waistband and metal-tipped drawcords.'
+      assign gx_c3_h = 'Contrast Overlock Seams'
+      assign gx_c3_p = 'Precision silver-grey ladder overlock stitching branches below the pocket line and frames the double-stitched hem.'
+      assign gx_c4_h = 'Signature GX Mark'
+      assign gx_c4_p = 'High-definition white GX typography finished with metallic silver-grey shooting star detailing at the upper left thigh.'
+    endif
+  elsif show_look02_gif
+    assign gx_split_video = 'grphx-pdp-contrast-offwhite.mp4'
+    assign gx_split_poster = 'grphx-pdp-contrast-offwhite-poster.jpg'
+    assign gx_c1_h = '330 GSM Heavyweight Fleece'
+    assign gx_c1_p = 'Warm off-white heavyweight cotton fleece crafted for structured volume and a clean, substantial hand feel.'
+    assign gx_c2_h = 'Relaxed Wide-Leg Cut'
+    assign gx_c2_p = 'Full-length wide silhouette drops straight to a double-stitched hem with a ribbed waistband and contrast black drawcords.'
+    assign gx_c3_h = 'Charcoal Overlock Seams'
+    assign gx_c3_p = 'Deep charcoal ladder overlock stitching starts cleanly at the pocket line, curving down the front leg to the hem.'
+    assign gx_c4_h = 'Signature GX Mark'
+    assign gx_c4_p = 'Crisp matte-black GX mark with metallic graphite star detailing printed cleanly on the upper left thigh.'
+  elsif show_look03_gif
+    assign gx_split_video = 'grphx-pdp-ziphem-black.mp4'
+    assign gx_split_poster = 'grphx-pdp-ziphem-black-poster.jpg'
+    assign gx_c1_h = '330 GSM Heavyweight Fleece'
+    assign gx_c1_p = 'Dense matte-black cotton fleece engineered for a clean, unbroken minimalist drape from waist to hem.'
+    assign gx_c2_h = 'Clean Flared Wide Leg'
+    assign gx_c2_p = 'Minimal drawcord-free front silhouette with a grown-on ribbed elasticated waistband and relaxed volume that pools over footwear.'
+    assign gx_c3_h = 'Antique-Brass Rear Zip Hems'
+    assign gx_c3_p = 'Unzipped vertical metal zippers at both rear hems expand into light heather-white triangular cotton gussets.'
+    assign gx_c4_h = 'Rear Gusset GX Mark'
+    assign gx_c4_p = 'Signature black GX shooting-star detailing sits cleanly inside each rear zip-hem gusset, paired with a rear zip welt pocket.'
+  elsif show_artisan_tee_video
+    assign gx_has_color_variants = true
+    if gx_det_down contains 'black'
+      assign gx_split_active_key = 'black'
+      assign gx_split_video = 'grphx-pdp-artisan-black.mp4'
+      assign gx_split_poster = 'grphx-pdp-artisan-black-poster.jpg'
+      assign gx_c1_h = '240 GSM Heavyweight Jersey'
+      assign gx_c1_p = 'Dense matte-black cotton jersey knit engineered for structured drape and lasting shape across repeated wears.'
+      assign gx_c2_h = 'Oversized Drop-Shoulder Fit'
+      assign gx_c2_p = 'Architectural wide-cut proportions with dropped shoulders and extended half-sleeves for effortless volume.'
+      assign gx_c3_h = 'Dual-Tone Underarm Panels'
+      assign gx_c3_p = 'Contrast warm off-white triangular colour-block inserts cut cleanly into the inner sleeves for graphic depth.'
+      assign gx_c4_h = 'Reinforced Ribbed Collar'
+      assign gx_c4_p = 'High-density ribbed crew collar and twin-needle cuff and hem stitching finished in a pure logo-free aesthetic.'
+    else
+      assign gx_split_active_key = 'light'
+      assign gx_split_video = 'grphx-pdp-artisan-cream.mp4'
+      assign gx_split_poster = 'grphx-pdp-artisan-cream-poster.jpg'
+      assign gx_c1_h = '240 GSM Heavyweight Jersey'
+      assign gx_c1_p = 'Structured warm off-white cotton jersey knit engineered to hold a crisp, boxy silhouette all day.'
+      assign gx_c2_h = 'Oversized Drop-Shoulder Fit'
+      assign gx_c2_p = 'Architectural wide-cut proportions with dropped shoulders and extended half-sleeves for effortless volume.'
+      assign gx_c3_h = 'Dual-Tone Underarm Panels'
+      assign gx_c3_p = 'Precision-cut matte-black triangular colour-block inserts engineered cleanly along the inner sleeves.'
+      assign gx_c4_h = 'Reinforced Ribbed Collar'
+      assign gx_c4_p = 'High-density ribbed crew collar and twin-needle cuff and hem stitching finished with zero excess branding.'
+    endif
+  elsif show_signature_tee_video
+    assign gx_has_color_variants = true
+    if gx_det_down contains 'white' or gx_det_down contains 'cream' or gx_det_down contains 'off'
+      assign gx_split_active_key = 'light'
+      assign gx_split_video = 'grphx-pdp-signature-offwhite.mp4'
+      assign gx_split_poster = 'grphx-pdp-signature-offwhite-poster.jpg'
+      assign gx_c1_h = '240 GSM Heavyweight Terry'
+      assign gx_c1_p = 'Warm off-white heavyweight cotton terry engineered for substantial structure and a clean architectural drape.'
+      assign gx_c2_h = 'Oversized Boxy Silhouette'
+      assign gx_c2_p = 'Wide drop-shoulder cut and relaxed torso volume designed for effortless proportion over wide-leg trousers and denim.'
+      assign gx_c3_h = 'Contrast Shoulder Piping'
+      assign gx_c3_p = 'Single crisp matte-black piping stripe runs continuously from the collar over the drop shoulder to the sleeve cuff.'
+      assign gx_c4_h = 'Minimalist Precision Finish'
+      assign gx_c4_p = 'Thick ribbed crew-neck collar and twin-needle hem stitching crafted with zero excess prints or logos.'
+    else
+      assign gx_split_active_key = 'black'
+      assign gx_split_video = 'grphx-pdp-signature-black.mp4'
+      assign gx_split_poster = 'grphx-pdp-signature-black-poster.jpg'
+      assign gx_c1_h = '240 GSM Heavyweight Terry'
+      assign gx_c1_p = 'Rich matte-black cotton terry fabric with a substantial hand feel and structured architectural drape.'
+      assign gx_c2_h = 'Oversized Boxy Silhouette'
+      assign gx_c2_p = 'Wide drop-shoulder cut and relaxed torso volume engineered to pair cleanly with wide-leg trousers and denim.'
+      assign gx_c3_h = 'Contrast Shoulder Piping'
+      assign gx_c3_p = 'Single continuous crisp white piping traces from the collar over the shoulder seam down the outer sleeve.'
+      assign gx_c4_h = 'Minimalist Precision Finish'
+      assign gx_c4_p = 'Thick ribbed crew-neck collar and double-needle cuff and hem stitching with a clean, logo-free front and back.'
+    endif
+  elsif show_tank_video
+    assign gx_has_color_variants = true
+    if gx_det_down contains 'black'
+      assign gx_split_active_key = 'black'
+      assign gx_split_video = 'grphx-pdp-tank-black.mp4'
+      assign gx_split_poster = 'grphx-pdp-tank-black-poster.jpg'
+      assign gx_c1_h = 'Fine-Ribbed Stretch Knit'
+      assign gx_c1_p = '46% Cotton, 46% Rayon, and 8% Elastane breathable fine rib engineered for smooth second-skin contouring.'
+      assign gx_c2_h = 'Architectural Double Straps'
+      assign gx_c2_p = 'High racerback neckline paired with fixed secondary outer shoulder straps for clean sculptural framing.'
+      assign gx_c3_h = 'Built-In Breathable Padding'
+      assign gx_c3_p = 'Fixed micro-perforated foam cups (≈ 1.2 cm tapered base) deliver wire-free lift and seamless standalone wear.'
+      assign gx_c4_h = 'Engineered One Size Fit'
+      assign gx_c4_p = 'High-recovery stretch knit comfortably fits XS–M (40–65 kg) with a clean cropped waist hem.'
+    else
+      assign gx_split_active_key = 'grey'
+      assign gx_split_video = 'grphx-pdp-tank-grey.mp4'
+      assign gx_split_poster = 'grphx-pdp-tank-grey-poster.jpg'
+      assign gx_c1_h = 'Fine-Ribbed Stretch Knit'
+      assign gx_c1_p = '46% Cotton, 46% Rayon, and 8% Elastane heather-grey rib engineered for smooth second-skin recovery.'
+      assign gx_c2_h = 'Architectural Double Straps'
+      assign gx_c2_p = 'High racerback neckline paired with fixed secondary outer shoulder straps for clean sculptural framing.'
+      assign gx_c3_h = 'Built-In Breathable Padding'
+      assign gx_c3_p = 'Fixed micro-perforated foam cups (≈ 1.2 cm tapered base) deliver wire-free lift and seamless standalone wear.'
+      assign gx_c4_h = 'Engineered One Size Fit'
+      assign gx_c4_p = 'High-recovery stretch knit comfortably fits XS–M (40–65 kg) with a clean cropped waist hem.'
+    endif
+  elsif show_cargo_video
+    assign gx_has_color_variants = true
+    if gx_det_down contains 'black'
+      assign gx_split_active_key = 'black'
+      assign gx_split_video = 'grphx-pdp-cargo-black.mp4'
+      assign gx_split_poster = 'grphx-pdp-cargo-black-poster.jpg'
+      assign gx_c1_h = 'Structured Loopback Blend'
+      assign gx_c1_p = 'All-season 50%–70% cotton loopback blend with a non-iron finish that holds architectural wide-leg volume.'
+      assign gx_c2_h = 'Extreme Balloon Silhouette'
+      assign gx_c2_p = 'High-waisted elasticated drawstring waistband drops into deep front pleats and an ultra-baggy parachute drape.'
+      assign gx_c3_h = 'Boxy Cargo Flap Pockets'
+      assign gx_c3_p = 'Oversized side thigh cargo pockets finished with twin dangling fabric ties, slash pockets, and rear patch pockets.'
+      assign gx_c4_h = 'Adjustable Bungee Hems'
+      assign gx_c4_p = 'Hidden drawcord toggles at the hem let you wear the wide leg full-drape or cinched over sneakers.'
+    else
+      assign gx_split_active_key = 'grey'
+      assign gx_split_video = 'grphx-pdp-cargo-grey.mp4'
+      assign gx_split_poster = 'grphx-pdp-cargo-grey-poster.jpg'
+      assign gx_c1_h = 'Structured Loopback Blend'
+      assign gx_c1_p = 'All-season heather-grey cotton loopback blend with a non-iron finish built to hold dramatic wide-leg volume.'
+      assign gx_c2_h = 'Extreme Balloon Silhouette'
+      assign gx_c2_p = 'High-waisted elasticated drawstring waistband drops into deep front pleats and an ultra-baggy parachute drape.'
+      assign gx_c3_h = 'Boxy Cargo Flap Pockets'
+      assign gx_c3_p = 'Oversized side thigh cargo pockets finished with twin dangling fabric ties, slash pockets, and rear patch pockets.'
+      assign gx_c4_h = 'Adjustable Bungee Hems'
+      assign gx_c4_p = 'Hidden drawcord toggles at the hem let you wear the wide leg full-drape or cinched over sneakers.'
+    endif
+  elsif show_croptop_video
+    assign gx_has_color_variants = true
+    if gx_det_down contains 'grey' or gx_det_down contains 'gray'
+      assign gx_split_active_key = 'grey'
+      assign gx_split_video = 'grphx-pdp-croptop-grey.mp4'
+      assign gx_split_poster = 'grphx-pdp-croptop-grey-poster.jpg'
+      assign gx_c1_h = 'Soft Stretch Fine Knit'
+      assign gx_c1_p = 'Smooth washed heather-grey acrylic-fibre jersey engineered for lightweight warmth and lasting recovery.'
+      assign gx_c2_h = 'Second-Skin Cropped Fit'
+      assign gx_c2_p = 'Sculpted high-waist cropped length (43–46 cm) designed to pair effortlessly with high-waisted wide-leg bottoms.'
+      assign gx_c3_h = 'Raised Round Neckline'
+      assign gx_c3_p = 'Clean mock-inspired raised crew collar frames the neckline with zero bulk for solo or layered styling.'
+      assign gx_c4_h = 'Elongated Slim Sleeves'
+      assign gx_c4_p = 'Extended full-length fitted sleeves (59–62 cm) finish cleanly at the wrist with minimalist twin-needle hems.'
+    elsif gx_det_down contains 'black'
+      assign gx_split_active_key = 'black'
+      assign gx_split_video = 'grphx-pdp-croptop-black.mp4'
+      assign gx_split_poster = 'grphx-pdp-croptop-black-poster.jpg'
+      assign gx_c1_h = 'Soft Stretch Fine Knit'
+      assign gx_c1_p = 'Smooth washed jet-black acrylic-fibre jersey engineered for lightweight warmth and clean shape retention.'
+      assign gx_c2_h = 'Second-Skin Cropped Fit'
+      assign gx_c2_p = 'Sculpted high-waist cropped length (43–46 cm) designed to pair effortlessly with high-waisted wide-leg bottoms.'
+      assign gx_c3_h = 'Raised Round Neckline'
+      assign gx_c3_p = 'Clean mock-inspired raised crew collar frames the neckline with zero bulk for solo or layered styling.'
+      assign gx_c4_h = 'Elongated Slim Sleeves'
+      assign gx_c4_p = 'Extended full-length fitted sleeves (59–62 cm) finish cleanly at the wrist with minimalist twin-needle hems.'
+    else
+      assign gx_split_active_key = 'light'
+      assign gx_split_video = 'grphx-pdp-croptop-white.mp4'
+      assign gx_split_poster = 'grphx-pdp-croptop-white-poster.jpg'
+      assign gx_c1_h = 'Soft Stretch Fine Knit'
+      assign gx_c1_p = 'Crisp pure-white washed acrylic-fibre jersey engineered for lightweight warmth and clean shape retention.'
+      assign gx_c2_h = 'Second-Skin Cropped Fit'
+      assign gx_c2_p = 'Sculpted high-waist cropped length (43–46 cm) designed to pair effortlessly with high-waisted wide-leg bottoms.'
+      assign gx_c3_h = 'Raised Round Neckline'
+      assign gx_c3_p = 'Clean mock-inspired raised crew collar frames the neckline with zero bulk for solo or layered styling.'
+      assign gx_c4_h = 'Elongated Slim Sleeves'
+      assign gx_c4_p = 'Extended full-length fitted sleeves (59–62 cm) finish cleanly at the wrist with minimalist twin-needle hems.'
+    endif
+  elsif show_sculptural_video
+    assign gx_split_video = 'grphx-pdp-sculptural-black.mp4'
+    assign gx_split_poster = 'grphx-pdp-sculptural-black-poster.jpg'
+    assign gx_c1_h = 'Structured Mid-Weight Knit'
+    assign gx_c1_p = '95%+ structured acrylic-fibre knit with a smooth washed finish engineered to hold its crisp bowed drape.'
+    assign gx_c2_h = 'Sculptural Oversized Wide Leg'
+    assign gx_c2_p = 'High-waisted elasticated drawstring silhouette cut with generous hip, thigh, and ultra-wide 60–66 cm leg openings.'
+    assign gx_c3_h = 'Triple Curved Contrast Stripes'
+    assign gx_c3_p = 'Three parallel curved white side stripes sweep seamlessly from waist to hem, defining the architectural leg curve.'
+    assign gx_c4_h = 'Fluid Full-Length Drape'
+    assign gx_c4_p = 'Engineered to pool cleanly over chunky sneakers with zero excess branding for a pure graphic profile.'
+  elsif show_utility_video
+    assign gx_has_color_variants = true
+    if gx_det_down contains 'black'
+      assign gx_split_active_key = 'black'
+      assign gx_split_video = 'grphx-pdp-utility-black.mp4'
+      assign gx_split_poster = 'grphx-pdp-utility-black-poster.jpg'
+      assign gx_c1_h = 'Crisp Matte Utility Weave'
+      assign gx_c1_p = 'Structured matte-black cotton-blend twill engineered to hold sharp architectural volume through repeated wear.'
+      assign gx_c2_h = 'Oversized Drop-Shoulder Cut'
+      assign gx_c2_p = 'Boxy short-sleeve silhouette with generous shoulder drape and straight hem built for standalone or overshirt layering.'
+      assign gx_c3_h = 'Four 3D Bellows Flap Pockets'
+      assign gx_c3_p = 'Twin chest and twin lower gusseted utility flap pockets deliver dimensional depth and clean workwear symmetry.'
+      assign gx_c4_h = 'Exposed Metallic Ring Snaps'
+      assign gx_c4_p = 'Tonal front placket finished with industrial brushed-silver metallic ring snap closures and a clean back yoke.'
+    else
+      assign gx_split_active_key = 'light'
+      assign gx_split_video = 'grphx-pdp-utility-white.mp4'
+      assign gx_split_poster = 'grphx-pdp-utility-white-poster.jpg'
+      assign gx_c1_h = 'Crisp Matte Utility Weave'
+      assign gx_c1_p = 'Structured warm off-white cotton-blend twill engineered to hold sharp architectural volume through repeated wear.'
+      assign gx_c2_h = 'Oversized Drop-Shoulder Cut'
+      assign gx_c2_p = 'Boxy short-sleeve silhouette with generous shoulder drape and straight hem built for standalone or overshirt layering.'
+      assign gx_c3_h = 'Four 3D Bellows Flap Pockets'
+      assign gx_c3_p = 'Twin chest and twin lower gusseted utility flap pockets deliver dimensional depth and clean workwear symmetry.'
+      assign gx_c4_h = 'Exposed Metallic Ring Snaps'
+      assign gx_c4_p = 'Crisp front placket finished with industrial brushed-silver metallic ring snap closures and a structured back yoke.'
+    endif
+  elsif show_barrel_jeans_video
+    assign gx_split_video = 'grphx-pdp-barrel-jeans.mp4'
+    assign gx_split_poster = 'grphx-pdp-barrel-jeans-poster.jpg'
+    assign gx_c1_h = 'Heavyweight Washed Denim'
+    assign gx_c1_p = 'Non-stretch washed charcoal-black cotton denim finished with subtle horizontal thigh whiskering and rich tonal fades.'
+    assign gx_c2_h = 'Sculptural Barrel Silhouette'
+    assign gx_c2_p = 'Extreme unisex wide-leg volume curves smoothly outward through the knee before tapering cleanly over sneakers.'
+    assign gx_c3_h = 'Crescent Seam Architecture'
+    assign gx_c3_p = 'Twin-stitched curved crescent thigh overlays meet sweeping jet-black lower-leg contrast panels for 360-degree structure.'
+    assign gx_c4_h = 'Unisex Tailored Proportions'
+    assign gx_c4_p = 'Engineered for both masculine and feminine styling with classic 5-pocket detailing, copper rivets, and leather back patch.'
+  elsif show_stripe_jeans_video
+    assign gx_split_video = 'grphx-pdp-stripe-jeans.mp4'
+    assign gx_split_poster = 'grphx-pdp-stripe-jeans-poster.jpg'
+    assign gx_c1_h = 'Vintage Ice-Blue Denim'
+    assign gx_c1_p = 'Mid-to-heavyweight light ice-blue washed cotton denim cut in a relaxed unisex wide straight-leg silhouette.'
+    assign gx_c2_h = 'Layered Double Waistband'
+    assign gx_c2_p = 'Built-in black elasticated 3-stripe inner waistband sits cleanly above the denim rise for an instant layered streetwear look.'
+    assign gx_c3_h = 'Frayed 3-Stripe Leg Cutouts'
+    assign gx_c3_p = 'Curved raw-frayed denim outer-leg cutouts reveal solid black-and-white 3-stripe athletic panels running down both sides.'
+    assign gx_c4_h = 'Unisex Wide-Leg Drape'
+    assign gx_c4_p = 'Full-length straight leg pools effortlessly over chunky sneakers and boots across both masculine and feminine silhouettes.'
+  elsif show_mockzip_video
+    assign gx_has_color_variants = true
+    if gx_det_down contains 'beige' or gx_det_down contains 'cream' or gx_det_down contains 'sand' or gx_det_down contains 'white'
+      assign gx_split_active_key = 'light'
+      assign gx_split_video = 'grphx-pdp-mockzip-beige.mp4'
+      assign gx_split_poster = 'grphx-pdp-mockzip-beige-poster.jpg'
+      assign gx_c1_h = 'Double-Brushed Derong Thermal'
+      assign gx_c1_p = 'High-stretch double-sided brushed warm-beige thermal knit engineered for feather-soft insulation and crisp recovery.'
+      assign gx_c2_h = 'Standing Mock Half-Zip'
+      assign gx_c2_p = 'Structured mock turtleneck collar with a concealed tonal center half-zip lets you adjust the neckline from closed to open.'
+      assign gx_c3_h = 'Contrast Raglan & Princess Seams'
+      assign gx_c3_p = 'Architectural taupe contrast overlock stitching traces the raglan shoulders and curved front panels to sculpt the torso.'
+      assign gx_c4_h = 'Contoured Scooped Hem'
+      assign gx_c4_p = 'Slim second-skin fit finished with elongated full sleeves and a clean curved waist hem that pairs cleanly with wide denim.'
+    else
+      assign gx_split_active_key = 'grey'
+      assign gx_split_video = 'grphx-pdp-mockzip-charcoal.mp4'
+      assign gx_split_poster = 'grphx-pdp-mockzip-charcoal-poster.jpg'
+      assign gx_c1_h = 'Double-Brushed Derong Thermal'
+      assign gx_c1_p = 'High-stretch double-sided brushed charcoal-grey thermal knit engineered for feather-soft warmth and sleek recovery.'
+      assign gx_c2_h = 'Standing Mock Half-Zip'
+      assign gx_c2_p = 'Structured mock turtleneck collar with a concealed tonal center half-zip lets you adjust the neckline from closed to open.'
+      assign gx_c3_h = 'Contrast Raglan & Princess Seams'
+      assign gx_c3_p = 'Deep-charcoal contrast overlock stitching traces the raglan shoulders and curved front seams to sculpt the silhouette.'
+      assign gx_c4_h = 'Contoured Scooped Hem'
+      assign gx_c4_p = 'Slim second-skin fit finished with elongated full sleeves and a clean curved waist hem built for solo or layered styling.'
+    endif
+  elsif show_bomber_shrug_video
+    assign gx_split_video = 'grphx-pdp-bomber-shrug.mp4'
+    assign gx_split_poster = 'grphx-pdp-bomber-shrug-poster.jpg'
+    assign gx_c1_h = 'Matte Technical Bomber Shell'
+    assign gx_c1_p = 'Crisp matte-black woven bomber fabric engineered to hold sculptural shoulder volume without excess weight.'
+    assign gx_c2_h = 'Ultra-Cropped Bolero Cutout'
+    assign gx_c2_p = 'High arched front cutout frames sports bras and fitted tops while the cropped back cape cleanly highlights the waistline.'
+    assign gx_c3_h = 'Tactical Sleeve Utility Pockets'
+    assign gx_c3_p = 'Left-bicep 3D cargo flap pocket with vertical metallic zip paired with a precision horizontal zip pocket at the right forearm.'
+    assign gx_c4_h = 'Exposed Silver Hardware'
+    assign gx_c4_p = 'Ribbed bomber stand collar, exposed metallic silver center zip, and snug ribbed cuffs complete the industrial silhouette.'
+  elsif show_zipbra_video
+    assign gx_has_color_variants = true
+    if gx_det_down contains 'white' or gx_det_down contains 'cream' or gx_det_down contains 'off'
+      assign gx_split_active_key = 'light'
+      assign gx_split_video = 'grphx-pdp-zipbra-white.mp4'
+      assign gx_split_poster = 'grphx-pdp-zipbra-white-poster.jpg'
+      assign gx_c1_h = '4-Way Stretch Nylon-Spandex'
+      assign gx_c1_p = 'Smooth 75% Nylon, 25% Spandex pure-white compression knit engineered for supportive second-skin comfort.'
+      assign gx_c2_h = 'Front-Zip Lock & Inner Guard'
+      assign gx_c2_p = 'Full front center zipper backed by a hidden inner anti-exposure hook clasp and soft fabric anti-pinch zip guard.'
+      assign gx_c3_h = 'Sheer Mesh Racerback Panel'
+      assign gx_c3_p = 'Sculpted high-mobility racerback cut with an inset translucent white mesh panel for targeted breathability.'
+      assign gx_c4_h = 'Removable Pads & Wide Band'
+      assign gx_c4_p = 'Wire-free removable contour pads and a smooth stay-put underbust band built for training and clean streetwear layering.'
+    else
+      assign gx_split_active_key = 'black'
+      assign gx_split_video = 'grphx-pdp-zipbra-black.mp4'
+      assign gx_split_poster = 'grphx-pdp-zipbra-black-poster.jpg'
+      assign gx_c1_h = '4-Way Stretch Nylon-Spandex'
+      assign gx_c1_p = 'Smooth 75% Nylon, 25% Spandex matte-black compression knit engineered for supportive second-skin comfort.'
+      assign gx_c2_h = 'Front-Zip Lock & Inner Guard'
+      assign gx_c2_p = 'Full front center zipper backed by a hidden inner anti-exposure hook clasp and soft fabric anti-pinch zip guard.'
+      assign gx_c3_h = 'Sheer Mesh Racerback Panel'
+      assign gx_c3_p = 'Sculpted high-mobility racerback cut with an inset translucent black mesh panel for targeted breathability.'
+      assign gx_c4_h = 'Removable Pads & Wide Band'
+      assign gx_c4_p = 'Wire-free removable contour pads and a smooth stay-put underbust band built for training and clean streetwear layering.'
+    endif
+  elsif show_diagzip_tank_video
+    assign gx_split_video = 'grphx-pdp-diagzip-tank.mp4'
+    assign gx_split_poster = 'grphx-pdp-diagzip-tank-poster.jpg'
+    assign gx_c1_h = 'Fine Vertical Rib Knit'
+    assign gx_c1_p = '100% Polyester (~210 g) matte-black vertical rib engineered for crisp stretch recovery and a sculpted second-skin drape.'
+    assign gx_c2_h = 'Asymmetric Diagonal Zipper'
+    assign gx_c2_p = 'Full-length single-pull metallic silver zipper sweeps continuously from the open center collar diagonally to the left hem.'
+    assign gx_c3_h = 'Clean Contoured Tank Cut'
+    assign gx_c3_p = 'Deep cutaway armholes and clean ribbed shoulder straps frame the torso cleanly solo or layered under utility overshirts.'
+    assign gx_c4_h = 'Minimalist Unbranded Finish'
+    assign gx_c4_p = 'Zero excess graphics or exterior logos — pure architectural seam line and metallic hardware contrast.'
+  elsif show_cap_video
+    assign gx_has_color_variants = true
+    if gx_det_down contains 'white' or gx_det_down contains 'cream' or gx_det_down contains 'off'
+      assign gx_split_active_key = 'light'
+      assign gx_split_video = 'grphx-pdp-cap-white.mp4'
+      assign gx_split_poster = 'grphx-pdp-cap-white-poster.jpg'
+      assign gx_c1_h = 'Heavy Matte Cotton Twill'
+      assign gx_c1_p = 'Structured 6-panel off-white cotton twill crown built with tonal stitched eyelets and an unbranded minimalist profile.'
+      assign gx_c2_h = 'Artisanal Frayed Distressing'
+      assign gx_c2_p = 'Intentional horizontal ladder rips and raw frayed cotton threads across the front crown and pre-curved visor edge.'
+      assign gx_c3_h = 'Pre-Curved 7.5 cm Visor'
+      assign gx_c3_p = 'Classic multi-row stitched curved brim (7.5 × 18 cm) engineered to frame the face effortlessly worn forwards or backwards.'
+      assign gx_c4_h = 'Adjustable One Size Fit'
+      assign gx_c4_p = 'Unisex dome-profile 14 cm crown with rear adjustable strap fitting 54–60 cm comfortably.'
+    else
+      assign gx_split_active_key = 'black'
+      assign gx_split_video = 'grphx-pdp-cap-black.mp4'
+      assign gx_split_poster = 'grphx-pdp-cap-black-poster.jpg'
+      assign gx_c1_h = 'Heavy Matte Cotton Twill'
+      assign gx_c1_p = 'Structured 6-panel deep-black cotton twill crown built with tonal stitched eyelets and an unbranded minimalist profile.'
+      assign gx_c2_h = 'Artisanal Frayed Distressing'
+      assign gx_c2_p = 'Intentional horizontal ladder rips and raw frayed charcoal threads across the front crown and pre-curved visor edge.'
+      assign gx_c3_h = 'Pre-Curved 7.5 cm Visor'
+      assign gx_c3_p = 'Classic multi-row stitched curved brim (7.5 × 18 cm) engineered to frame the face effortlessly worn forwards or backwards.'
+      assign gx_c4_h = 'Adjustable One Size Fit'
+      assign gx_c4_p = 'Unisex dome-profile 14 cm crown with rear adjustable strap fitting 54–60 cm comfortably.'
+    endif
+  endif
+%}
+
+{% if gx_split_video != blank %}
+<section
+  class="gx-video-split"
+  id="gx-pdp-video-split"
+  aria-label="Product details and studio lookbook video"
+  {% if gx_split_active_key != blank %}data-active-colorway="{{ gx_split_active_key }}"{% endif %}
+>
+  <div class="gx-video-split__grid">
+    <div class="gx-video-split__media">
+      <img
+        class="gx-video-split__poster"
+        src="{{ gx_split_poster | asset_url }}"
+        alt="{{ product.title | escape }} — studio motion preview"
+        width="900"
+        height="1125"
+        loading="lazy"
+        data-gx-split-poster
+      >
+      <video
+        class="gx-video-split__video"
+        autoplay
+        loop
+        muted
+        playsinline
+        preload="metadata"
+        disablepictureinpicture
+        aria-label="{{ product.title | escape }} — studio lookbook video"
+        data-gx-split-video
+      >
+        <source src="{{ gx_split_video | asset_url }}" type="video/mp4" data-gx-split-source>
+      </video>
+    </div>
+
+    <div class="gx-video-split__details">
+      <div class="gx-video-split__inner">
+        <div class="gx-video-split__item">
+          <h3 data-gx-split-h="0">{{ gx_c1_h }}</h3>
+          <p data-gx-split-p="0">{{ gx_c1_p }}</p>
+        </div>
+        <div class="gx-video-split__item">
+          <h3 data-gx-split-h="1">{{ gx_c2_h }}</h3>
+          <p data-gx-split-p="1">{{ gx_c2_p }}</p>
+        </div>
+        <div class="gx-video-split__item">
+          <h3 data-gx-split-h="2">{{ gx_c3_h }}</h3>
+          <p data-gx-split-p="2">{{ gx_c3_p }}</p>
+        </div>
+        <div class="gx-video-split__item">
+          <h3 data-gx-split-h="3">{{ gx_c4_h }}</h3>
+          <p data-gx-split-p="3">{{ gx_c4_p }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if gx_has_color_variants %}
+  <script type="application/json" data-gx-split-variants>
+  {% if show_artisan_tee_video %}
+  {
+    "light": {
+      "video": {{ 'grphx-pdp-artisan-cream.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-artisan-cream-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "240 GSM Heavyweight Jersey", "p": "Structured warm off-white cotton jersey knit engineered to hold a crisp, boxy silhouette all day." },
+        { "h": "Oversized Drop-Shoulder Fit", "p": "Architectural wide-cut proportions with dropped shoulders and extended half-sleeves for effortless volume." },
+        { "h": "Dual-Tone Underarm Panels", "p": "Precision-cut matte-black triangular colour-block inserts engineered cleanly along the inner sleeves." },
+        { "h": "Reinforced Ribbed Collar", "p": "High-density ribbed crew collar and twin-needle cuff and hem stitching finished with zero excess branding." }
+      ]
+    },
+    "black": {
+      "video": {{ 'grphx-pdp-artisan-black.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-artisan-black-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "240 GSM Heavyweight Jersey", "p": "Dense matte-black cotton jersey knit engineered for structured drape and lasting shape across repeated wears." },
+        { "h": "Oversized Drop-Shoulder Fit", "p": "Architectural wide-cut proportions with dropped shoulders and extended half-sleeves for effortless volume." },
+        { "h": "Dual-Tone Underarm Panels", "p": "Contrast warm off-white triangular colour-block inserts cut cleanly into the inner sleeves for graphic depth." },
+        { "h": "Reinforced Ribbed Collar", "p": "High-density ribbed crew collar and twin-needle cuff and hem stitching finished in a pure logo-free aesthetic." }
+      ]
+    }
+  }
+  {% elsif show_signature_tee_video %}
+  {
+    "black": {
+      "video": {{ 'grphx-pdp-signature-black.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-signature-black-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "240 GSM Heavyweight Terry", "p": "Rich matte-black cotton terry fabric with a substantial hand feel and structured architectural drape." },
+        { "h": "Oversized Boxy Silhouette", "p": "Wide drop-shoulder cut and relaxed torso volume engineered to pair cleanly with wide-leg trousers and denim." },
+        { "h": "Contrast Shoulder Piping", "p": "Single continuous crisp white piping traces from the collar over the shoulder seam down the outer sleeve." },
+        { "h": "Minimalist Precision Finish", "p": "Thick ribbed crew-neck collar and double-needle cuff and hem stitching with a clean, logo-free front and back." }
+      ]
+    },
+    "light": {
+      "video": {{ 'grphx-pdp-signature-offwhite.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-signature-offwhite-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "240 GSM Heavyweight Terry", "p": "Warm off-white heavyweight cotton terry engineered for substantial structure and a clean architectural drape." },
+        { "h": "Oversized Boxy Silhouette", "p": "Wide drop-shoulder cut and relaxed torso volume designed for effortless proportion over wide-leg trousers and denim." },
+        { "h": "Contrast Shoulder Piping", "p": "Single crisp matte-black piping stripe runs continuously from the collar over the drop shoulder to the sleeve cuff." },
+        { "h": "Minimalist Precision Finish", "p": "Thick ribbed crew-neck collar and twin-needle hem stitching crafted with zero excess prints or logos." }
+      ]
+    }
+  }
+  {% elsif show_tank_video %}
+  {
+    "grey": {
+      "video": {{ 'grphx-pdp-tank-grey.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-tank-grey-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "Fine-Ribbed Stretch Knit", "p": "46% Cotton, 46% Rayon, and 8% Elastane heather-grey rib engineered for smooth second-skin recovery." },
+        { "h": "Architectural Double Straps", "p": "High racerback neckline paired with fixed secondary outer shoulder straps for clean sculptural framing." },
+        { "h": "Built-In Breathable Padding", "p": "Fixed micro-perforated foam cups (≈ 1.2 cm tapered base) deliver wire-free lift and seamless standalone wear." },
+        { "h": "Engineered One Size Fit", "p": "High-recovery stretch knit comfortably fits XS–M (40–65 kg) with a clean cropped waist hem." }
+      ]
+    },
+    "black": {
+      "video": {{ 'grphx-pdp-tank-black.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-tank-black-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "Fine-Ribbed Stretch Knit", "p": "46% Cotton, 46% Rayon, and 8% Elastane breathable fine rib engineered for smooth second-skin contouring." },
+        { "h": "Architectural Double Straps", "p": "High racerback neckline paired with fixed secondary outer shoulder straps for clean sculptural framing." },
+        { "h": "Built-In Breathable Padding", "p": "Fixed micro-perforated foam cups (≈ 1.2 cm tapered base) deliver wire-free lift and seamless standalone wear." },
+        { "h": "Engineered One Size Fit", "p": "High-recovery stretch knit comfortably fits XS–M (40–65 kg) with a clean cropped waist hem." }
+      ]
+    }
+  }
+  {% elsif show_cargo_video %}
+  {
+    "grey": {
+      "video": {{ 'grphx-pdp-cargo-grey.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-cargo-grey-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "Structured Loopback Blend", "p": "All-season heather-grey cotton loopback blend with a non-iron finish built to hold dramatic wide-leg volume." },
+        { "h": "Extreme Balloon Silhouette", "p": "High-waisted elasticated drawstring waistband drops into deep front pleats and an ultra-baggy parachute drape." },
+        { "h": "Boxy Cargo Flap Pockets", "p": "Oversized side thigh cargo pockets finished with twin dangling fabric ties, slash pockets, and rear patch pockets." },
+        { "h": "Adjustable Bungee Hems", "p": "Hidden drawcord toggles at the hem let you wear the wide leg full-drape or cinched over sneakers." }
+      ]
+    },
+    "black": {
+      "video": {{ 'grphx-pdp-cargo-black.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-cargo-black-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "Structured Loopback Blend", "p": "All-season 50%–70% cotton loopback blend with a non-iron finish that holds architectural wide-leg volume." },
+        { "h": "Extreme Balloon Silhouette", "p": "High-waisted elasticated drawstring waistband drops into deep front pleats and an ultra-baggy parachute drape." },
+        { "h": "Boxy Cargo Flap Pockets", "p": "Oversized side thigh cargo pockets finished with twin dangling fabric ties, slash pockets, and rear patch pockets." },
+        { "h": "Adjustable Bungee Hems", "p": "Hidden drawcord toggles at the hem let you wear the wide leg full-drape or cinched over sneakers." }
+      ]
+    }
+  }
+  {% elsif show_croptop_video %}
+  {
+    "light": {
+      "video": {{ 'grphx-pdp-croptop-white.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-croptop-white-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "Soft Stretch Fine Knit", "p": "Crisp pure-white washed acrylic-fibre jersey engineered for lightweight warmth and clean shape retention." },
+        { "h": "Second-Skin Cropped Fit", "p": "Sculpted high-waist cropped length (43–46 cm) designed to pair effortlessly with high-waisted wide-leg bottoms." },
+        { "h": "Raised Round Neckline", "p": "Clean mock-inspired raised crew collar frames the neckline with zero bulk for solo or layered styling." },
+        { "h": "Elongated Slim Sleeves", "p": "Extended full-length fitted sleeves (59–62 cm) finish cleanly at the wrist with minimalist twin-needle hems." }
+      ]
+    },
+    "black": {
+      "video": {{ 'grphx-pdp-croptop-black.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-croptop-black-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "Soft Stretch Fine Knit", "p": "Smooth washed jet-black acrylic-fibre jersey engineered for lightweight warmth and clean shape retention." },
+        { "h": "Second-Skin Cropped Fit", "p": "Sculpted high-waist cropped length (43–46 cm) designed to pair effortlessly with high-waisted wide-leg bottoms." },
+        { "h": "Raised Round Neckline", "p": "Clean mock-inspired raised crew collar frames the neckline with zero bulk for solo or layered styling." },
+        { "h": "Elongated Slim Sleeves", "p": "Extended full-length fitted sleeves (59–62 cm) finish cleanly at the wrist with minimalist twin-needle hems." }
+      ]
+    },
+    "grey": {
+      "video": {{ 'grphx-pdp-croptop-grey.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-croptop-grey-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "Soft Stretch Fine Knit", "p": "Smooth washed heather-grey acrylic-fibre jersey engineered for lightweight warmth and lasting recovery." },
+        { "h": "Second-Skin Cropped Fit", "p": "Sculpted high-waist cropped length (43–46 cm) designed to pair effortlessly with high-waisted wide-leg bottoms." },
+        { "h": "Raised Round Neckline", "p": "Clean mock-inspired raised crew collar frames the neckline with zero bulk for solo or layered styling." },
+        { "h": "Elongated Slim Sleeves", "p": "Extended full-length fitted sleeves (59–62 cm) finish cleanly at the wrist with minimalist twin-needle hems." }
+      ]
+    }
+  }
+  {% elsif show_utility_video %}
+  {
+    "light": {
+      "video": {{ 'grphx-pdp-utility-white.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-utility-white-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "Crisp Matte Utility Weave", "p": "Structured warm off-white cotton-blend twill engineered to hold sharp architectural volume through repeated wear." },
+        { "h": "Oversized Drop-Shoulder Cut", "p": "Boxy short-sleeve silhouette with generous shoulder drape and straight hem built for standalone or overshirt layering." },
+        { "h": "Four 3D Bellows Flap Pockets", "p": "Twin chest and twin lower gusseted utility flap pockets deliver dimensional depth and clean workwear symmetry." },
+        { "h": "Exposed Metallic Ring Snaps", "p": "Crisp front placket finished with industrial brushed-silver metallic ring snap closures and a structured back yoke." }
+      ]
+    },
+    "black": {
+      "video": {{ 'grphx-pdp-utility-black.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-utility-black-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "Crisp Matte Utility Weave", "p": "Structured matte-black cotton-blend twill engineered to hold sharp architectural volume through repeated wear." },
+        { "h": "Oversized Drop-Shoulder Cut", "p": "Boxy short-sleeve silhouette with generous shoulder drape and straight hem built for standalone or overshirt layering." },
+        { "h": "Four 3D Bellows Flap Pockets", "p": "Twin chest and twin lower gusseted utility flap pockets deliver dimensional depth and clean workwear symmetry." },
+        { "h": "Exposed Metallic Ring Snaps", "p": "Tonal front placket finished with industrial brushed-silver metallic ring snap closures and a clean back yoke." }
+      ]
+    }
+  }
+  {% elsif show_mockzip_video %}
+  {
+    "grey": {
+      "video": {{ 'grphx-pdp-mockzip-charcoal.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-mockzip-charcoal-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "Double-Brushed Derong Thermal", "p": "High-stretch double-sided brushed charcoal-grey thermal knit engineered for feather-soft warmth and sleek recovery." },
+        { "h": "Standing Mock Half-Zip", "p": "Structured mock turtleneck collar with a concealed tonal center half-zip lets you adjust the neckline from closed to open." },
+        { "h": "Contrast Raglan & Princess Seams", "p": "Deep-charcoal contrast overlock stitching traces the raglan shoulders and curved front seams to sculpt the silhouette." },
+        { "h": "Contoured Scooped Hem", "p": "Slim second-skin fit finished with elongated full sleeves and a clean curved waist hem built for solo or layered styling." }
+      ]
+    },
+    "light": {
+      "video": {{ 'grphx-pdp-mockzip-beige.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-mockzip-beige-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "Double-Brushed Derong Thermal", "p": "High-stretch double-sided brushed warm-beige thermal knit engineered for feather-soft insulation and crisp recovery." },
+        { "h": "Standing Mock Half-Zip", "p": "Structured mock turtleneck collar with a concealed tonal center half-zip lets you adjust the neckline from closed to open." },
+        { "h": "Contrast Raglan & Princess Seams", "p": "Architectural taupe contrast overlock stitching traces the raglan shoulders and curved front panels to sculpt the torso." },
+        { "h": "Contoured Scooped Hem", "p": "Slim second-skin fit finished with elongated full sleeves and a clean curved waist hem that pairs cleanly with wide denim." }
+      ]
+    }
+  }
+  {% elsif show_zipbra_video %}
+  {
+    "black": {
+      "video": {{ 'grphx-pdp-zipbra-black.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-zipbra-black-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "4-Way Stretch Nylon-Spandex", "p": "Smooth 75% Nylon, 25% Spandex matte-black compression knit engineered for supportive second-skin comfort." },
+        { "h": "Front-Zip Lock & Inner Guard", "p": "Full front center zipper backed by a hidden inner anti-exposure hook clasp and soft fabric anti-pinch zip guard." },
+        { "h": "Sheer Mesh Racerback Panel", "p": "Sculpted high-mobility racerback cut with an inset translucent black mesh panel for targeted breathability." },
+        { "h": "Removable Pads & Wide Band", "p": "Wire-free removable contour pads and a smooth stay-put underbust band built for training and clean streetwear layering." }
+      ]
+    },
+    "light": {
+      "video": {{ 'grphx-pdp-zipbra-white.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-zipbra-white-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "4-Way Stretch Nylon-Spandex", "p": "Smooth 75% Nylon, 25% Spandex pure-white compression knit engineered for supportive second-skin comfort." },
+        { "h": "Front-Zip Lock & Inner Guard", "p": "Full front center zipper backed by a hidden inner anti-exposure hook clasp and soft fabric anti-pinch zip guard." },
+        { "h": "Sheer Mesh Racerback Panel", "p": "Sculpted high-mobility racerback cut with an inset translucent white mesh panel for targeted breathability." },
+        { "h": "Removable Pads & Wide Band", "p": "Wire-free removable contour pads and a smooth stay-put underbust band built for training and clean streetwear layering." }
+      ]
+    }
+  }
+  {% elsif show_look01_gif %}
+  {
+    "black": {
+      "video": {{ 'grphx-pdp-contrast-black.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-contrast-black-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "330 GSM Heavyweight Fleece", "p": "Substantial matte-black cotton fleece engineered for a structured drape and lasting shape across repeated wears." },
+        { "h": "Relaxed Wide-Leg Cut", "p": "Full-length architectural silhouette stacks cleanly at the hem with a ribbed elasticated waistband and metal-tipped drawcords." },
+        { "h": "Contrast Overlock Seams", "p": "Precision silver-grey ladder overlock stitching branches below the pocket line and frames the double-stitched hem." },
+        { "h": "Signature GX Mark", "p": "High-definition white GX typography finished with metallic silver-grey shooting star detailing at the upper left thigh." }
+      ]
+    },
+    "light": {
+      "video": {{ 'grphx-pdp-contrast-offwhite.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-contrast-offwhite-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "330 GSM Heavyweight Fleece", "p": "Warm off-white heavyweight cotton fleece crafted for structured volume and a clean, substantial hand feel." },
+        { "h": "Relaxed Wide-Leg Cut", "p": "Full-length wide silhouette drops straight to a double-stitched hem with a ribbed waistband and contrast black drawcords." },
+        { "h": "Charcoal Overlock Seams", "p": "Deep charcoal ladder overlock stitching starts cleanly at the pocket line, curving down the front leg to the hem." },
+        { "h": "Signature GX Mark", "p": "Crisp matte-black GX mark with metallic graphite star detailing printed cleanly on the upper left thigh." }
+      ]
+    }
+  }
+  {% elsif show_cap_video %}
+  {
+    "black": {
+      "video": {{ 'grphx-pdp-cap-black.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-cap-black-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "Heavy Matte Cotton Twill", "p": "Structured 6-panel deep-black cotton twill crown built with tonal stitched eyelets and an unbranded minimalist profile." },
+        { "h": "Artisanal Frayed Distressing", "p": "Intentional horizontal ladder rips and raw frayed charcoal threads across the front crown and pre-curved visor edge." },
+        { "h": "Pre-Curved 7.5 cm Visor", "p": "Classic multi-row stitched curved brim (7.5 × 18 cm) engineered to frame the face effortlessly worn forwards or backwards." },
+        { "h": "Adjustable One Size Fit", "p": "Unisex dome-profile 14 cm crown with rear adjustable strap fitting 54–60 cm comfortably." }
+      ]
+    },
+    "light": {
+      "video": {{ 'grphx-pdp-cap-white.mp4' | asset_url | json }},
+      "poster": {{ 'grphx-pdp-cap-white-poster.jpg' | asset_url | json }},
+      "items": [
+        { "h": "Heavy Matte Cotton Twill", "p": "Structured 6-panel off-white cotton twill crown built with tonal stitched eyelets and an unbranded minimalist profile." },
+        { "h": "Artisanal Frayed Distressing", "p": "Intentional horizontal ladder rips and raw frayed cotton threads across the front crown and pre-curved visor edge." },
+        { "h": "Pre-Curved 7.5 cm Visor", "p": "Classic multi-row stitched curved brim (7.5 × 18 cm) engineered to frame the face effortlessly worn forwards or backwards." },
+        { "h": "Adjustable One Size Fit", "p": "Unisex dome-profile 14 cm crown with rear adjustable strap fitting 54–60 cm comfortably." }
+      ]
+    }
+  }
+  {% endif %}
+  </script>
+  {% endif %}
+</section>
+<script>
+(function(){
+  var section = document.getElementById('gx-pdp-video-split');
+  if (!section) return;
+  var video = section.querySelector('[data-gx-split-video]');
+  var sourceEl = section.querySelector('[data-gx-split-source]');
+  var posterImg = section.querySelector('[data-gx-split-poster]');
+  if (!video) return;
+
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  video.muted = true;
+  video.defaultMuted = true;
+  if (reducedMotion) {
+    video.removeAttribute('autoplay');
+    video.pause();
+  }
+
+  var isInView = true;
+  var tryPlay = function() {
+    if (reducedMotion) return;
+    var p = video.play();
+    if (p && typeof p.catch === 'function') p.catch(function(){});
+  };
+
+  if (!reducedMotion && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        isInView = entry.isIntersecting;
+        if (entry.isIntersecting) {
+          tryPlay();
+        } else if (!video.paused) {
+          video.pause();
+        }
+      });
+    }, { threshold: 0.15 });
+    io.observe(video);
+  } else if (!reducedMotion) {
+    tryPlay();
+  }
+
+  var variantsScript = section.querySelector('[data-gx-split-variants]');
+  if (!variantsScript) return;
+  var variantMap = null;
+  try { variantMap = JSON.parse(variantsScript.textContent); } catch (e) {}
+  if (!variantMap) return;
+
+  var resolveKey = function(raw) {
+    var c = (raw || '').toLowerCase();
+    if (c.indexOf('charcoal') !== -1 || c.indexOf('grey') !== -1 || c.indexOf('gray') !== -1) return 'grey';
+    if (c.indexOf('black') !== -1) return 'black';
+    if (c.indexOf('white') !== -1 || c.indexOf('cream') !== -1 || c.indexOf('beige') !== -1 || c.indexOf('sand') !== -1 || c.indexOf('off') !== -1) return 'light';
+    return null;
+  };
+
+  var applyColorway = function(rawColor) {
+    var key = resolveKey(rawColor);
+    if (!key || !variantMap[key] || section.dataset.activeColorway === key) return;
+    var data = variantMap[key];
+    section.dataset.activeColorway = key;
+    if (posterImg && data.poster) posterImg.src = data.poster;
+    if (data.video) {
+      video.style.transition = 'opacity 180ms ease';
+      video.style.opacity = '0';
+      video.pause();
+      if (data.poster) video.poster = data.poster;
+      if (sourceEl) sourceEl.src = data.video;
+      video.src = data.video;
+      var onReady = function() {
+        video.removeEventListener('loadeddata', onReady);
+        video.style.opacity = '1';
+        if (isInView) tryPlay();
+      };
+      video.addEventListener('loadeddata', onReady);
+      video.load();
+    }
+    if (Array.isArray(data.items)) {
+      data.items.forEach(function(item, idx) {
+        var hEl = section.querySelector('[data-gx-split-h="' + idx + '"]');
+        var pEl = section.querySelector('[data-gx-split-p="' + idx + '"]');
+        if (hEl && item.h) hEl.textContent = item.h;
+        if (pEl && item.p) pEl.textContent = item.p;
+      });
+    }
+  };
+
+  var swatches = document.querySelectorAll('#colorSwatches .swatch');
+  swatches.forEach(function(sw) {
+    sw.addEventListener('click', function() {
+      applyColorway(sw.dataset.colorValue || sw.dataset.color || sw.title || '');
+    });
+  });
+
+  // Sync on load in case active swatch differs from server fallback
+  var activeSwatch = document.querySelector('#colorSwatches .swatch.active');
+  if (activeSwatch) {
+    applyColorway(activeSwatch.dataset.colorValue || activeSwatch.dataset.color || activeSwatch.title || '');
+  }
+})();
+</script>
+{% endif %}

@@ -1,0 +1,64 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "grphx_aw27_about": {
+      "type": "grphx-aw27-about",
+      "blocks": {
+        "principle_1": {
+          "type": "principle_item",
+          "settings": {
+            "number_label": "01 /",
+            "title_line_1": "WEIGHT",
+            "title_line_2": "MATTERS.",
+            "description": "Substantial fabrics that give garments their shape, presence, and distinctive drape."
+          }
+        },
+        "principle_2": {
+          "type": "principle_item",
+          "settings": {
+            "number_label": "02 /",
+            "title_line_1": "DIFFERENT",
+            "title_line_2": "BY DESIGN.",
+            "description": "Oversized silhouettes and experimental proportions that resist the expected."
+          }
+        },
+        "principle_3": {
+          "type": "principle_item",
+          "settings": {
+            "number_label": "03 /",
+            "title_line_1": "DETAILS",
+            "title_line_2": "WITH PURPOSE.",
+            "description": "Considered construction, functional elements, and a closer look at the small things."
+          }
+        },
+        "principle_4": {
+          "type": "principle_item",
+          "settings": {
+            "number_label": "04 /",
+            "title_line_1": "STYLE",
+            "title_line_2": "WITHOUT RULES.",
+            "description": "Pieces sourced and curated into unexpected combinations. Wear them individually, or as a complete look."
+          }
+        }
+      },
+      "block_order": [
+        "principle_1",
+        "principle_2",
+        "principle_3",
+        "principle_4"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "grphx_aw27_about"
+  ]
+}

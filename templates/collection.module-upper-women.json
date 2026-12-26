@@ -1,0 +1,69 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "module-landing": {
+      "type": "grphx-module-landing",
+      "blocks": {
+        "module-1": {
+          "type": "module_tile",
+          "settings": {
+            "title": "Module-1",
+            "subtitle": "Oversized Tees",
+            "collection": "oversized-tees"
+          }
+        },
+        "module-2": {
+          "type": "module_tile",
+          "settings": {
+            "title": "Module-2",
+            "subtitle": "Regular Tees",
+            "collection": "regular-tees"
+          }
+        },
+        "module-active": {
+          "type": "module_tile",
+          "settings": {
+            "title": "Module-3",
+            "subtitle": "Activewear",
+            "collection": "activewear"
+          }
+        },
+        "module-4": {
+          "type": "module_tile",
+          "settings": {
+            "title": "Module-4",
+            "subtitle": "Winterwear"
+          }
+        }
+      },
+      "block_order": [
+        "module-1",
+        "module-2",
+        "module-active",
+        "module-4"
+      ],
+      "settings": {
+        "heading": "Module: Upper",
+        "show_banner": true,
+        "banner_media": "image",
+        "enable_video_autoplay": true,
+        "enable_video_loop": true,
+        "banner_height": 560,
+        "banner_height_mobile": 320,
+        "padding_top": 48,
+        "padding_bottom": 64
+      }
+    }
+  },
+  "order": [
+    "module-landing"
+  ]
+}

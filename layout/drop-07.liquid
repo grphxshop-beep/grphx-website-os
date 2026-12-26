@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>GRPHX Drop 07 — The Signature</title>
+    <meta name="description" content="Heavyweight cotton terry. Oversized. Numbered. Drop 07 / SS26. Founding price ₹799. Run of 200.">
+    <meta name="theme-color" content="#0B0B0B">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    {{ 'grphx-drop07.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body class="drop07">
+    {{ content_for_layout }}
+    <script src="{{ 'grphx-drop07.js' | asset_url }}" defer></script>
+  </body>
+</html>

@@ -1,0 +1,104 @@
+/* ==========================================================================
+   GRPHX — AW27 About Page Stylesheet (Not Made to Fit In)
+   Reproduces the exact approved design from GRPHX_AW27_Complete_Website_Partner_Preview
+   (pages.about).
+   ========================================================================== */
+
+/* Base Shopify Theme Chrome Suppression on AW27 About Page */
+html:has(.grphx-aw27-about-page) {
+  scroll-behavior: smooth;
+}
+
+body:has(.grphx-aw27-about-page) {
+  margin: 0 !important;
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+body:has(.grphx-aw27-about-page) #shopify-section-header,
+body:has(.grphx-aw27-about-page) #shopify-section-announcement-bar,
+body:has(.grphx-aw27-about-page) .shopify-section-group-header-group,
+body:has(.grphx-aw27-about-page) .shopify-section-group-footer-group,
+body:has(.grphx-aw27-about-page) .shopify-section-group-popup-group,
+body:has(.grphx-aw27-about-page) .multitasking-bar {
+  display: none !important;
+}
+
+body:has(.grphx-aw27-about-page) #MainContent {
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: none !important;
+}
+
+/* Exact Approved Reference CSS */
+:root{--paper:#f3f3f0;--ink:#151515;--line:#d5d5d0}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}button,a,input{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+.grphx-aw27-about-page header{height:72px;position:sticky;top:0;z-index:30;background:#f3f3f0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4.1%}
+.grphx-aw27-about-page .brand{position:absolute;left:50%;transform:translateX(-50%);font-weight:800;font-size:24px;letter-spacing:-1.6px;color:var(--ink);text-decoration:none}
+.grphx-aw27-about-page .header-left,.grphx-aw27-about-page .header-right{display:flex;align-items:center;gap:24px}
+.grphx-aw27-about-page .header-left button,.grphx-aw27-about-page .header-right button,.grphx-aw27-about-page .header-right a{border:0;background:transparent;padding:8px 0;font-size:11px;letter-spacing:.1em;color:var(--ink);text-decoration:none}
+.grphx-aw27-about-page .header-right button,.grphx-aw27-about-page .header-right a{display:flex;align-items:center;gap:7px}
+.grphx-aw27-about-page .icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5}
+.grphx-aw27-about-page .overlay{display:none;position:fixed;inset:0;background:#0007;z-index:39;opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
+.grphx-aw27-about-page .overlay.show,.grphx-aw27-about-page .overlay.open{display:block;opacity:1;visibility:visible}
+.grphx-aw27-about-page .sidebar{position:fixed;inset:0 auto 0 0;width:min(310px,85vw);background:#f7f7f4;color:var(--ink);z-index:40;transform:translateX(-105%);transition:transform .3s;padding:28px 29px;display:flex;flex-direction:column;overflow:auto}
+.grphx-aw27-about-page .sidebar.show,.grphx-aw27-about-page .sidebar.open{transform:none}
+.grphx-aw27-about-page .sidebar-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:46px}
+.grphx-aw27-about-page .sidebar-top b,.grphx-aw27-about-page .sidebar-logo{font-size:21px;font-weight:800;letter-spacing:-1px;color:var(--ink);text-decoration:none;margin:0 0 28px}
+.grphx-aw27-about-page .sidebar button,.grphx-aw27-about-page .sidebar .close{align-self:flex-start;border:0;background:transparent;font-size:24px;padding:4px 0 18px;line-height:1;color:var(--ink)}
+.grphx-aw27-about-page .sidebar nav,.grphx-aw27-about-page .sidebar .menu-list{display:grid;gap:16px}
+.grphx-aw27-about-page .sidebar nav a,.grphx-aw27-about-page .sidebar .menu-list a{font-size:12px;font-weight:700;letter-spacing:.075em;color:var(--ink);text-decoration:none;text-transform:uppercase}
+.grphx-aw27-about-page .sidebar nav a:hover,.grphx-aw27-about-page .sidebar .menu-list a:hover{text-decoration:underline;opacity:.6}
+.grphx-aw27-about-page .sidebar hr{border:0;border-top:1px solid var(--line);width:100%;margin:25px 0}
+.grphx-aw27-about-page .sidebar .rule{margin:6px 0;font-weight:700}
+.grphx-aw27-about-page .sidebar .currency{margin-top:auto;padding-top:22px;font-size:12px;font-weight:700}
+.grphx-aw27-about-page .eyebrow{font-size:10px;letter-spacing:.18em;font-weight:600;text-transform:uppercase}
+.grphx-aw27-about-page .intro{padding:85px 5% 65px;max-width:1480px;margin:auto}
+.grphx-aw27-about-page .intro .eyebrow{display:block;margin-bottom:24px}
+.grphx-aw27-about-page .intro h1{font-weight:500;letter-spacing:-.07em;line-height:.96;font-size:clamp(68px,12vw,188px);margin:0;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.grphx-aw27-about-page .intro .sub{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-top:34px}
+.grphx-aw27-about-page .intro .sub p{font-size:clamp(16px,2.1vw,25px);line-height:1.4;max-width:540px;margin:0}
+.grphx-aw27-about-page .intro .sub span{font-size:11px;letter-spacing:.1em}
+.grphx-aw27-about-page .hero{height:min(66vw,760px);min-height:370px;overflow:hidden;background:#353535}
+.grphx-aw27-about-page .hero img{width:100%;height:100%;object-fit:cover;object-position:center 42%;filter:grayscale(100%);display:block}
+.grphx-aw27-about-page .story{max-width:1420px;margin:auto;padding:130px 6%;display:grid;grid-template-columns:1fr 1.2fr;gap:12%}
+.grphx-aw27-about-page .story h2,.grphx-aw27-about-page .statement h2{font-size:clamp(35px,5vw,76px);letter-spacing:-.065em;font-weight:500;line-height:1.05;margin:20px 0 0;color:inherit;font-family:Arial,Helvetica,sans-serif}
+.grphx-aw27-about-page .copy{font-size:clamp(17px,1.65vw,23px);line-height:1.6;letter-spacing:-.018em}
+.grphx-aw27-about-page .copy p{margin:0 0 25px}
+.grphx-aw27-about-page .split{display:grid;grid-template-columns:1fr 1fr;min-height:700px;background:#1c1c1c;color:white}
+.grphx-aw27-about-page .split .photo{min-height:650px}
+.grphx-aw27-about-page .split .photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(100%);display:block}
+.grphx-aw27-about-page .split .text{padding:12% 11%;display:flex;flex-direction:column;justify-content:space-between}
+.grphx-aw27-about-page .split h2{font-weight:500;font-size:clamp(46px,6vw,100px);line-height:.98;letter-spacing:-.07em;margin:30px 0;color:white;font-family:Arial,Helvetica,sans-serif}
+.grphx-aw27-about-page .split p{max-width:510px;line-height:1.6;font-size:17px;color:#d1d1d1;margin:0 0 18px}
+.grphx-aw27-about-page .split p:last-child{margin-bottom:0}
+.grphx-aw27-about-page .principles{padding:115px 6% 130px;max-width:1480px;margin:auto}
+.grphx-aw27-about-page .principles .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:48px}
+.grphx-aw27-about-page .principles .head h2{font-size:clamp(34px,5vw,75px);font-weight:500;letter-spacing:-.06em;margin:0;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.grphx-aw27-about-page .principle-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.grphx-aw27-about-page .principle{border-top:1px solid #888;padding-top:18px}
+.grphx-aw27-about-page .principle .n{font-size:11px}
+.grphx-aw27-about-page .principle h3{font-size:clamp(20px,2.3vw,34px);letter-spacing:-.05em;font-weight:500;margin:38px 0 14px;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.grphx-aw27-about-page .principle p{font-size:14px;line-height:1.55;color:#555;max-width:245px;margin:0}
+.grphx-aw27-about-page .statement{padding:130px 6%;text-align:center;background:#e5e5e1}
+.grphx-aw27-about-page .statement h2{font-size:clamp(62px,10vw,155px);margin:18px auto 35px;max-width:1300px;color:var(--ink)}
+.grphx-aw27-about-page .statement p{font-size:17px;line-height:1.6;max-width:600px;margin:0 auto 35px}
+.grphx-aw27-about-page .cta{display:inline-flex;align-items:center;justify-content:space-between;gap:55px;padding:18px 22px;background:#171717;color:white;font-size:11px;letter-spacing:.12em;border:1px solid #171717;text-decoration:none;transition:background .2s,color .2s}
+.grphx-aw27-about-page .cta:hover{background:transparent;color:#171717}
+.grphx-aw27-about-page .closing-image{height:500px;background:#333}
+.grphx-aw27-about-page .closing-image img{width:100%;height:100%;object-fit:cover;object-position:center 30%;filter:grayscale(100%);display:block}
+.grphx-aw27-about-page footer{background:#111;color:#eee;padding:60px 6% 30px}
+.grphx-aw27-about-page footer .footgrid{display:flex;justify-content:space-between;gap:40px}
+.grphx-aw27-about-page footer strong{font-size:35px;letter-spacing:-.07em}
+.grphx-aw27-about-page footer a,.grphx-aw27-about-page footer p{font-size:11px;line-height:2;color:#bbb;text-decoration:none}
+.grphx-aw27-about-page footer a:hover{color:#fff;text-decoration:underline}
+.grphx-aw27-about-page footer .bottom{border-top:1px solid #444;margin-top:65px;padding-top:18px;display:flex;justify-content:space-between;color:#888;font-size:10px}
+.grphx-aw27-about-page .search-panel{display:none;position:fixed;z-index:35;top:72px;left:0;right:0;background:var(--paper);padding:24px 5%;border-bottom:1px solid var(--line)}
+.grphx-aw27-about-page .search-panel.show{display:flex;gap:14px}
+.grphx-aw27-about-page .search-panel form{display:flex;gap:14px;flex:1;margin:0}
+.grphx-aw27-about-page .search-panel input{border:0;border-bottom:1px solid #888;background:transparent;outline:0;padding:12px;font-size:16px;flex:1;color:var(--ink)}
+.grphx-aw27-about-page .search-panel button{border:0;background:transparent;color:var(--ink);font-size:11px;letter-spacing:.1em}
+.grphx-aw27-about-page .toast{position:fixed;bottom:22px;right:22px;background:#111;color:#fff;padding:15px 20px;font-size:12px;z-index:50;display:none}
+@media(max-width:800px){.grphx-aw27-about-page header{height:60px;padding:0 5%}.grphx-aw27-about-page .brand{font-size:21px}.grphx-aw27-about-page .header-left button{font-size:10px}.grphx-aw27-about-page .header-right{gap:14px}.grphx-aw27-about-page .header-right button span,.grphx-aw27-about-page .header-right a span{display:none}.grphx-aw27-about-page .intro{padding:70px 5% 48px}.grphx-aw27-about-page .intro .sub{align-items:start;flex-direction:column}.grphx-aw27-about-page .intro .sub p{max-width:390px}.grphx-aw27-about-page .hero{height:66vh;min-height:450px}.grphx-aw27-about-page .story{padding:85px 6%;grid-template-columns:1fr;gap:26px}.grphx-aw27-about-page .story h2{margin-top:15px}.grphx-aw27-about-page .split{grid-template-columns:1fr}.grphx-aw27-about-page .split .photo{min-height:540px;height:75vh}.grphx-aw27-about-page .split .text{min-height:480px;padding:65px 7%}.grphx-aw27-about-page .principles{padding:85px 6%}.grphx-aw27-about-page .principle-grid{grid-template-columns:repeat(2,1fr);gap:32px 18px}.grphx-aw27-about-page .principles .head{align-items:start;gap:15px;flex-direction:column}.grphx-aw27-about-page .principle h3{margin-top:22px}.grphx-aw27-about-page .statement{padding:95px 5%}.grphx-aw27-about-page .closing-image{height:400px}.grphx-aw27-about-page footer .footgrid{flex-wrap:wrap}.grphx-aw27-about-page .search-panel{top:60px}}
+@media(max-width:460px){.grphx-aw27-about-page .principle-grid{grid-template-columns:1fr}.grphx-aw27-about-page .intro h1{font-size:19vw}.grphx-aw27-about-page .hero{min-height:390px}.grphx-aw27-about-page .split .photo{min-height:440px}.grphx-aw27-about-page .closing-image{height:300px}.grphx-aw27-about-page footer .footgrid{flex-direction:column}.grphx-aw27-about-page .statement h2{font-size:15vw}}

@@ -1,0 +1,798 @@
+{% comment %}
+  GRPHX — THE BEGINNING | AW27 Collection Section
+  Reproduces the exact approved design from GRPHX_AW27_Complete_Website_Partner_Preview(1).html
+  (pages.collection) while connecting dynamically to Shopify collection & product data.
+{% endcomment %}
+
+{{ 'grphx-aw27-collection.css' | asset_url | stylesheet_tag }}
+
+{% assign limit_per_page = section.settings.products_per_page | default: 16 %}
+{% if collection.handle == 'the-reset' and limit_per_page < 48 %}
+  {% assign limit_per_page = 48 %}
+{% endif %}
+
+<div class="grphx-aw27-collection-page">
+  <header class="header">
+    <div class="left">
+      <button class="menu-label" id="menuBtn" type="button" aria-label="Open menu">MENU</button>
+    </div>
+    <a class="brand" href="{{ routes.root_url }}" aria-label="GRPHX home">{{ section.settings.brand_text | default: 'GRPHX' }}</a>
+    <div class="right">
+      <button class="iconbtn" id="searchBtn" type="button" aria-label="Search">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      </button>
+      <button class="iconbtn" id="bagBtn" type="button" aria-label="Shopping bag">
+        <svg viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+        <span class="bag-count" id="collBagCount">{% if cart.item_count > 0 %}({{ cart.item_count }}){% endif %}</span>
+      </button>
+    </div>
+  </header>
+
+  {% liquid
+    assign has_live_products = false
+    if collection != blank and collection.products_count > 0
+      assign has_live_products = true
+    endif
+    if has_live_products
+      assign initial_count = collection.products_count | at_most: limit_per_page
+    else
+      assign initial_count = 0
+    endif
+  %}
+
+  <div id="top">
+{% if collection.handle == "t-shirts" or collection.handle == "bottoms" %}<div style="display:block;padding:12px 16px;background:#f6f6f4;color:#171717;"><a href="/collections/the-reset" style="display:inline-flex;align-items:center;min-height:44px;color:#171717;font-size:11px;font-weight:600;letter-spacing:.08em;text-decoration:none;">&larr; BACK TO THE RESET</a></div>{% endif %}
+      {% if collection.handle == 'the-reset' %}
+        <style>
+          @media (max-width: 720px) {
+            .grphx-reset-collection-banner picture img { width: 100% !important; height: auto !important; max-height: none !important; aspect-ratio: 1200 / 720 !important; object-fit: contain !important; object-position: center !important; }
+            .grphx-reset-collection-banner .gx-reset-mobile-preview { display: none !important; }
+            .grphx-aw27-collection-page .intro { padding-top: 14px !important; padding-bottom: 10px !important; }
+          }
+          .gx-avail-btn {
+            background: transparent; border: 0; padding: 7px 0; cursor: pointer;
+            font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: .065em;
+            color: #777; white-space: nowrap;
+          }
+          .gx-avail-btn.active { color: #101010; text-decoration: underline; text-underline-offset: 5px; }
+          .grphx-aw27-collection-page .product .look.gx-look-ready { background: #101010; color: #fff; }
+          .gx-seg-head {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0 12px;
+            margin: 4px 0 6px;
+            border-bottom: 1px solid #171717;
+          }
+          .gx-seg-head--coming {
+            margin-top: 34px;
+            padding-top: 22px;
+            border-top: 1px solid #d2d2ce;
+          }
+          .gx-seg-title {
+            margin: 0;
+            font-size: clamp(18px, 3.6vw, 28px);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            line-height: 1.05;
+            color: #171717;
+            text-transform: uppercase;
+          }
+          .gx-seg-sub {
+            margin: 5px 0 0;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: .11em;
+            color: #666;
+            text-transform: uppercase;
+          }
+          .gx-seg-count {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .1em;
+            color: #171717;
+            white-space: nowrap;
+            text-transform: uppercase;
+          }
+          @media (max-width: 650px) {
+            .gx-seg-head { padding: 6px 0 10px; margin: 2px 0 4px; }
+            .gx-seg-head--coming { margin-top: 24px; padding-top: 18px; }
+            .gx-seg-sub { font-size: 9.5px; letter-spacing: .08em; }
+          }
+        </style>
+        <div class="grphx-reset-collection-banner" style="width:100%;margin:0;">
+          <picture style="display:block;">
+            <source media="(max-width: 720px)" srcset="{{ 'grphx-the-reset-mobile-banner.jpg' | asset_url }}" width="1200" height="720">
+          <img src="{{ 'grphx-the-reset-motion-blur-trio.png' | asset_url }}" alt="GRPHX — The Reset campaign" width="1671" height="941" loading="eager" fetchpriority="high" style="display:block;width:100%;height:auto;">
+          </picture>
+          <div class="gx-reset-mobile-preview">IN STOCK NOW · CHAPTER 001 DROPS 01.01</div>
+        </div>
+      {% endif %}
+      {% if collection.handle == 'bottoms' %}
+        <div id="gx-bottoms-hero" style="display:block;width:100%;margin:0;">
+          <img src="{{ 'grphx-bottoms-motion-final.png' | asset_url }}" alt="GRPHX Motion Studies campaign preview" width="1672" height="941" style="display:block;width:100%;height:auto;">
+          <div style="padding:12px 16px;font-size:10px;letter-spacing:.12em;">MOTION STUDIES / CAMPAIGN PREVIEW</div>
+        </div>
+      {% endif %}
+      {% if collection.handle == 't-shirts' %}
+        <div id="gx-topwear-hero" style="display:block;width:100%;margin:0;">
+          <img src="{{ 'grphx-topwear-underground-approved-20261129.jpg' | asset_url }}" alt="GRPHX Underground Collective T-shirts campaign" width="3840" height="2160" loading="eager" fetchpriority="high" style="display:block;width:100%;height:auto;">
+        </div>
+      {% endif %}
+      <section class="intro">
+        <div class="eyebrow">{{ section.settings.eyebrow | default: 'GRPHX / THE RESET' }}</div>
+        <div class="intro-line">
+          <div>
+            {% if collection.handle == "t-shirts" %}
+              <h1>T-SHIRTS</h1>
+            {% elsif section.settings.use_collection_title and collection != blank and collection.title != blank %}
+              <h1>{{ collection.title | upcase }}</h1>
+            {% else %}
+              <h1>{{ section.settings.heading_line_1 | default: 'THE' }}{% unless section.settings.heading_line_2 == blank %}<br>{{ section.settings.heading_line_2 }}{% endunless %}</h1>
+            {% endif %}
+            <div class="sub">
+              {% if section.settings.use_collection_description and collection != blank and collection.description != blank %}
+                {{ collection.description | strip_html }}
+              {% else %}
+                {{ section.settings.subheading | default: 'CHAPTER 001' }}
+              {% endif %}
+            </div>
+          </div>
+          <div class="count" id="count" data-unit="{{ section.settings.count_unit | default: 'LOOKS' }}">
+            {{ initial_count | prepend: '0' | slice: -2, 2 }} {{ section.settings.count_unit | default: 'LOOKS' }}
+          </div>
+        </div>
+      </section>
+
+      <div class="controls">
+        <div class="filters" id="filters">
+          <a href="/collections/the-reset" data-gx-avail="all" {% if collection.handle == 'the-reset' %}class="active" aria-current="page"{% endif %} style="color:{% if collection.handle == 'the-reset' %}#101010{% else %}#777{% endif %};font-size:11px;font-weight:700;letter-spacing:.065em;white-space:nowrap;padding:7px 0;{% if collection.handle == 'the-reset' %}text-decoration:underline;text-underline-offset:5px;{% endif %}">ALL PIECES</a>
+          {% if collection.handle == 'the-reset' %}
+            <button type="button" class="gx-avail-btn" data-gx-avail="ready">IN STOCK</button>
+            <button type="button" class="gx-avail-btn" data-gx-avail="preorder">COMING SOON</button>
+          {% endif %}
+          <a href="/collections/t-shirts" {% if collection.handle == 't-shirts' %}class="active" aria-current="page"{% endif %} style="color:{% if collection.handle == 't-shirts' %}#101010{% else %}#777{% endif %};font-size:11px;font-weight:700;letter-spacing:.065em;white-space:nowrap;padding:7px 0;{% if collection.handle == 't-shirts' %}text-decoration:underline;text-underline-offset:5px;{% endif %}">TOPS &amp; TEES</a>
+          <a href="/collections/bottoms" {% if collection.handle == 'bottoms' %}class="active" aria-current="page"{% endif %} style="color:{% if collection.handle == 'bottoms' %}#101010{% else %}#777{% endif %};font-size:11px;font-weight:700;letter-spacing:.065em;white-space:nowrap;padding:7px 0;{% if collection.handle == 'bottoms' %}text-decoration:underline;text-underline-offset:5px;{% endif %}">BOTTOMS</a>
+          {% comment %}<a href="/collections/build-your-fit" style="color:#171717;font-weight:700;white-space:nowrap;padding:7px 0;">BUILD YOUR FIT</a>{% endcomment %}
+          <a href="/pages/human-hardware" style="color:#171717;font-weight:700;white-space:nowrap;padding:7px 0;">HUMAN HARDWARE</a>
+        </div>
+
+        <div class="grid-toggle">
+          {% if section.settings.enable_sorting and has_live_products %}
+            {% assign current_sort = collection.sort_by | default: collection.default_sort_by %}
+            <div class="aw27-sort-wrap">
+              <label for="aw27SortSelect" class="visually-hidden">Sort by</label>
+              <select id="aw27SortSelect" class="aw27-sort-select" aria-label="Sort collection">
+                {% for option in collection.sort_options %}
+                  <option value="{{ option.value | escape }}" {% if option.value == current_sort %}selected="selected"{% endif %}>
+                    {{ option.name | upcase }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endif %}
+          <span>VIEW</span>
+          <button id="four" type="button" class="active" aria-label="Four column grid">▦</button>
+          <button id="two" type="button" aria-label="Two column grid">▥</button>
+        </div>
+      </div>
+
+      {% if has_live_products %}
+        {% paginate collection.products by limit_per_page %}
+          {% liquid
+            assign gx_ready_count = 0
+            assign gx_coming_count = 0
+            if collection.handle == 'the-reset'
+              for p_cnt in collection.products
+                if p_cnt.tags contains 'pre-order' or p_cnt.tags contains 'coming-soon'
+                  assign gx_coming_count = gx_coming_count | plus: 1
+                else
+                  assign gx_ready_count = gx_ready_count | plus: 1
+                endif
+              endfor
+              assign gx_passes = 'ready,preorder' | split: ','
+            else
+              assign gx_passes = 'all' | split: ','
+            endif
+          %}
+          <section class="catalog" id="catalog" aria-label="Collection products">
+            {% for gx_pass in gx_passes %}
+            {% if gx_pass == 'ready' and gx_ready_count > 0 %}
+              <div class="gx-seg-head" data-gx-seg="ready">
+                <div>
+                  <h2 class="gx-seg-title">IN STOCK</h2>
+                  <p class="gx-seg-sub">AVAILABLE NOW &nbsp;·&nbsp; COD AVAILABLE &nbsp;·&nbsp; FREE SHIPPING</p>
+                </div>
+                <span class="gx-seg-count">{{ gx_ready_count | prepend: '0' | slice: -2, 2 }} PIECES</span>
+              </div>
+            {% elsif gx_pass == 'preorder' and gx_coming_count > 0 %}
+              <div class="gx-seg-head gx-seg-head--coming" data-gx-seg="preorder">
+                <div>
+                  <h2 class="gx-seg-title">COMING SOON</h2>
+                  <p class="gx-seg-sub">DROPS 01.01.2027 &nbsp;·&nbsp; TAP ANY PIECE FOR EARLY ACCESS WAITLIST</p>
+                </div>
+                <span class="gx-seg-count">{{ gx_coming_count | prepend: '0' | slice: -2, 2 }} PIECES</span>
+              </div>
+            {% endif %}
+            {% for product in collection.products %}
+            {% liquid
+              assign gx_is_coming = false
+              if product.tags contains 'pre-order' or product.tags contains 'coming-soon'
+                assign gx_is_coming = true
+              endif
+            %}
+            {% if gx_pass == 'ready' and gx_is_coming %}{% continue %}{% endif %}
+            {% if gx_pass == 'preorder' and gx_is_coming == false %}{% continue %}{% endif %}
+            {% liquid
+              assign idx_num = forloop.index | plus: paginate.current_offset
+              assign idx_str = idx_num | prepend: '0' | slice: -2, 2
+
+              assign prod_type_up = product.type | upcase
+              assign prod_title_up = product.title | upcase
+              assign prod_tags_up = product.tags | join: ' ' | upcase
+              assign combined_meta = prod_type_up | append: ' ' | append: prod_title_up | append: ' ' | append: prod_tags_up
+
+              assign derived_cat = 'LOOKS'
+              if combined_meta contains 'HOODIE'
+                assign derived_cat = 'HOODIES'
+              elsif combined_meta contains 'SWEATSHIRT' or combined_meta contains 'CREWNECK'
+                assign derived_cat = 'SWEATSHIRTS'
+              elsif combined_meta contains 'TEE' or combined_meta contains 'T-SHIRT' or combined_meta contains 'TSHIRT'
+                assign derived_cat = 'T-SHIRTS'
+              elsif combined_meta contains 'TRACKPANT' or combined_meta contains 'TROUSER' or combined_meta contains 'CARGO' or combined_meta contains 'BOTTOM' or combined_meta contains 'PANT'
+                assign derived_cat = 'BOTTOMS'
+              elsif combined_meta contains 'VEST'
+                assign derived_cat = 'VESTS'
+              elsif combined_meta contains 'CAP' or combined_meta contains 'HAT' or combined_meta contains 'HEADWEAR'
+                assign derived_cat = 'HEADWEAR'
+              endif
+
+              assign prod_detail = product.metafields.custom.subtitle | default: product.type
+              if prod_detail == blank
+                assign prod_detail = derived_cat
+              endif
+
+              assign fallback_idx = forloop.index0 | modulo: 8 | plus: 1
+              assign fallback_asset = 'grphx-aw27-collection-0' | append: fallback_idx | append: '.webp'
+              assign show_look01_gif = false
+              assign show_look02_gif = false
+              if product.handle == 'black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+                assign show_look01_gif = true
+                assign prod_detail = '330 GSM / RELAXED WIDE LEG'
+              elsif product.handle == 'white-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+                assign show_look02_gif = true
+                assign prod_detail = '330 GSM / RELAXED WIDE LEG'
+              endif
+              if show_look02_gif
+                assign derived_cat = 'BOTTOMS'
+                assign card_img_src = 'grphx-look02-collection-3x4.png' | asset_url
+              elsif show_look01_gif
+                assign derived_cat = 'BOTTOMS'
+                assign card_img_src = 'grphx-look01-collection-3x4.png' | asset_url
+              elsif product.handle == 'minimal-black-relaxed-fit-track-pants'
+                assign card_img_src = 'grphx-look03-collection-editorial.png' | asset_url
+              elsif product.handle == 'the-signature-heavyweight-terry-tee-black' and collection.handle == 'the-reset' or product.handle == 'the-signature-heavyweight-terry-tee-black' and collection.handle == 't-shirts'
+                assign card_img_src = 'https://cdn.shopify.com/s/files/1/0671/8360/7867/files/grphx-black-tee-reset-3x4.png?v=1795920807'
+elsif product.handle == 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white' and collection.handle == 'the-reset' or product.handle == 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white' and collection.handle == 't-shirts' or product.handle == 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white' and collection.handle == 'oversized-tees'
+                assign card_img_src = 'https://cdn.shopify.com/s/files/1/0671/8360/7867/files/0d0da49fc737_contemplative_editorial_portrait_in_cream_and_denim_3.png?v=1796215551'
+              elsif product.handle == 'double-strap-crop-top'
+                assign card_img_src = 'grphx-tank-grey-display-3x4.jpg' | asset_url
+              elsif product.handle == 'balloon-cargo-trackpant'
+                assign card_img_src = 'grphx-cargo-grey-display-3x4.jpg' | asset_url
+              elsif product.handle == '4-pocket-utility-shirt'
+                assign card_img_src = 'grphx-utility-white-display-3x4.jpg' | asset_url
+              elsif product.handle == 'sculptural-barrel-jeans-washed-black'
+                assign card_img_src = 'grphx-barrel-jeans-display-3x4.jpg' | asset_url
+              elsif product.handle == 'double-waist-stripe-cutout-jeans-ice-blue'
+                assign card_img_src = 'grphx-stripe-jeans-display-3x4.jpg' | asset_url
+              elsif product.handle == 'mock-neck-half-zip-top'
+                assign card_img_src = 'grphx-mockzip-charcoal-display-3x4.jpg' | asset_url
+              elsif product.handle == 'cropped-bomber-shrug-black'
+                assign card_img_src = 'grphx-bomber-shrug-display-3x4.jpg' | asset_url
+              elsif product.handle == 'front-zip-racerback-sports-bra'
+                assign card_img_src = 'grphx-zipbra-black-display-3x4.jpg' | asset_url
+              elsif product.handle == 'asymmetric-zip-tank-black'
+                assign card_img_src = 'grphx-diagzip-tank-display-3x4.jpg' | asset_url
+              elsif product.handle == 'distressed-cotton-cap'
+                assign card_img_src = 'grphx-distressed-cap-black-display-3x4.jpg' | asset_url
+              elsif product.metafields.custom.display_image.value != blank
+                assign card_img_src = product.metafields.custom.display_image.value | image_url: width: 900
+              elsif product.featured_image != blank
+                assign card_img_src = product.featured_image | image_url: width: 900
+              else
+                assign card_img_src = fallback_asset | asset_url
+              endif
+
+              assign formatted_price = product.price | money
+            %}
+            <article
+              class="product"
+              data-index="{{ idx_str }}"
+              data-title="{{ product.title | upcase | escape }}"
+              data-cat="{{ derived_cat | escape }}"
+              data-detail="{{ prod_detail | upcase | escape }}"
+              data-img="{{ card_img_src }}"
+              data-url="{{ product.url }}"
+              data-price="{{ formatted_price | strip_html | escape }}"
+              data-available="{{ product.available }}"
+              data-availability="{% if product.tags contains 'pre-order' or product.tags contains 'coming-soon' %}preorder{% else %}ready{% endif %}"
+              data-description="{{ product.description | strip_html | truncate: 220 | escape }}"
+            >
+              <a class="photo" href="{{ product.url }}" aria-label="View {{ product.title | escape }}">
+                {% if show_look02_gif %}
+                  <img loading="eager" src="{{ card_img_src }}" width="1070" height="1427" alt="{{ product.title | escape }} — editorial view">
+                {% elsif show_look01_gif %}
+                  <img loading="eager" src="{{ card_img_src }}" width="1052" height="1402" alt="{{ product.title | escape }} — editorial view">
+                {% elsif product.handle == 'minimal-black-relaxed-fit-track-pants' %}
+                  <img loading="eager" src="{{ card_img_src }}" width="840" height="1120" alt="{{ product.title | escape }} — editorial view">
+                {% elsif product.handle == 'the-signature-heavyweight-terry-tee-black' and collection.handle == 'the-reset' or product.handle == 'the-signature-heavyweight-terry-tee-black' and collection.handle == 't-shirts' %}
+                  <img loading="lazy" src="{{ card_img_src }}" width="1052" height="1402" alt="{{ product.title | escape }} — editorial view">
+{% elsif product.handle == 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white' and collection.handle == 'the-reset' or product.handle == 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white' and collection.handle == 't-shirts' or product.handle == 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white' and collection.handle == 'oversized-tees' %}
+                  <img loading="lazy" src="{{ card_img_src }}" width="1025" height="1366" alt="{{ product.title | escape }} — editorial view">
+                {% elsif product.handle == 'double-strap-crop-top' or product.handle == 'balloon-cargo-trackpant' or product.handle == '4-pocket-utility-shirt' or product.handle == 'sculptural-barrel-jeans-washed-black' or product.handle == 'double-waist-stripe-cutout-jeans-ice-blue' or product.handle == 'mock-neck-half-zip-top' or product.handle == 'cropped-bomber-shrug-black' or product.handle == 'front-zip-racerback-sports-bra' or product.handle == 'asymmetric-zip-tank-black' or product.handle == 'distressed-cotton-cap' %}
+                  <img loading="lazy" src="{{ card_img_src }}" width="900" height="1200" alt="{{ product.title | escape }} — editorial view">
+                {% elsif product.metafields.custom.display_image.value != blank %}
+                  <img loading="lazy" src="{{ card_img_src }}" width="795" height="1060" alt="{{ product.title | escape }} — editorial view">
+                {% elsif product.featured_image != blank %}
+                  <img
+                    loading="{% if forloop.index <= 4 %}eager{% else %}lazy{% endif %}"
+                    src="{{ product.featured_image | image_url: width: 900 }}"
+                    srcset="
+                      {{ product.featured_image | image_url: width: 450 }} 450w,
+                      {{ product.featured_image | image_url: width: 700 }} 700w,
+                      {{ product.featured_image | image_url: width: 900 }} 900w
+                    "
+                    sizes="(max-width: 650px) 46vw, (max-width: 950px) 30vw, 22vw"
+                    width="{{ product.featured_image.width | default: 750 }}"
+                    height="{{ product.featured_image.height | default: 1000 }}"
+                    alt="{{ product.featured_image.alt | default: product.title | escape }}"
+                  >
+                {% else %}
+                  <img
+                    loading="lazy"
+                    src="{{ card_img_src }}"
+                    width="750"
+                    height="1000"
+                    alt="Model wearing {{ product.title | escape }}"
+                  >
+                {% endif %}
+                {% if product.tags contains "coming-soon" %}
+                  <span class="look">COMING SOON</span>
+                {% elsif product.tags contains "pre-order" %}
+                  <span class="look">DROPS 01.01</span>
+                {% elsif product.available == false %}
+                  <span class="look">SOLD OUT</span>
+                {% endif %}
+                <span class="view">VIEW LOOK &#8599;&#xFE0E;</span>
+              </a>
+              <div class="info">
+                <div>
+                  <h2><a href="{{ product.url }}">{{ product.title | upcase }}</a></h2>
+                  <p>{{ prod_detail | upcase }}</p>
+{% for colour_option in product.options_with_values %}
+{% assign colour_name = colour_option.name | downcase %}
+{% if colour_name == "color" or colour_name == "colour" %}
+{% if colour_option.values.size > 1 %}
+<div style="display:flex;align-items:center;gap:6px;margin-top:8px" aria-label="Available colours">
+{% for colour_value in colour_option.values %}
+{% assign colour_label = colour_value.name | default: colour_value %}
+{% assign colour_key = colour_label | downcase | handle %}
+{% assign swatch_colour = colour_key %}
+{% if colour_key == "off-white" %}{% assign swatch_colour = "#eeeae0" %}{% endif %}
+{% if colour_key == "grey" or colour_key == "heather-grey" %}{% assign swatch_colour = "#9d9fa3" %}{% endif %}
+{% if colour_key == "charcoal-grey" or colour_key == "charcoal" %}{% assign swatch_colour = "#4a4d50" %}{% endif %}
+{% if colour_key == "beige" %}{% assign swatch_colour = "#d6cbb8" %}{% endif %}
+{% if product.handle == 'double-strap-crop-top' or product.handle == 'balloon-cargo-trackpant' or product.handle == '4-pocket-utility-shirt' or product.handle == 'mock-neck-half-zip-top' or product.handle == 'front-zip-racerback-sports-bra' or product.handle == 'distressed-cotton-cap' or product.handle == 'black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit' %}
+  {% capture custom_preview_src %}{% if product.handle == 'double-strap-crop-top' %}{% if colour_key == 'black' %}{{ 'grphx-tank-black-display-3x4.jpg' | asset_url }}{% else %}{{ 'grphx-tank-grey-display-3x4.jpg' | asset_url }}{% endif %}{% elsif product.handle == '4-pocket-utility-shirt' %}{% if colour_key == 'black' %}{{ 'grphx-utility-black-display-3x4.jpg' | asset_url }}{% else %}{{ 'grphx-utility-white-display-3x4.jpg' | asset_url }}{% endif %}{% elsif product.handle == 'mock-neck-half-zip-top' %}{% if colour_key == 'beige' %}{{ 'grphx-mockzip-beige-display-3x4.jpg' | asset_url }}{% else %}{{ 'grphx-mockzip-charcoal-display-3x4.jpg' | asset_url }}{% endif %}{% elsif product.handle == 'front-zip-racerback-sports-bra' %}{% if colour_key == 'white' %}{{ 'grphx-zipbra-white-display-3x4.jpg' | asset_url }}{% else %}{{ 'grphx-zipbra-black-display-3x4.jpg' | asset_url }}{% endif %}{% elsif product.handle == 'distressed-cotton-cap' %}{% if colour_key == 'white' or colour_key == 'cream' or colour_key == 'off-white' %}{{ 'grphx-distressed-cap-display-3x4.jpg' | asset_url }}{% else %}{{ 'grphx-distressed-cap-black-display-3x4.jpg' | asset_url }}{% endif %}{% elsif product.handle == 'black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit' %}{% if colour_key == 'off-white' or colour_key == 'white' or colour_key == 'cream' %}{{ 'grphx-look02-collection-3x4.png' | asset_url }}{% else %}{{ 'grphx-look01-collection-3x4.png' | asset_url }}{% endif %}{% else %}{% if colour_key == 'black' %}{{ 'grphx-cargo-black-display-3x4.jpg' | asset_url }}{% else %}{{ 'grphx-cargo-grey-display-3x4.jpg' | asset_url }}{% endif %}{% endif %}{% endcapture %}
+  <button type="button" aria-label="{{ colour_label | escape }}" title="{{ colour_label | escape }}" data-preview="{{ custom_preview_src | strip | escape }}" data-target="{{ product.url }}?color={{ colour_key | escape }}" style="width:24px;height:24px;border-radius:50%;border:1px solid #aaa;background:{{ swatch_colour | escape }};cursor:pointer" onclick="event.stopPropagation();var c=this.closest(&quot;article&quot;)||this.closest(&quot;[data-url]&quot;);if(c){var im=c.querySelector(&quot;.photo img&quot;);if(im){im.removeAttribute(&quot;srcset&quot;);im.src=this.dataset.preview}c.dataset.img=this.dataset.preview;c.dataset.url=this.dataset.target;c.querySelectorAll(&quot;a&quot;).forEach(a=>a.href=this.dataset.target)}"></button>
+{% elsif product.id == 8164411211835 or product.id == 7831703912507 or product.id == 7609282265147 %}{% assign preview_variant = product.variants | where: "option2", colour_label | first %}{% if preview_variant == blank %}{% assign preview_variant = product.variants | where: "option1", colour_label | first %}{% endif %}{% capture preview_src %}{% if product.id == 8164411211835 and colour_key == "grey" %}{{ 'grphx-crop-grey-display-3x4.jpg' | asset_url }}{% elsif product.id == 7831703912507 and colour_key == "black" or product.id == 7609282265147 and colour_key == "white" %}{{ card_img_src }}{% else %}{% render "grphx-display-image", product: product, variant: preview_variant %}{% endif %}{% endcapture %}<button type="button" aria-label="{{ colour_label | escape }}" title="{{ colour_label | escape }}" data-preview="{{ preview_src | strip | escape }}" data-target="{{ product.url }}?variant={{ preview_variant.id }}{% if product.id == 8164411211835 and colour_key == 'grey' %}&color=grey{% endif %}" style="width:24px;height:24px;border-radius:50%;border:1px solid #aaa;background:{{ swatch_colour | escape }};cursor:pointer" onclick="event.stopPropagation();var c=this.closest(&quot;article&quot;)||this.closest(&quot;[data-url]&quot;);if(c){var im=c.querySelector(&quot;.photo img&quot;);if(im){im.removeAttribute(&quot;srcset&quot;);im.src=this.dataset.preview}c.dataset.img=this.dataset.preview;c.dataset.url=this.dataset.target;c.querySelectorAll(&quot;a&quot;).forEach(a=>a.href=this.dataset.target)}"></button>{% else %}
+<span title="{{ colour_label | escape }}" aria-label="{{ colour_label | escape }}" style="display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #aaa;background:{{ swatch_colour | escape }}"></span>{% endif %}
+{% endfor %}
+{% assign coll_colour_count = colour_option.values.size %}
+{% if product.id == 8164411211835 %}
+  {% assign has_grey_opt = false %}
+  {% for cv in colour_option.values %}{% assign cvl = cv.name | default: cv | downcase %}{% if cvl contains 'grey' or cvl contains 'gray' %}{% assign has_grey_opt = true %}{% endif %}{% endfor %}
+  {% unless has_grey_opt %}
+    {% assign coll_colour_count = coll_colour_count | plus: 1 %}
+    <button type="button" aria-label="Heather Grey" title="Heather Grey" data-preview="{{ 'grphx-crop-grey-display-3x4.jpg' | asset_url }}" data-target="{{ product.url }}?color=grey" style="width:24px;height:24px;border-radius:50%;border:1px solid #aaa;background:#9d9fa3;cursor:pointer" onclick="event.stopPropagation();var c=this.closest(&quot;article&quot;)||this.closest(&quot;[data-url]&quot;);if(c){var im=c.querySelector(&quot;.photo img&quot;);if(im){im.removeAttribute(&quot;srcset&quot;);im.src=this.dataset.preview}c.dataset.img=this.dataset.preview;c.dataset.url=this.dataset.target;c.querySelectorAll(&quot;a&quot;).forEach(a=>a.href=this.dataset.target)}"></button>
+  {% endunless %}
+{% endif %}
+<span style="font-size:10px;color:#666">{{ coll_colour_count }} COLOURS</span></div>
+{% endif %}{% endif %}{% endfor %}
+                </div>
+                <span class="price">
+                  {% if product.tags contains "coming-soon" %}COMING SOON{% elsif product.available == false %}
+                    <span class="sold-out">SOLD OUT</span>
+                  {% else %}
+                    {% if product.compare_at_price > product.price %}
+                      <s>{{ product.compare_at_price | money }}</s>
+                    {% endif %}
+                    {{ product.price | money }}
+                  {% endif %}
+                </span>
+              </div>
+            </article>
+          {% endfor %}
+          {% endfor %}
+            <p id="catalogEmpty" style="display:none;grid-column:1/-1;margin:0;font-size:12px;color:#666;">No matching looks.</p>
+          </section>
+          {% if collection.handle == 'the-reset' %}
+            <script>
+              (function(){
+                var bar = document.getElementById('filters');
+                var grid = document.getElementById('catalog');
+                if (!bar || !grid) return;
+                var btns = bar.querySelectorAll('[data-gx-avail]');
+                var cards = Array.prototype.slice.call(grid.querySelectorAll('article.product'));
+                var segHeads = Array.prototype.slice.call(grid.querySelectorAll('[data-gx-seg]'));
+                var countEl = document.getElementById('count');
+                var emptyEl = document.getElementById('catalogEmpty');
+                function applyMode(mode) {
+                  var shown = 0;
+                  cards.forEach(function(c) {
+                    var ok = (mode === 'all') || (c.dataset.availability === mode);
+                    c.style.display = ok ? '' : 'none';
+                    if (ok) shown++;
+                  });
+                  segHeads.forEach(function(h) {
+                    var seg = h.dataset.gxSeg;
+                    var ok = (mode === 'all') || (seg === mode);
+                    h.style.display = ok ? '' : 'none';
+                    if (seg === 'preorder') {
+                      h.classList.toggle('gx-seg-head--coming', mode === 'all');
+                    }
+                  });
+                  if (countEl) {
+                    var unit = countEl.dataset.unit || 'LOOKS';
+                    countEl.textContent = (shown < 10 ? '0' : '') + shown + ' ' + unit;
+                  }
+                  if (emptyEl) emptyEl.style.display = shown ? 'none' : 'block';
+                  btns.forEach(function(b) {
+                    var active = b.dataset.gxAvail === mode;
+                    b.classList.toggle('active', active);
+                    if (b.tagName === 'A') {
+                      b.style.color = active ? '#101010' : '#777';
+                      b.style.textDecoration = active ? 'underline' : 'none';
+                    }
+                  });
+                }
+                btns.forEach(function(b) {
+                  b.addEventListener('click', function(e) {
+                    var mode = b.dataset.gxAvail;
+                    if (!mode) return;
+                    e.preventDefault();
+                    applyMode(mode);
+                  });
+                });
+                try {
+                  var qAvail = new URLSearchParams(window.location.search).get('avail');
+                  if (qAvail === 'ready' || qAvail === 'preorder') applyMode(qAvail);
+                } catch (e) {}
+              })();
+            </script>
+          {% endif %}
+
+          {% if paginate.pages > 1 %}
+            <nav class="aw27-pagination" role="navigation" aria-label="Pagination">
+              {{ paginate | default_pagination }}
+            </nav>
+          {% endif %}
+        {% endpaginate %}
+      {% else %}
+        <section class="catalog" id="catalog" aria-label="Collection products">
+          <p id="catalogEmpty" style="grid-column:1/-1;margin:0;font-size:12px;color:#666;">Coming soon.</p>
+        </section>
+      {% endif %}
+
+      {% if collection.handle == 'the-reset' %}
+        <section aria-label="Details of Defiance campaign preview" style="margin:clamp(32px,6vw,88px) 0 0;background:#111;color:#fff;width:100%;">
+          <img src="{{ 'grphx-details-of-defiance-preview.png' | asset_url }}" alt="GRPHX concept editorial featuring masked models and statement silver jewellery" width="1536" height="1024" loading="lazy" style="display:block;width:100%;height:auto;">
+          <div style="padding:clamp(22px,4vw,56px);text-align:left;">
+            <p style="margin:0 0 12px;font-size:10px;letter-spacing:.16em;color:#bcbcbc;">CAMPAIGN CONCEPT / JANUARY 2027</p>
+            <h2 style="margin:0;font-size:clamp(26px,5vw,64px);font-weight:700;letter-spacing:-.045em;line-height:1.05;color:#fff;">DETAILS OF DEFIANCE.</h2>
+            <p style="margin:14px 0 0;font-size:12px;color:#d0d0d0;">Clothing. Hardware. Individuality.</p>
+            <p style="margin:12px 0 0;font-size:10px;color:#bcbcbc;">COMING SOON / EDITORIAL STYLING</p>
+          </div>
+        </section>
+      {% endif %}
+      {% if collection.handle == 'bottoms' %}
+        <section id="gx-bottoms-editorial" aria-label="Womenswear editorial preview" style="margin:clamp(32px,6vw,88px) 0;background:#e6dfc6;color:#171717;display:flex;flex-wrap:wrap;align-items:center;">
+          <div style="flex:1 1 360px;min-width:0;"><img src="{{ 'grphx-womens-motion-editorial.png' | asset_url }}" alt="Short-haired model in motion, GRPHX womenswear editorial concept" loading="lazy" style="display:block;width:100%;height:auto;"></div>
+          <div style="flex:1 1 320px;box-sizing:border-box;padding:clamp(24px,5vw,72px);">
+            <p style="margin:0 0 14px;font-size:10px;letter-spacing:.16em;">GRPHX / WOMENSWEAR PREVIEW</p>
+            <h2 style="margin:0;font-size:clamp(30px,5vw,64px);line-height:1.05;letter-spacing:-.045em;color:#171717;">FORM WITHOUT RESTRICTION.</h2>
+            <p style="margin:18px 0 24px;font-size:11px;letter-spacing:.1em;">CAMPAIGN CONCEPT / COMING SOON</p>
+            <a href="/collections/the-reset#grphx-early-access" style="display:inline-block;border:1px solid #171717;padding:14px 20px;color:#171717;text-decoration:none;font-size:11px;letter-spacing:.1em;">JOIN EARLY ACCESS</a>
+          </div>
+        </section>
+      {% endif %}
+      {% if collection.handle == 'the-reset' %}
+        <section id="grphx-early-access" aria-labelledby="gx-early-heading" style="background:#111;color:#fff;padding:clamp(24px,5vw,64px);margin:1px 0 40px;">
+          <div style="max-width:620px;margin:0 auto;">
+            <p style="font-size:10px;letter-spacing:.16em;color:#bcbcbc;margin:0 0 12px;">GRPHX / WHAT'S NEXT</p>
+            <h2 id="gx-early-heading" style="font-size:clamp(30px,5vw,56px);line-height:1.05;letter-spacing:-.045em;margin:0 0 16px;color:#fff;">EARLY ACCESS.</h2>
+            <p style="font-size:14px;color:#ddd;line-height:1.6;margin:0 0 24px;">Be first to hear about upcoming drops, womenswear and experimental accessories. Free registration. No payment or purchase required.</p>
+            {% form 'customer', id: 'gx-early-access-form' %}
+              {% if form.posted_successfully? %}
+                <p role="status" style="padding:16px;border:1px solid #888;color:#fff;">Thank you for signing up. Check your inbox in case confirmation is required.</p>
+              {% else %}
+                {% if form.errors %}<div role="alert" style="color:#fff;margin-bottom:14px;">{{ form.errors | default_errors }}</div>{% endif %}
+                <div style="display:grid;gap:14px;">
+                  <label for="gx-early-name" style="font-size:11px;color:#ddd;">FIRST NAME (OPTIONAL)</label>
+                  <input id="gx-early-name" name="contact[first_name]" type="text" autocomplete="given-name" style="width:100%;box-sizing:border-box;padding:14px;border:1px solid #777;background:#191919;color:#fff;font-size:16px;" placeholder="First name">
+                  <label for="gx-early-email" style="font-size:11px;color:#ddd;">EMAIL ADDRESS</label>
+                  <input id="gx-early-email" name="contact[email]" type="email" autocomplete="email" required style="width:100%;box-sizing:border-box;padding:14px;border:1px solid #777;background:#191919;color:#fff;font-size:16px;" placeholder="Your email address">
+                  <label for="gx-early-interest" style="font-size:11px;color:#ddd;">INTERESTED IN</label>
+                  <select id="gx-early-interest" name="contact[tags]" required style="width:100%;box-sizing:border-box;padding:14px;border:1px solid #777;background:#191919;color:#fff;font-size:16px;">
+                    <option value="early-access,interest-all">All upcoming drops</option>
+                    <option value="early-access,interest-womenswear">Womenswear</option>
+                    <option value="early-access,interest-accessories">Accessories &amp; jewellery</option>
+                    <option value="early-access,interest-january-2027">January 2027 drop</option>
+                  </select>
+                  <p style="font-size:11px;line-height:1.6;color:#bbb;margin:0;">By joining, you agree to receive GRPHX drop alerts and promotional emails. Unsubscribe at any time. {% if shop.privacy_policy != blank %}<a href="{{ shop.privacy_policy.url }}" style="color:#fff;text-decoration:underline;">Privacy policy</a>.{% endif %}</p>
+                  <button type="submit" style="width:100%;padding:16px;border:1px solid #fff;background:#fff;color:#111;font-size:12px;font-weight:700;letter-spacing:.1em;cursor:pointer;">JOIN EARLY ACCESS</button>
+                </div>
+              {% endif %}
+            {% endform %}
+          </div>
+        </section>
+      {% endif %}
+      <footer class="endnote">
+        <span>{{ section.settings.endnote_left | default: 'GRPHX — NOT MADE TO FIT IN.' }}</span>
+        <nav class="endnote-links" aria-label="Footer links">
+          <a href="{{ pages['about-grphx-1'].url | default: '/pages/about-grphx-1' }}">ABOUT</a>
+          <a href="{{ pages['contact'].url | default: '/pages/contact' }}">SUPPORT</a>
+          <a href="{{ pages['shipping-delivery'].url | default: pages['shipping'].url | default: '/pages/shipping-delivery' }}">SHIPPING</a>
+          <a href="{{ pages['returns-exchanges'].url | default: '/pages/returns-exchanges' }}">EXCHANGES</a>
+          <a href="{{ pages['legal'].url | default: '/pages/legal' }}">LEGAL</a>
+        </nav>
+        <span>{{ section.settings.endnote_right | default: 'THE RESET' }}</span>
+      </footer>
+    </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="side-top">
+      <a class="side-logo" href="{{ routes.root_url }}">{{ section.settings.brand_text | default: 'GRPHX' }}</a>
+      <button class="iconbtn" id="sideClose" type="button" aria-label="Close menu">✕</button>
+    </div>
+    <nav class="side-list" id="sideLinks">
+      <a href="/collections/the-reset">THE RESET</a>
+      <a href="/collections/the-reset">NEW ARRIVALS</a>
+
+
+      <a href="/collections/t-shirts">TOPS &amp; TEES</a>
+      <a href="/collections/bottoms">TRACKPANTS &amp; BOTTOMS</a>
+      {% comment %}<a href="/collections/build-your-fit">BUILD YOUR FIT</a>{% endcomment %}
+      <a href="/pages/human-hardware">HUMAN HARDWARE</a>
+      <a href="/collections/the-reset#grphx-early-access">EARLY ACCESS</a>
+      <span class="side-divider">—</span>
+      <a href="{{ pages['about-grphx-1'].url | default: '/pages/about-grphx-1' }}">ABOUT GRPHX</a>
+      <a href="{{ pages['contact'].url | default: '/pages/contact' }}">SUPPORT &amp; CONTACT</a>
+      <a href="{{ pages['shipping-delivery'].url | default: pages['shipping'].url | default: '/pages/shipping-delivery' }}">SHIPPING &amp; DELIVERY</a>
+      <a href="{{ pages['returns-exchanges'].url | default: '/pages/returns-exchanges' }}">RETURNS &amp; EXCHANGES</a>
+      <a href="{{ routes.account_url | default: '/account' }}">ACCOUNT</a>
+      <a href="{{ pages['legal'].url | default: '/pages/legal' }}">LEGAL</a>
+    </nav>
+    <div class="side-footer">{{ section.settings.currency_label | default: 'IN / ₹' }}</div>
+  </aside>
+
+  <div class="searchbox" id="searchbox">
+    <input id="searchInput" type="search" placeholder="SEARCH THE COLLECTION" aria-label="Search collection">
+  </div>
+
+  <div class="notice" id="notice" role="status"></div>
+</div>
+
+<script src="{{ 'grphx-aw27-collection.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "GRPHX AW27 Collection",
+  "tag": "section",
+  "class": "section-grphx-aw27-collection",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header & Collection Intro"
+    },
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand Logo Text",
+      "default": "GRPHX"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow Text",
+      "default": "GRPHX / THE RESET"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_1",
+      "label": "Heading Line 1",
+      "default": "THE"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_2",
+      "label": "Heading Line 2",
+      "default": "RESET."
+    },
+    {
+      "type": "checkbox",
+      "id": "use_collection_title",
+      "label": "Use dynamic Shopify collection title instead of THE RESET.",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading Text",
+      "default": "CHAPTER 001"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_collection_description",
+      "label": "Use dynamic Shopify collection description if present",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "count_unit",
+      "label": "Count Label Unit",
+      "default": "LOOKS"
+    },
+    {
+      "type": "header",
+      "content": "Catalog & Pagination"
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "label": "Products per page",
+      "default": 16
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable Shopify sort dropdown when collection has live products",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Footer & Drawer"
+    },
+    {
+      "type": "text",
+      "id": "endnote_left",
+      "label": "Endnote Left Text",
+      "default": "GRPHX — NOT MADE TO FIT IN."
+    },
+    {
+      "type": "text",
+      "id": "endnote_right",
+      "label": "Endnote Right Text",
+      "default": "THE RESET"
+    },
+    {
+      "type": "text",
+      "id": "currency_label",
+      "label": "Drawer Currency Label",
+      "default": "IN / ₹"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "look_item",
+      "name": "AW27 Look / Product",
+      "limit": 24,
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Linked Shopify Product (optional)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Look Image Override (defaults to extracted AW27 asset)"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Look / Product Title"
+        },
+        {
+          "type": "text",
+          "id": "category",
+          "label": "Category"
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "label": "Specification / GSM Detail"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "GRPHX AW27 Collection",
+      "blocks": [
+        {
+          "type": "look_item",
+          "settings": {
+            "title": "HEAVYWEIGHT OVERSIZED TEE",
+            "category": "T-SHIRTS",
+            "detail": "280 GSM / OVERSIZED"
+          }
+        },
+        {
+          "type": "look_item",
+          "settings": {
+            "title": "STRUCTURED HOODIE",
+            "category": "HOODIES",
+            "detail": "360–450 GSM / RELAXED"
+          }
+        },
+        {
+          "type": "look_item",
+          "settings": {
+            "title": "UTILITY CARGO TROUSERS",
+            "category": "BOTTOMS",
+            "detail": "RELAXED / WIDE LEG"
+          }
+        },
+        {
+          "type": "look_item",
+          "settings": {
+            "title": "OVERSIZED CREWNECK",
+            "category": "SWEATSHIRTS",
+            "detail": "360–450 GSM / BOXY"
+          }
+        },
+        {
+          "type": "look_item",
+          "settings": {
+            "title": "LAYERED STREETWEAR LOOK",
+            "category": "LOOKS",
+            "detail": "STYLED LOOK"
+          }
+        },
+        {
+          "type": "look_item",
+          "settings": {
+            "title": "TECHNICAL TRACKPANTS",
+            "category": "BOTTOMS",
+            "detail": "330–350 GSM / WIDE LEG"
+          }
+        },
+        {
+          "type": "look_item",
+          "settings": {
+            "title": "UTILITY VEST",
+            "category": "VESTS",
+            "detail": "LAYERING / FUNCTIONAL"
+          }
+        },
+        {
+          "type": "look_item",
+          "settings": {
+            "title": "CROPPED HOODIE LOOK",
+            "category": "LOOKS",
+            "detail": "STYLED LOOK"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

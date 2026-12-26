@@ -1,0 +1,60 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "grphx_aw27_contact": {
+      "type": "grphx-aw27-contact",
+      "blocks": {
+        "quick_1": {
+          "type": "quick_answer",
+          "settings": {
+            "number_label": "01 /",
+            "title": "ORDER STATUS",
+            "description": "Use the tracking link in your shipping confirmation to follow your order."
+          }
+        },
+        "quick_2": {
+          "type": "quick_answer",
+          "settings": {
+            "number_label": "02 /",
+            "title": "SIZING",
+            "description": "Not sure which size to choose? Check our size guide or send us your measurements."
+          }
+        },
+        "quick_3": {
+          "type": "quick_answer",
+          "settings": {
+            "number_label": "03 /",
+            "title": "RETURNS & EXCHANGES",
+            "description": "Review our return and exchange policy before submitting a request."
+          }
+        },
+        "quick_4": {
+          "type": "quick_answer",
+          "settings": {
+            "number_label": "04 /",
+            "title": "PRE-ORDERS",
+            "description": "Estimated dispatch information will be shown on the product page or in your order confirmation."
+          }
+        }
+      },
+      "block_order": [
+        "quick_1",
+        "quick_2",
+        "quick_3",
+        "quick_4"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "grphx_aw27_contact"
+  ]
+}

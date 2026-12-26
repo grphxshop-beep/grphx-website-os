@@ -1,0 +1,125 @@
+{%- assign drop_handles = 'oversized-cream-unisex-tee-ripple-seal-back-print,oversized-black-unisex-tee-spine-wave-graphic,oversized-cream-unisex-tee-organic-contour-back-print,oversized-black-unisex-tee-contour-wave-back-print' | split: ',' -%}
+
+<section class="grphx-drop-row" aria-label="The Unseen Frequency">
+  <h2 class="grphx-drop-row__heading">The Unseen Frequency</h2>
+  
+  <div class="grphx-drop-row__editorial">
+    <p>Five designs. Five stages of transformation.</p>
+    <div class="grphx-drop-row__editorial-list">
+      <span>The Origin.</span>
+      <span>The Current.</span>
+      <span>The Inner Terrain.</span>
+      <span>The Divide.</span>
+      <span>The Becoming.</span>
+    </div>
+    <p>Each graphic traces an invisible force—from its first disturbance to the moment it can no longer remain hidden.</p>
+    <p class="grphx-drop-row__editorial-bold">Quiet from the front.<br>Loud from the back.</p>
+  </div>
+
+  <div class="grphx-drop-row__grid">
+    {%- for handle in drop_handles -%}
+      {%- assign product = all_products[handle] -%}
+      {%- if product != blank -%}
+        <a class="grphx-drop-row__card" href="{{ product.url }}">
+          {%- if product.featured_image != blank -%}
+            {{ product.featured_image | image_url: width: 900 | image_tag:
+              loading: 'lazy',
+              widths: '280, 400, 560, 720, 900',
+              sizes: '(min-width: 900px) 22vw, 48vw',
+              alt: product.title
+            }}
+          {%- endif -%}
+          <span class="grphx-drop-row__title">{{ product.title | escape }}</span>
+          <span class="grphx-drop-row__price">{{ product.price | money }}</span>
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+<style>
+  .grphx-drop-row {
+    padding: 2rem 1rem 2.25rem;
+  }
+  .grphx-drop-row__heading {
+    margin: 0 auto 1.25rem;
+    text-align: center;
+    font-size: clamp(2.2rem, 3.8vw, 2.9rem);
+    letter-spacing: -.02em;
+  }
+  .grphx-drop-row__editorial {
+    max-width: 500px;
+    margin: 0 auto 3rem;
+    text-align: center;
+    font-size: 1.4rem;
+    line-height: 1.6;
+    color: #444;
+  }
+  .grphx-drop-row__editorial p {
+    margin: 0 0 1.5rem;
+  }
+  .grphx-drop-row__editorial-list {
+    margin: 0 0 1.5rem;
+    font-size: 1.25rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    color: #000;
+  }
+  .grphx-drop-row__editorial-bold {
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 0 !important;
+  }
+  .grphx-drop-row__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+  }
+  .grphx-drop-row__card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    min-width: 0;
+  }
+  @media (min-width: 900px) {
+    .grphx-drop-row__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+  .grphx-drop-row__card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center 20%;
+    background: #f2f2f2;
+    filter: none;
+  }
+  .grphx-drop-row__title {
+    display: block;
+    margin-top: .5rem;
+    font-size: 1.35rem;
+    line-height: 1.35;
+  }
+  .grphx-drop-row__price {
+    display: block;
+    margin-top: .2rem;
+    font-size: 1.35rem;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "GRPHX Drop row",
+  "tag": "section",
+  "class": "grphx-drop-row-section",
+  "presets": [{ "name": "GRPHX Drop row" }]
+}
+{% endschema %}

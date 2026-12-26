@@ -1,0 +1,124 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "section_width": "customized-width",
+        "customize_width": 1400,
+        "padding_top": 13,
+        "padding_bottom": 2,
+        "padding_top_mobile": 10,
+        "padding_bottom_mobile": 2
+      }
+    },
+    "30df29a6-f046-47e2-bbdc-47fb7e4188de": {
+      "type": "collapsible-content",
+      "blocks": {
+        "bb7f6f67-778d-4e50-b621-4bbb4967b88c": {
+          "type": "caption",
+          "disabled": true,
+          "settings": {
+            "caption": "Add a tagline",
+            "padding_top": 0,
+            "padding_bottom": 25
+          }
+        },
+        "template--16825783091439__30df29a6-f046-47e2-bbdc-47fb7e4188de-167884293653487533-0": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Sizing & Fit guide",
+            "icon": "none",
+            "row_content": "",
+            "page": ""
+          }
+        },
+        "collapsible_row_T8n6i7": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Shipping & delivery",
+            "icon": "none",
+            "row_content": "<p>Free shipping across India. In-stock orders dispatch within 48 hours. Delivery in 3–7 business days after dispatch. THE RESET dispatch starts from 3rd January 2027.</p>",
+            "page": ""
+          }
+        },
+        "collapsible_row_GaLzbc": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Returns / Exchanges",
+            "icon": "none",
+            "row_content": "<p>7-day size exchange from delivery. Item must be unused, unwashed, with tags intact. One exchange per order. WhatsApp us your order number to start an exchange; we arrange reverse pickup. A ₹100 pickup/restocking fee applies, except for defective or damaged items reported within 3 days of delivery. Prepaid refunds go to the original payment method within 5–7 business days after approval. COD orders receive store credit only.</p>",
+            "page": ""
+          }
+        },
+        "collapsible_row_UQwVdh": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Order tracking",
+            "icon": "none",
+            "row_content": "",
+            "page": ""
+          }
+        },
+        "collapsible_row_b9MfGK": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Product care instructions",
+            "icon": "none",
+            "row_content": "",
+            "page": ""
+          }
+        },
+        "collapsible_row_3DkwzN": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Pre-order & sold-out policies",
+            "icon": "none",
+            "row_content": "<p>THE RESET launches 01.01.2027. Waitlist members get the private link and 5% OFF code on WhatsApp at 7pm IST. Public drop at 8pm IST. Join the waitlist: DM \"RESET\" + your size on Instagram @grphx.in. From 01.01.2027, 8pm IST: prepaid orders get 3% OFF + priority dispatch.</p>",
+            "page": ""
+          }
+        }
+      },
+      "block_order": [
+        "bb7f6f67-778d-4e50-b621-4bbb4967b88c",
+        "template--16825783091439__30df29a6-f046-47e2-bbdc-47fb7e4188de-167884293653487533-0",
+        "collapsible_row_T8n6i7",
+        "collapsible_row_GaLzbc",
+        "collapsible_row_UQwVdh",
+        "collapsible_row_b9MfGK",
+        "collapsible_row_3DkwzN"
+      ],
+      "settings": {
+        "heading": "",
+        "section_width": "customized-width",
+        "customize_width": 1400,
+        "top_subheading": "",
+        "top_text": "",
+        "top_icon_1": "chat_buble",
+        "top_heading_1": "",
+        "top_icon_2": "mail",
+        "top_heading_2": "",
+        "bottom_text": "",
+        "bottom_button_label": "",
+        "bottom_button_link": "",
+        "color_scheme": "scheme-06080b3f-4cd8-4a34-99a2-b3f3ed18987c",
+        "padding_top": 0,
+        "padding_bottom": 81,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 50
+      }
+    }
+  },
+  "order": [
+    "main",
+    "30df29a6-f046-47e2-bbdc-47fb7e4188de"
+  ]
+}

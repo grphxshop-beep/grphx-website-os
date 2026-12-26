@@ -1,0 +1,255 @@
+{% comment %}
+  GRPHX — Minimal Monochrome Purchase Loyalty Wallet Pass
+  Streetwear Brutalist Design: Black & White, Monospace Accents, High Contrast
+  Strictly Approved Protocol:
+  - +5 points per delivered order (not per item)
+  - Gaming Zone: +5 points for 1st weekly verified win
+  - Redemption: 10 points = 1% discount (max 15% / 150 pts)
+  - Complete looks only (cannot combine with 5% combo discount)
+  - Cancellation / refund: points reversed
+{% endcomment %}
+
+<div class="grphx-loyalty-pass" id="grphx-loyalty-pass" data-customer-id="{{ customer.id }}">
+  <div class="grphx-pass-header">
+    <div class="grphx-pass-tag">GRPHX // LOYALTY WALLET</div>
+    <div class="grphx-pass-badge">APPROVED PROTOCOL</div>
+  </div>
+
+  <div class="grphx-pass-body">
+    <div class="grphx-pass-balance-block">
+      <span class="grphx-pass-label">ACCREDITED POINTS</span>
+      <div class="grphx-pass-balance">
+        <span class="grphx-balance-digits" id="grphx-balance-digits">--</span>
+        <span class="grphx-balance-unit">PTS</span>
+      </div>
+      <span class="grphx-pass-sub">VERIFIED ARCHIVE CAPITAL</span>
+    </div>
+
+    <div class="grphx-pass-rules-block">
+      <div class="grphx-rules-title">LOYALTY & REDEMPTION PROTOCOL (IST)</div>
+      <ul class="grphx-rules-list">
+        <li>
+          <span class="rule-key">DELIVERED ORDER</span>
+          <span class="rule-val">+5 PTS / ORDER</span>
+        </li>
+        <li>
+          <span class="rule-key">WEEKLY GAMING PROTOCOL</span>
+          <span class="rule-val"><a href="/pages/gaming-zone" style="color:#ffffff; text-decoration:underline;">ACTIVE // +5 PTS</a></span>
+        </li>
+        <li>
+          <span class="rule-key">REDEMPTION RATE</span>
+          <span class="rule-val">10 PTS = 1% OFF</span>
+        </li>
+        <li>
+          <span class="rule-key">MAX REDEMPTION</span>
+          <span class="rule-val">15% (MAX 150 PTS)</span>
+        </li>
+        <li>
+          <span class="rule-key">ELIGIBILITY</span>
+          <span class="rule-val">COMPLETE LOOKS ONLY</span>
+        </li>
+        <li>
+          <span class="rule-key">COMBO EXCLUSION</span>
+          <span class="rule-val">NO STACKING W/ 5% COMBO</span>
+        </li>
+        <li>
+          <span class="rule-key">ACCREDITATION GATE</span>
+          <span class="rule-val">COURIER DELIVERED</span>
+        </li>
+        <li>
+          <span class="rule-key">CANCELLATION / REFUND</span>
+          <span class="rule-val">POINTS REVERSED</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grphx-pass-footer">
+    <div class="grphx-pass-status" id="grphx-pass-status">
+      SYSTEM: ACTIVE // TEST_MODE ENGAGED
+    </div>
+    <div class="grphx-pass-customer-id">
+      CID: {{ customer.id | default: "GUEST_UNAUTH" }} // ASIA/KOLKATA
+    </div>
+  </div>
+</div>
+
+<style>
+  .grphx-loyalty-pass {
+    width: 100%;
+    margin-bottom: 2.5rem;
+    background: #000000;
+    color: #ffffff;
+    border: 1px solid #222222;
+    padding: 1.5rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, monospace;
+    letter-spacing: 0.05em;
+    box-sizing: border-box;
+  }
+
+  .grphx-pass-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #222222;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .grphx-pass-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: #888888;
+  }
+
+  .grphx-pass-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    background: #111111;
+    border: 1px solid #333333;
+    color: #ffffff;
+    letter-spacing: 0.1em;
+  }
+
+  .grphx-pass-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .grphx-pass-body {
+      grid-template-columns: 1fr 1.4fr;
+    }
+  }
+
+  .grphx-pass-balance-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  @media (min-width: 768px) {
+    .grphx-pass-balance-block {
+      border-right: 1px solid #222222;
+      padding-right: 1.5rem;
+    }
+  }
+
+  .grphx-pass-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #777777;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.25rem;
+  }
+
+  .grphx-pass-balance {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .grphx-balance-digits {
+    font-size: 3.5rem;
+    font-weight: 900;
+    line-height: 1;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .grphx-balance-unit {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #666666;
+  }
+
+  .grphx-pass-sub {
+    font-size: 0.65rem;
+    color: #555555;
+    letter-spacing: 0.1em;
+    margin-top: 0.5rem;
+  }
+
+  .grphx-rules-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #888888;
+    margin-bottom: 0.75rem;
+  }
+
+  .grphx-rules-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .grphx-rules-list li {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px dashed #1a1a1a;
+  }
+
+  .grphx-rules-list li:last-child {
+    border-bottom: none;
+  }
+
+  .rule-key {
+    color: #aaaaaa;
+  }
+
+  .rule-val {
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .grphx-pass-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #222222;
+    padding-top: 0.75rem;
+    margin-top: 1.25rem;
+    font-size: 0.65rem;
+    color: #555555;
+  }
+
+  .grphx-pass-customer-id {
+    font-family: monospace;
+    color: #777777;
+  }
+</style>
+
+<script>
+  (function () {
+    const passContainer = document.getElementById('grphx-loyalty-pass');
+    if (!passContainer) return;
+    const customerId = passContainer.getAttribute('data-customer-id');
+    if (!customerId) return;
+
+    // In local test environment, fetch from API proxy or fallback
+    const apiUrl = '/apps/grphx/api/v1/loyalty/customer/' + encodeURIComponent(customerId);
+    fetch(apiUrl, { credentials: 'same-origin' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('Status ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (data && typeof data.points_balance !== 'undefined') {
+          const digitsEl = document.getElementById('grphx-balance-digits');
+          if (digitsEl) digitsEl.textContent = String(data.points_balance).padStart(2, '0');
+        }
+      })
+      .catch(function () {
+        const digitsEl = document.getElementById('grphx-balance-digits');
+        if (digitsEl && digitsEl.textContent === '--') {
+          digitsEl.textContent = '00';
+        }
+      });
+  })();
+</script>

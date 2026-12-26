@@ -1,0 +1,152 @@
+{{ 'grphx-aw27-about.css' | asset_url | stylesheet_tag }}
+{% assign collection_url = '/collections/the-reset' %}
+<div class="grphx-aw27-about-page">
+  <header>
+    <div class="header-left">
+      <button id="menuOpen" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">MENU</button>
+    </div>
+    <a class="brand" href="{{ routes.root_url }}" aria-label="GRPHX home">{{ section.settings.brand_text | default: 'GRPHX' }}</a>
+    <div class="header-right">
+      <button id="searchOpen" type="button" aria-label="Search">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6"/></svg>
+        <span>SEARCH</span>
+      </button>
+      <a id="bagOpen" href="{{ routes.cart_url }}" aria-label="Shopping bag">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+        <span id="aboutBagCount">BAG ({{ cart.item_count | default: 0 }})</span>
+      </a>
+    </div>
+  </header>
+
+  <div id="searchPanel" class="search-panel">
+    <form action="{{ routes.search_url }}" method="get" role="search">
+      <input name="q" type="search" aria-label="Search products" placeholder="SEARCH GRPHX" value="{{ search.terms | escape }}">
+      <button id="searchClose" type="button">CLOSE</button>
+    </form>
+  </div>
+
+  {% render 'grphx-aw27-sidebar', section: section %}
+
+  <div id="top" style="padding:clamp(20px,4vw,56px);max-width:1440px;margin:auto;">
+    <a href="/collections/the-reset" style="display:inline-flex;align-items:center;min-height:44px;margin-bottom:12px;color:#171717;font-size:12px;font-weight:600;letter-spacing:.08em;text-decoration:none;">&larr; BACK TO THE RESET</a>
+    <h1 style="font-size:clamp(30px,5vw,64px);margin:0 0 24px;">{{ page.title | escape }}</h1>
+
+    {% assign hw_cap = all_products['distressed-cotton-cap'] %}
+    {% if hw_cap != blank and hw_cap.id != blank %}
+      {% assign hw_cap_price = hw_cap.price | money | strip_html %}
+      <section aria-labelledby="gx-hw-live-title" style="margin:0 0 clamp(36px,6vw,72px);">
+        <style>
+          .gx-hw-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid #d9d9d5}
+          .gx-hw-eyebrow{margin:0 0 6px;font-size:10px;font-weight:700;letter-spacing:.16em;color:#666;text-transform:uppercase}
+          .gx-hw-title{margin:0;font-size:clamp(20px,2.4vw,30px);font-weight:600;letter-spacing:-.025em;color:#111;text-transform:uppercase}
+          .gx-hw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;width:100%}
+          .gx-hw-content{margin:clamp(24px,4vw,44px) 0 0}
+          .gx-hw-content>*{margin-top:0!important;padding-top:0!important}
+          .gx-hw-content section,.gx-hw-content div{min-height:0!important}
+          .gx-hw-card{display:flex;flex-direction:column;text-decoration:none;color:#111}
+          .gx-hw-visual{position:relative;aspect-ratio:3/4;background:#f4f4f2;overflow:hidden}
+          .gx-hw-visual img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+          .gx-hw-card:hover .gx-hw-visual img{transform:scale(1.025)}
+          .gx-hw-badge{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.94);color:#111;padding:5px 9px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+          .gx-hw-meta{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-top:13px}
+          .gx-hw-meta strong{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#111}
+          .gx-hw-meta span{display:block;margin-top:4px;font-size:12px;color:#666;letter-spacing:.04em}
+          .gx-hw-cta{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;letter-spacing:.12em;color:#111;text-transform:uppercase;border-bottom:1px solid #111;padding-bottom:2px}
+          @media(max-width:640px){.gx-hw-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gx-hw-meta{flex-direction:column;gap:4px}.gx-hw-meta strong{font-size:11px}.gx-hw-meta span{font-size:11px}}
+        </style>
+        <div class="gx-hw-head">
+          <div>
+            <p class="gx-hw-eyebrow">OBJECT 01 · NOW AVAILABLE</p>
+            <h2 id="gx-hw-live-title" class="gx-hw-title">DISTRESSED COTTON CAP</h2>
+          </div>
+          <span style="font-size:11px;font-weight:600;letter-spacing:.12em;color:#555;text-transform:uppercase">HEADWEAR · ONE SIZE (54–60 CM) · {{ hw_cap_price }}</span>
+        </div>
+        <div class="gx-hw-grid">
+          <a class="gx-hw-card" href="{{ hw_cap.url }}?color=black" aria-label="Shop Distressed Cotton Cap — Black">
+            <div class="gx-hw-visual">
+              <img src="{{ 'grphx-distressed-cap-black-display-3x4.jpg' | asset_url }}" width="900" height="1200" loading="eager" alt="GRPHX Distressed Cotton Cap in Jet Black">
+              <span class="gx-hw-badge">OBJECT 01A · IN STOCK</span>
+            </div>
+            <div class="gx-hw-meta">
+              <div>
+                <strong>DISTRESSED COTTON CAP — BLACK</strong>
+                <span>JET BLACK · HEAVYWEIGHT COTTON TWILL · {{ hw_cap_price }}</span>
+                <span class="gx-hw-cta">SHOP BLACK ↗</span>
+              </div>
+            </div>
+          </a>
+          <a class="gx-hw-card" href="{{ hw_cap.url }}?color=white" aria-label="Shop Distressed Cotton Cap — White">
+            <div class="gx-hw-visual">
+              <img src="{{ 'grphx-distressed-cap-display-3x4.jpg' | asset_url }}" width="900" height="1200" loading="eager" alt="GRPHX Distressed Cotton Cap in Cream White">
+              <span class="gx-hw-badge">OBJECT 01B · IN STOCK</span>
+            </div>
+            <div class="gx-hw-meta">
+              <div>
+                <strong>DISTRESSED COTTON CAP — WHITE</strong>
+                <span>CREAM WHITE · HEAVYWEIGHT COTTON TWILL · {{ hw_cap_price }}</span>
+                <span class="gx-hw-cta">SHOP WHITE ↗</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </section>
+    {% endif %}
+
+    <div class="gx-hw-content">{{ page.content }}</div>
+
+    <section aria-labelledby="gx-hw-waitlist-title" style="margin-top:clamp(24px,4vw,48px);background:#111;color:#fff;padding:clamp(24px,5vw,56px);">
+      <div style="max-width:560px;">
+        <p style="margin:0 0 10px;font-size:10px;letter-spacing:.18em;color:#bcbcbc;">GRPHX / OBJECTS — DROP ALERT</p>
+        <h2 id="gx-hw-waitlist-title" style="margin:0 0 14px;font-size:clamp(26px,4vw,44px);line-height:1.02;letter-spacing:-.04em;color:#fff;">JOIN THE HARDWARE WAITLIST.</h2>
+        <p style="margin:0 0 22px;font-size:14px;line-height:1.6;color:#d6d6d6;">Sculptural silver hardware and limited objects. Register your email to get notified first before the public drop opens.</p>
+        {% form 'customer', id: 'gx-hardware-waitlist-form' %}
+          <input type="hidden" name="contact[tags]" value="early-access,human-hardware">
+          {% if form.posted_successfully? %}
+            <p role="status" style="margin:0;padding:14px 16px;border:1px solid #fff;color:#fff;font-size:13px;">You are registered for Human Hardware early access.</p>
+          {% else %}
+            {% if form.errors %}<div role="alert" style="margin-bottom:12px;color:#fff;font-size:13px;">{{ form.errors | default_errors }}</div>{% endif %}
+            <label for="gx-hw-email" style="display:block;font-size:11px;letter-spacing:.12em;color:#ccc;margin-bottom:8px;">EMAIL ADDRESS</label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input id="gx-hw-email" name="contact[email]" type="email" required autocomplete="email" placeholder="ENTER YOUR EMAIL" style="flex:1 1 240px;min-width:0;padding:14px;border:1px solid #777;background:#191919;color:#fff;font-size:15px;">
+              <button type="submit" style="padding:14px 24px;border:1px solid #fff;background:#fff;color:#111;font-size:12px;font-weight:700;letter-spacing:.12em;cursor:pointer;white-space:nowrap;">NOTIFY ME</button>
+            </div>
+          {% endif %}
+        {% endform %}
+      </div>
+    </section>
+  </div>
+
+  <footer id="footer">
+    <div class="footgrid">
+      <div>
+        <strong>GRPHX</strong>
+        <p>NOT MADE TO FIT IN.</p>
+      </div>
+      <div>
+        <p>
+          <a href="{{ collection_url }}">THE RESET</a><br>
+          <a href="{{ pages['about-grphx-1'].url | default: '/pages/about-grphx-1' }}">ABOUT GRPHX</a><br>
+          <a href="https://www.instagram.com/grphx.in/" target="_blank" rel="noopener noreferrer">INSTAGRAM / @GRPHX.IN</a>
+        </p>
+      </div>
+      <div>
+        <p>
+          <a href="{{ pages['contact'].url | default: '/pages/contact' }}">SUPPORT &amp; CONTACT</a><br>
+          <a href="{{ pages['shipping-delivery'].url | default: '/pages/shipping-delivery' }}">SHIPPING &amp; DELIVERY</a><br>
+          <a href="{{ pages['returns-exchanges'].url | default: '/pages/returns-exchanges' }}">RETURNS &amp; EXCHANGES</a><br>
+          <a href="{{ pages['legal'].url | default: '/pages/legal' }}">LEGAL</a>
+        </p>
+      </div>
+    </div>
+    <div class="bottom">
+      <span>© GRPHX 2026</span>
+      <span>INDIA / INR</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="{{ 'grphx-aw27-home.js' | asset_url }}" defer></script>
+<script src="{{ 'grphx-aw27-about.js' | asset_url }}" defer></script>
+

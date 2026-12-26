@@ -1,0 +1,84 @@
+{%- comment -%}
+  GRPHX — FAQPage Schema (JSON-LD)
+  
+  HOW TO USE:
+  Option A — Homepage: Add {% render 'faq-schema' %} to your index.liquid or base.liquid
+  Option B — Product pages: Add {% render 'faq-schema' %} inside main-product section
+  Option C — A dedicated FAQ page template
+  
+  This outputs FAQPage structured data for Google to show accordion-style
+  answers directly in search results (SERP rich results).
+{%- endcomment -%}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What fabric GSM does GRPHX use for its T-shirts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "GRPHX T-shirts are made from 240 GSM heavyweight, high-density cotton fabric. This gives them a substantial, premium feel and exceptional durability compared to standard tees (which are typically 150–180 GSM). The higher GSM means less see-through, better structure, and a longer lifespan."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the fit style of GRPHX T-shirts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "GRPHX T-shirts feature a drop-shoulder oversized fit. This contemporary silhouette drapes effortlessly, offering a relaxed yet structured look. The dropped shoulders give it a modern streetwear aesthetic while ensuring comfort for all body types."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does GRPHX offer free shipping in India?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, GRPHX offers free shipping across India on all orders. Orders are typically processed within 1–2 business days and delivered within 3–7 business days depending on your location."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is GRPHX's return and exchange policy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Size exchange within 7 days of delivery. WhatsApp +91 78369 72877 with your order number. We arrange reverse pickup. Items must be unused, unwashed, with tags intact. One exchange per order. Prepaid refunds go to the original method in 5–7 business days after approval. COD orders receive store credit only. A ₹100 restocking and pickup fee applies except for defective or damaged items raised within 3 days of delivery."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are GRPHX T-shirts unisex?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, GRPHX T-shirts are designed with a unisex oversized fit that works for all genders. The drop-shoulder cut and relaxed silhouette make them versatile for men, women, and everyone in between."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How should I wash my GRPHX T-shirt?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For best results, machine wash your GRPHX T-shirt in cold water (30°C or below) on a gentle cycle. Turn it inside out before washing to preserve the print and fabric. Avoid tumble drying — air dry flat or on a hanger to maintain the shape and GSM quality."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I choose the right size for GRPHX T-shirts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "GRPHX T-shirts are designed in an oversized fit. If you prefer a more fitted look, we recommend sizing down by one size. Each product page includes a detailed size chart with chest measurements and body length. When in doubt, size up for the classic streetwear drape."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where is GRPHX based and does it ship across India?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "GRPHX is an Indian streetwear brand. We ship to all major cities and towns across India including Delhi, Mumbai, Bangalore, Chennai, Hyderabad, Kolkata, Pune, and beyond. Delivery timelines may vary slightly based on your pincode."
+      }
+    }
+  ]
+}
+</script>

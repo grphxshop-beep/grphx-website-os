@@ -1,0 +1,54 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "product-grid": {
+      "type": "main-collection-product-grid",
+      "settings": {
+        "products_per_row": 3,
+        "products_per_page": 16,
+        "columns_mobile": "2",
+        "show_collection_description": false,
+        "show_collection_image": false,
+        "breadcrumb_size": "default",
+        "breadcrumb_padding_bottom": 8,
+        "heading_size": "small",
+        "heading_margin_bottom": 16,
+        "description_size": "large",
+        "text_margin_bottom": 20,
+        "content_color_scheme": "",
+        "content_use_custom_color": false,
+        "content_colors_text": "#424242",
+        "content_colors_background": "",
+        "content_gradient_background": "linear-gradient(90deg, rgba(246, 238, 227, 1), rgba(223, 244, 247, 1) 100%)",
+        "margin_bottom": 24,
+        "enable_filtering": false,
+        "filter_heading_size": "default",
+        "filter_type": "vertical",
+        "type_style": "classic",
+        "pagination_type": "progressbar",
+        "swatch": "Color",
+        "pill": "Size",
+        "filtering_color_scheme": "",
+        "enable_sorting": false,
+        "sorting_style": "default",
+        "enable_switcher": false,
+        "product_color_scheme": "",
+        "padding_top": 8,
+        "padding_bottom": 48,
+        "padding_top_mobile": 4,
+        "padding_bottom_mobile": 32
+      }
+    }
+  },
+  "order": [
+    "product-grid"
+  ]
+}

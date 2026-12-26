@@ -1,0 +1,946 @@
+{% comment %}
+  GRPHX — Architectural Exact Fit Finder
+  - Product-aware sizing engine calibrated to GRPHX's exact garment measurements
+  - Auto-remembers customer body profile across all PDPs via localStorage
+  - 1-tap selects the matching live Shopify variant button in #sizes
+  - Pre-filled WhatsApp Studio Concierge fallback (+91 78369 72877)
+{% endcomment %}
+{% liquid
+  assign gx_ff_handle = product.handle | default: ''
+  assign gx_ff_id = product.id | default: 0
+  assign gx_ff_type = product.type | downcase | default: ''
+  assign gx_ff_title = product.title | default: 'GRPHX PIECE'
+
+  assign gx_ff_skip = false
+  if gx_ff_handle == 'double-strap-crop-top' or gx_ff_handle == 'distressed-cotton-cap' or gx_ff_handle == 'distressed-cotton-cap-cream' or gx_ff_handle == 'distressed-cotton-cap-black'
+    assign gx_ff_skip = true
+  endif
+
+  assign gx_ff_profile = 'oversized_top'
+  if gx_ff_handle == 'front-zip-racerback-sports-bra'
+    assign gx_ff_profile = 'sports_bra'
+  elsif gx_ff_handle == '4-pocket-utility-shirt'
+    assign gx_ff_profile = 'utility_shirt'
+  elsif gx_ff_handle == 'sculptural-barrel-jeans-washed-black'
+    assign gx_ff_profile = 'barrel_jeans'
+  elsif gx_ff_handle == 'double-waist-stripe-cutout-jeans-ice-blue'
+    assign gx_ff_profile = 'stripe_jeans'
+  elsif gx_ff_handle == 'balloon-cargo-trackpant'
+    assign gx_ff_profile = 'balloon_cargo'
+  elsif gx_ff_handle == 'sculptural-trackpant-black' or gx_ff_id == 8164349902907
+    assign gx_ff_profile = 'sculptural_trackpant'
+  elsif gx_ff_handle == 'mock-neck-half-zip-top'
+    assign gx_ff_profile = 'mock_neck_slim'
+  elsif gx_ff_handle == 'asymmetric-zip-tank-black'
+    assign gx_ff_profile = 'asym_tank_slim'
+  elsif gx_ff_handle == 'cropped-bomber-shrug-black'
+    assign gx_ff_profile = 'bomber_shrug'
+  elsif gx_ff_handle == 'white-full-sleeve-crop-top' or gx_ff_id == 8164411211835
+    assign gx_ff_profile = 'slim_crop_top'
+  elsif is_pants or gx_ff_type contains 'pant' or gx_ff_type contains 'lower' or gx_ff_type contains 'jean' or gx_ff_type contains 'trouser' or gx_ff_handle contains 'trackpant' or gx_ff_handle contains 'pant' or gx_ff_handle contains 'jean'
+    assign gx_ff_profile = 'core_trackpant'
+  endif
+%}
+
+{% unless gx_ff_skip %}
+<style>
+  .gx-ff-inline-rec {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 12px;
+    padding: 9px 12px;
+    border: 1px solid #111;
+    background: #f7f7f5;
+    font-size: 11px;
+    letter-spacing: .06em;
+    color: #111;
+  }
+  .gx-ff-inline-rec.show { display: flex; }
+  .gx-ff-inline-rec strong { font-weight: 700; }
+  .gx-ff-inline-rec button {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: #111;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .gx-ff-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100020;
+    background: rgba(12, 12, 12, .62);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .gx-ff-backdrop.open { display: flex; }
+  .gx-ff-modal {
+    width: 100%;
+    max-width: 480px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #111;
+    color: #111;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+    animation: gxFfIn .18s ease-out;
+  }
+  @keyframes gxFfIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .gx-ff-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid #e5e5e3;
+  }
+  .gx-ff-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    color: #666;
+    text-transform: uppercase;
+    margin: 0 0 4px;
+  }
+  .gx-ff-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin: 0;
+    line-height: 1.25;
+  }
+  .gx-ff-close {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #d8d8d5;
+    background: #fff;
+    color: #111;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .gx-ff-close:hover { background: #111; color: #fff; border-color: #111; }
+  .gx-ff-body { padding: 18px 20px 20px; }
+  .gx-ff-unitbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .gx-ff-unitbar span {
+    font-size: 10px;
+    letter-spacing: .1em;
+    color: #666;
+    text-transform: uppercase;
+  }
+  .gx-ff-units {
+    display: inline-flex;
+    border: 1px solid #111;
+  }
+  .gx-ff-units button {
+    border: 0;
+    background: #fff;
+    color: #111;
+    padding: 5px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .gx-ff-units button.active { background: #111; color: #fff; }
+  .gx-ff-field { margin-bottom: 16px; }
+  .gx-ff-field-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .gx-ff-field-top label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #111;
+  }
+  .gx-ff-val {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: #111;
+  }
+  .gx-ff-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2px;
+    background: #d4d4d0;
+    outline: none;
+    cursor: pointer;
+  }
+  .gx-ff-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    background: #111;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #111;
+    cursor: pointer;
+  }
+  .gx-ff-range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    background: #111;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #111;
+    border-radius: 0;
+    cursor: pointer;
+  }
+  .gx-ff-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .gx-ff-pills.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .gx-ff-pills.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .gx-ff-pill {
+    border: 1px solid #cfcfcb;
+    background: #fff;
+    color: #333;
+    padding: 10px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: center;
+    transition: all .15s;
+  }
+  .gx-ff-pill:hover { border-color: #111; color: #111; }
+  .gx-ff-pill.active { background: #111; border-color: #111; color: #fff; }
+  .gx-ff-result {
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid #111;
+    background: #f7f7f5;
+  }
+  .gx-ff-res-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .gx-ff-res-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #555;
+  }
+  .gx-ff-res-size {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    line-height: 1;
+    color: #111;
+  }
+  .gx-ff-res-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border: 1px solid #111;
+    background: #fff;
+    color: #111;
+  }
+  .gx-ff-res-badge.soldout {
+    border-color: #8b0000;
+    color: #8b0000;
+  }
+  .gx-ff-res-note {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #333;
+    margin: 0 0 8px;
+  }
+  .gx-ff-res-spec {
+    font-size: 11px;
+    color: #666;
+    letter-spacing: .03em;
+    margin: 0;
+  }
+  .gx-ff-apply {
+    width: 100%;
+    margin-top: 14px;
+    height: 46px;
+    border: 1px solid #111;
+    background: #111;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .gx-ff-apply:hover { opacity: .88; }
+  .gx-ff-apply:disabled { opacity: .45; cursor: not-allowed; }
+  .gx-ff-wa {
+    display: block;
+    margin-top: 12px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: #444;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .gx-ff-wa:hover { color: #111; }
+  .gx-fit-trigger {
+    color: #111 !important;
+    font-weight: 700 !important;
+  }
+  @media (max-width: 520px) {
+    .gx-ff-modal { max-height: 94vh; }
+    .gx-ff-head { padding: 15px 16px 12px; }
+    .gx-ff-body { padding: 15px 16px 18px; }
+    .gx-ff-pills.cols-4 { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+
+<div
+  class="gx-ff-backdrop"
+  id="gxFitModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="gxFfHeading"
+  data-profile="{{ gx_ff_profile }}"
+  data-product-title="{{ gx_ff_title | escape }}"
+  data-product-handle="{{ gx_ff_handle | escape }}"
+>
+  <div class="gx-ff-modal">
+    <div class="gx-ff-head">
+      <div>
+        <p class="gx-ff-eyebrow">GRPHX / EXACT FIT ENGINE</p>
+        <h2 class="gx-ff-title" id="gxFfHeading">FIND YOUR EXACT SIZE</h2>
+      </div>
+      <button type="button" class="gx-ff-close" id="gxFfClose" aria-label="Close fit finder">&times;</button>
+    </div>
+
+    <div class="gx-ff-body">
+      {% if gx_ff_profile == 'sports_bra' %}
+        <div class="gx-ff-field">
+          <div class="gx-ff-field-top">
+            <label>DAILY BRA BAND SIZE</label>
+            <span class="gx-ff-val" id="gxBraVal">34 / 75 · B</span>
+          </div>
+          <div class="gx-ff-pills cols-3" id="gxBraBands" role="group" aria-label="Select bra band">
+            <button type="button" class="gx-ff-pill" data-band="32">32 / 70</button>
+            <button type="button" class="gx-ff-pill active" data-band="34">34 / 75</button>
+            <button type="button" class="gx-ff-pill" data-band="36">36 / 80</button>
+            <button type="button" class="gx-ff-pill" data-band="38">38 / 85</button>
+            <button type="button" class="gx-ff-pill" data-band="40">40 / 90</button>
+            <button type="button" class="gx-ff-pill" data-band="42">42 / 95</button>
+          </div>
+        </div>
+        <div class="gx-ff-field">
+          <div class="gx-ff-field-top">
+            <label>CUP SIZE</label>
+          </div>
+          <div class="gx-ff-pills cols-4" id="gxBraCups" role="group" aria-label="Select cup size">
+            <button type="button" class="gx-ff-pill" data-cup="A">A</button>
+            <button type="button" class="gx-ff-pill active" data-cup="B">B</button>
+            <button type="button" class="gx-ff-pill" data-cup="C">C</button>
+            <button type="button" class="gx-ff-pill" data-cup="D">D</button>
+          </div>
+        </div>
+      {% else %}
+        <div class="gx-ff-unitbar">
+          <span>CALIBRATED TO THIS GARMENT</span>
+          <div class="gx-ff-units" role="group" aria-label="Height units">
+            <button type="button" class="active" data-unit="imp">FT / IN</button>
+            <button type="button" data-unit="met">CM / KG</button>
+          </div>
+        </div>
+
+        {% if gx_ff_profile == 'core_trackpant' or gx_ff_profile == 'barrel_jeans' or gx_ff_profile == 'stripe_jeans' or gx_ff_profile == 'balloon_cargo' or gx_ff_profile == 'sculptural_trackpant' %}
+          <div class="gx-ff-field">
+            <div class="gx-ff-field-top">
+              <label for="gxFfWaist">NATURAL WAIST</label>
+              <span class="gx-ff-val" id="gxFfWaistOut">30&quot; (76 cm)</span>
+            </div>
+            <input type="range" id="gxFfWaist" class="gx-ff-range" min="24" max="38" step="0.5" value="30">
+          </div>
+          <div class="gx-ff-field">
+            <div class="gx-ff-field-top">
+              <label for="gxFfHeight">HEIGHT</label>
+              <span class="gx-ff-val" id="gxFfHeightOut">5&apos;9&quot; (175 cm)</span>
+            </div>
+            <input type="range" id="gxFfHeight" class="gx-ff-range" min="150" max="198" step="1" value="175">
+          </div>
+          <div class="gx-ff-field">
+            <div class="gx-ff-field-top">
+              <label>DRAPE PREFERENCE</label>
+            </div>
+            <div class="gx-ff-pills cols-2" id="gxFfPref" role="group" aria-label="Fit preference">
+              <button type="button" class="gx-ff-pill active" data-pref="0">TRUE WAIST (INTENDED)</button>
+              <button type="button" class="gx-ff-pill" data-pref="1">RELAXED / LOW-SLUNG</button>
+            </div>
+          </div>
+        {% else %}
+          <div class="gx-ff-field">
+            <div class="gx-ff-field-top">
+              <label for="gxFfHeight">HEIGHT</label>
+              <span class="gx-ff-val" id="gxFfHeightOut">5&apos;9&quot; (175 cm)</span>
+            </div>
+            <input type="range" id="gxFfHeight" class="gx-ff-range" min="150" max="198" step="1" value="175">
+          </div>
+          <div class="gx-ff-field">
+            <div class="gx-ff-field-top">
+              <label for="gxFfWeight">WEIGHT</label>
+              <span class="gx-ff-val" id="gxFfWeightOut">68 kg</span>
+            </div>
+            <input type="range" id="gxFfWeight" class="gx-ff-range" min="40" max="115" step="1" value="68">
+          </div>
+          <div class="gx-ff-field">
+            <div class="gx-ff-field-top">
+              <label>FIT PREFERENCE</label>
+            </div>
+            <div class="gx-ff-pills" id="gxFfPref" role="group" aria-label="Fit preference">
+              <button type="button" class="gx-ff-pill" data-pref="-1">CLOSER FIT</button>
+              <button type="button" class="gx-ff-pill active" data-pref="0">INTENDED GRPHX</button>
+              <button type="button" class="gx-ff-pill" data-pref="1">EXTRA BOXY</button>
+            </div>
+          </div>
+        {% endif %}
+      {% endif %}
+
+      <div class="gx-ff-result" aria-live="polite">
+        <div class="gx-ff-res-row">
+          <div>
+            <div class="gx-ff-res-label">RECOMMENDED SIZE</div>
+            <div class="gx-ff-res-size" id="gxFfRecSize">M</div>
+          </div>
+          <span class="gx-ff-res-badge" id="gxFfAvailBadge">IN STOCK</span>
+        </div>
+        <p class="gx-ff-res-note" id="gxFfRecNote"></p>
+        <p class="gx-ff-res-spec" id="gxFfRecSpec"></p>
+      </div>
+
+      <button type="button" class="gx-ff-apply" id="gxFfApply">SELECT SIZE M</button>
+      <a class="gx-ff-wa" id="gxFfWaLink" href="https://wa.me/917836972877" target="_blank" rel="noopener">
+        Still unsure? Confirm your exact fit with our studio on WhatsApp &#8599;
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var modal = document.getElementById('gxFitModal');
+  if (!modal) return;
+
+  var STORAGE_KEY = 'grphx_fit_profile_v1';
+  var profile = modal.dataset.profile || 'oversized_top';
+  var productTitle = modal.dataset.productTitle || 'GRPHX Piece';
+
+  var state = {
+    unit: 'imp',
+    height: 175,
+    weight: 68,
+    waist: 30,
+    pref: 0,
+    band: 34,
+    cup: 'B',
+    saved: false
+  };
+
+  try {
+    var stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (stored && typeof stored === 'object') {
+      if (stored.unit) state.unit = stored.unit;
+      if (stored.height) state.height = Math.min(198, Math.max(150, Number(stored.height)));
+      if (stored.weight) state.weight = Math.min(115, Math.max(40, Number(stored.weight)));
+      if (stored.waist) state.waist = Math.min(38, Math.max(24, Number(stored.waist)));
+      if (stored.band) state.band = Number(stored.band);
+      if (stored.cup) state.cup = String(stored.cup);
+      state.saved = true;
+    }
+  } catch (e) {}
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        unit: state.unit,
+        height: state.height,
+        weight: state.weight,
+        waist: state.waist,
+        band: state.band,
+        cup: state.cup
+      }));
+    } catch (e) {}
+  }
+
+  function cmToFtIn(cm) {
+    var totalIn = Math.round(cm / 2.54);
+    var ft = Math.floor(totalIn / 12);
+    var rem = totalIn % 12;
+    return ft + "'" + rem + '"';
+  }
+
+  function getAvailableSizeButtons() {
+    var map = {};
+    var order = [];
+    document.querySelectorAll('#sizes .size').forEach(function (btn) {
+      var s = (btn.dataset.size || btn.textContent || '').trim().toUpperCase();
+      if (!s) return;
+      order.push(s);
+      map[s] = { btn: btn, available: !btn.disabled && btn.dataset.available !== 'false' && !btn.classList.contains('soldout') };
+    });
+    return { map: map, order: order };
+  }
+
+  function clampIdx(idx, arr) {
+    return Math.max(0, Math.min(arr.length - 1, idx));
+  }
+
+  function computeRecommendation() {
+    var sizes = ['S', 'M', 'L', 'XL'];
+    var idx = 1;
+    var note = '';
+    var spec = '';
+
+    if (profile === 'sports_bra') {
+      var b = state.band;
+      var c = state.cup;
+      var sz = 'M';
+      if (b <= 32 || (b === 34 && (c === 'A' || c === 'B'))) sz = 'S';
+      else if (b === 34 || (b === 36 && (c === 'A' || c === 'B'))) sz = 'M';
+      else if (b === 36 || b === 38) sz = 'L';
+      else sz = 'XL';
+      var specs = {
+        S: 'Upper bust 70 cm · Underbust 60 cm (4-way stretch · 32B–34B)',
+        M: 'Upper bust 74 cm · Underbust 64 cm (4-way stretch · 34C–36B)',
+        L: 'Upper bust 78 cm · Underbust 68 cm (4-way stretch · 36C–38D)',
+        XL: 'Upper bust 82 cm · Underbust 72 cm (4-way stretch · 40A–42B)'
+      };
+      return {
+        size: sz,
+        note: 'Matched to daily bra size ' + b + c + ' for secure wireless high-stretch support (non-returnable hygiene piece — verify before checkout).',
+        spec: specs[sz]
+      };
+    }
+
+    if (profile === 'barrel_jeans') {
+      var w = state.waist + (state.pref > 0 ? 1 : 0);
+      if (w <= 28) idx = 0;
+      else if (w <= 29.5) idx = 1;
+      else if (w <= 31) idx = 2;
+      else idx = 3;
+      var bjSpecs = {
+        S: 'Rigid waist 27.6" (70 cm) · Hip 43.3" · Length 40.2"',
+        M: 'Rigid waist 29.1" (74 cm) · Hip 44.9" · Length 40.9"',
+        L: 'Rigid waist 30.7" (78 cm) · Hip 46.5" · Length 41.7"',
+        XL: 'Rigid waist 32.3" (82 cm) · Hip 48.0" · Length 42.5"'
+      };
+      note = w > 32.5
+        ? 'Note: Rigid non-stretch XL waist maxes at 32.3" (82 cm). Message our studio on WhatsApp before ordering for a waist check.'
+        : 'Rigid non-stretch denim — matched strictly to your ' + state.waist + '" waist for the sculptural mid-rise barrel drape.';
+      return { size: sizes[idx], note: note, spec: bjSpecs[sizes[idx]] };
+    }
+
+    if (profile === 'stripe_jeans') {
+      var sw = state.waist + (state.pref > 0 ? 1 : 0);
+      if (sw <= 25.5) idx = 0;
+      else if (sw <= 27) idx = 1;
+      else if (sw <= 28.5) idx = 2;
+      else idx = 3;
+      var sjSpecs = {
+        S: 'Denim waist 25.2" (64 cm) · Hip 41.3" · Length 40.6"',
+        M: 'Denim waist 26.8" (68 cm) · Hip 42.9" · Length 41.3"',
+        L: 'Denim waist 28.3" (72 cm) · Hip 44.5" · Length 42.1"',
+        XL: 'Denim waist 29.9" (76 cm) · Hip 46.1" · Length 42.9"'
+      };
+      note = sw > 30.5
+        ? 'Note: Outer non-stretch denim waist on XL measures 29.9" (76 cm). Tap WhatsApp below to double-check before ordering.'
+        : 'Outer denim is non-stretch with layered inner elastic — calibrated to your ' + state.waist + '" waist.';
+      return { size: sizes[idx], note: note, spec: sjSpecs[sizes[idx]] };
+    }
+
+    if (profile === 'balloon_cargo') {
+      var bcSizes = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+      var bw = state.waist + (state.pref > 0 ? 1 : 0);
+      if (bw <= 25) idx = 0;
+      else if (bw <= 27) idx = 1;
+      else if (bw <= 28.5) idx = 2;
+      else if (bw <= 30) idx = 3;
+      else if (bw <= 31.5) idx = 4;
+      else idx = 5;
+      var bcSpecs = {
+        S: 'Waist 24–25" (61–64 cm) · Hip 47.2" · Length 39.4"',
+        M: 'Waist 25.5–27" (65–68 cm) · Hip 48.8" · Length 39.8"',
+        L: 'Waist 27–28.5" (69–72 cm) · Hip 50.4" · Length 40.2"',
+        XL: 'Waist 28.5–30" (73–76 cm) · Hip 52.0" · Length 40.6"',
+        '2XL': 'Waist 30.5–31.5" (77–80 cm) · Hip 53.5" · Length 40.9" (Made to order)',
+        '3XL': 'Waist 32–33" (81–84 cm) · Hip 55.1" · Length 40.9" (Made to order)'
+      };
+      return {
+        size: bcSizes[idx],
+        note: 'High-waisted extreme balloon silhouette with adjustable bungee hems — calibrated to your ' + state.waist + '" natural waist.',
+        spec: bcSpecs[bcSizes[idx]]
+      };
+    }
+
+    if (profile === 'sculptural_trackpant') {
+      var stw = state.waist + (state.pref > 0 ? 1 : 0);
+      if (stw <= 25.5) idx = 0;
+      else if (stw <= 27) idx = 1;
+      else if (stw <= 28.5) idx = 2;
+      else idx = 3;
+      var stSpecs = {
+        S: 'Waist 25.2" (64 cm) · Hip 45.7" · Length 40.2–41.7"',
+        M: 'Waist 26.8" (68 cm) · Hip 47.2" · Length 40.2–42.1"',
+        L: 'Waist 28.3" (72 cm) · Hip 48.8" · Length 40.6–42.5"',
+        XL: 'Waist 29.9" (76 cm) · Hip 50.4" · Length 40.6–42.9"'
+      };
+      return {
+        size: sizes[idx],
+        note: 'High-waisted sculptural wide-leg cut — matched to your ' + state.waist + '" natural waist.',
+        spec: stSpecs[sizes[idx]]
+      };
+    }
+
+    if (profile === 'core_trackpant') {
+      var cw = state.waist + (state.pref > 0 ? 1 : 0);
+      if (cw <= 29) idx = 0;
+      else if (cw <= 31) idx = 1;
+      else if (cw <= 33) idx = 2;
+      else idx = 3;
+      if (state.height >= 184 && idx < 2) idx = 2;
+      var ctSpecs = {
+        S: 'Relaxed waist 28" · Length 40" · Wide-leg drape',
+        M: 'Relaxed waist 30" · Length 40.5" · Wide-leg drape',
+        L: 'Relaxed waist 32" · Length 41" · Wide-leg drape',
+        XL: 'Relaxed waist 34" · Length 41" · Wide-leg drape'
+      };
+      return {
+        size: sizes[idx],
+        note: '330 GSM relaxed wide-leg trackpant — matched to your ' + state.waist + '" waist and ' + cmToFtIn(state.height) + ' frame.',
+        spec: ctSpecs[sizes[idx]]
+      };
+    }
+
+    if (profile === 'utility_shirt') {
+      var uScore = (state.weight < 55 && state.height < 166) ? 0
+        : (state.weight <= 63 && state.height <= 175) ? 1
+        : (state.weight <= 71 && state.height <= 181) ? 2 : 3;
+      idx = clampIdx(uScore + state.pref, sizes);
+      var uSpecs = {
+        S: 'Height 155–165 cm (5\'1"–5\'5") · Weight 45–55 kg',
+        M: 'Height 165–175 cm (5\'5"–5\'9") · Weight 55–63 kg',
+        L: 'Height 170–180 cm (5\'7"–5\'11") · Weight 63–70 kg',
+        XL: 'Height 175–185 cm (5\'9"–6\'1") · Weight 70–80 kg'
+      };
+      return {
+        size: sizes[idx],
+        note: 'Boxy drop-shoulder 4-pocket utility silhouette — matched to your ' + cmToFtIn(state.height) + ' / ' + state.weight + ' kg frame.',
+        spec: uSpecs[sizes[idx]]
+      };
+    }
+
+    if (profile === 'mock_neck_slim') {
+      var mSizes = ['M', 'L', 'XL'];
+      idx = state.weight <= 50 ? 0 : (state.weight <= 60 ? 1 : 2);
+      idx = clampIdx(idx + (state.pref > 0 ? 1 : 0), mSizes);
+      var mSpecs = {
+        M: 'Chest 84 cm (33.1") · Length 49 cm · Ideal 40–50 kg',
+        L: 'Chest 88 cm (34.6") · Length 50.5 cm · Ideal 50–60 kg',
+        XL: 'Chest 92 cm (36.2") · Length 52 cm · Ideal 60–70 kg'
+      };
+      return {
+        size: mSizes[idx],
+        note: 'Slim contoured thermal stretch knit — runs fitted, matched to ' + state.weight + ' kg.',
+        spec: mSpecs[mSizes[idx]]
+      };
+    }
+
+    if (profile === 'asym_tank_slim') {
+      var aSizes = ['M', 'L', 'XL'];
+      idx = state.weight <= 60 ? 0 : (state.weight <= 72 ? 1 : 2);
+      idx = clampIdx(idx + state.pref, aSizes);
+      var aSpecs = {
+        M: 'Chest 92 cm (36.2") · Shoulder 30 cm · Length 66 cm',
+        L: 'Chest 97 cm (38.2") · Shoulder 31 cm · Length 67.2 cm',
+        XL: 'Chest 102 cm (40.2") · Shoulder 32 cm · Length 68.4 cm'
+      };
+      return {
+        size: aSizes[idx],
+        note: 'Slim vertical-ribbed asymmetric zip tank — natural rib stretch matched to ' + cmToFtIn(state.height) + ' / ' + state.weight + ' kg.',
+        spec: aSpecs[aSizes[idx]]
+      };
+    }
+
+    if (profile === 'bomber_shrug') {
+      var bSizes = ['S', 'M', 'L'];
+      idx = (state.weight <= 52 && state.height <= 165) ? 0 : (state.weight <= 64 && state.height <= 174 ? 1 : 2);
+      idx = clampIdx(idx + state.pref, bSizes);
+      var bSpecs = {
+        S: 'Shoulder 39 cm (15.4") · Sleeve 59.5 cm · Length 19.5 cm',
+        M: 'Shoulder 40 cm (15.7") · Sleeve 60.5 cm · Length 20 cm',
+        L: 'Shoulder 41 cm (16.1") · Sleeve 61.5 cm · Length 20.5 cm'
+      };
+      return {
+        size: bSizes[idx],
+        note: 'Open-chest cropped bomber shrug — matched by shoulder/sleeve proportion for ' + cmToFtIn(state.height) + ' / ' + state.weight + ' kg.',
+        spec: bSpecs[bSizes[idx]]
+      };
+    }
+
+    if (profile === 'slim_crop_top') {
+      idx = state.weight <= 48 ? 0 : (state.weight <= 56 ? 1 : (state.weight <= 65 ? 2 : 3));
+      idx = clampIdx(idx + (state.pref > 0 ? 1 : 0), sizes);
+      var scSpecs = {
+        S: 'Chest flat 66 cm (26.0") · Shoulder 33 cm · Length 43 cm',
+        M: 'Chest flat 70 cm (27.6") · Shoulder 34 cm · Length 44 cm',
+        L: 'Chest flat 74 cm (29.1") · Shoulder 35 cm · Length 45 cm',
+        XL: 'Chest flat 78 cm (30.7") · Shoulder 36 cm · Length 46 cm'
+      };
+      return {
+        size: sizes[idx],
+        note: 'Second-skin stretch jersey crop — matched to ' + state.weight + ' kg.',
+        spec: scSpecs[sizes[idx]]
+      };
+    }
+
+    // Default: GRPHX Oversized Heavyweight Tees & Tops (S=42", M=44", L=46", XL=48", XXL=50")
+    var availInfo = getAvailableSizeButtons();
+    var topSizes = availInfo.order.indexOf('XXL') !== -1 ? ['S', 'M', 'L', 'XL', 'XXL'] : ['S', 'M', 'L', 'XL'];
+    var metric = state.weight + (state.height - 170) * 0.45;
+    if (metric < 60) idx = 0;
+    else if (metric < 72) idx = 1;
+    else if (metric < 85) idx = 2;
+    else if (metric < 97 || topSizes.length < 5) idx = 3;
+    else idx = 4;
+    idx = clampIdx(idx + state.pref, topSizes);
+    var tSpecs = {
+      S: 'Chest 42" · Shoulder 20" · Length 27" (Boxy drop-shoulder)',
+      M: 'Chest 44" · Shoulder 21" · Length 28" (Boxy drop-shoulder)',
+      L: 'Chest 46" · Shoulder 22" · Length 29" (Boxy drop-shoulder)',
+      XL: 'Chest 48" · Shoulder 23" · Length 30" (Boxy drop-shoulder)',
+      XXL: 'Chest 50" · Shoulder 24" · Length 31" (Boxy drop-shoulder)'
+    };
+    var prefLabel = state.pref < 0 ? 'a closer structured fit' : (state.pref > 0 ? 'an extra-boxy oversized drape' : 'GRPHX\'s intended heavyweight oversized drape');
+    return {
+      size: topSizes[idx],
+      note: 'Calibrated for ' + cmToFtIn(state.height) + ' · ' + state.weight + ' kg for ' + prefLabel + '.',
+      spec: tSpecs[topSizes[idx]] || ''
+    };
+  }
+
+  var currentRecSize = 'M';
+
+  function updateUI(persist) {
+    if (persist) saveState();
+
+    var hEl = document.getElementById('gxFfHeight');
+    var hOut = document.getElementById('gxFfHeightOut');
+    if (hEl && hOut) {
+      hEl.value = state.height;
+      hOut.textContent = state.unit === 'imp'
+        ? cmToFtIn(state.height) + ' (' + state.height + ' cm)'
+        : state.height + ' cm (' + cmToFtIn(state.height) + ')';
+    }
+
+    var wEl = document.getElementById('gxFfWeight');
+    var wOut = document.getElementById('gxFfWeightOut');
+    if (wEl && wOut) {
+      wEl.value = state.weight;
+      wOut.textContent = state.weight + ' kg';
+    }
+
+    var waEl = document.getElementById('gxFfWaist');
+    var waOut = document.getElementById('gxFfWaistOut');
+    if (waEl && waOut) {
+      waEl.value = state.waist;
+      var wCm = Math.round(state.waist * 2.54);
+      waOut.textContent = state.unit === 'imp'
+        ? state.waist + '" (' + wCm + ' cm)'
+        : wCm + ' cm (' + state.waist + '")';
+    }
+
+    var braVal = document.getElementById('gxBraVal');
+    if (braVal) {
+      var euBand = { 32: 70, 34: 75, 36: 80, 38: 85, 40: 90, 42: 95 }[state.band] || 75;
+      braVal.textContent = state.band + ' / ' + euBand + ' · CUP ' + state.cup;
+    }
+
+    var rec = computeRecommendation();
+    var availInfo = getAvailableSizeButtons();
+    var targetSize = rec.size;
+    var matchObj = availInfo.map[targetSize];
+    if (!matchObj && availInfo.order.length) {
+      // Snap to nearest rendered variant if product starts at M or caps at L
+      var canonical = ['XS', 'S', 'M', 'L', 'XL', '2XL', 'XXL', '3XL'];
+      var targetRank = canonical.indexOf(targetSize);
+      var best = availInfo.order[0];
+      var bestDist = 99;
+      availInfo.order.forEach(function (s) {
+        var r = canonical.indexOf(s);
+        var d = Math.abs((r === -1 ? 2 : r) - (targetRank === -1 ? 2 : targetRank));
+        if (d < bestDist) { bestDist = d; best = s; }
+      });
+      targetSize = best;
+      matchObj = availInfo.map[targetSize];
+    }
+    currentRecSize = targetSize;
+
+    var recSizeEl = document.getElementById('gxFfRecSize');
+    var recNoteEl = document.getElementById('gxFfRecNote');
+    var recSpecEl = document.getElementById('gxFfRecSpec');
+    var badgeEl = document.getElementById('gxFfAvailBadge');
+    var applyBtn = document.getElementById('gxFfApply');
+    var waLink = document.getElementById('gxFfWaLink');
+
+    if (recSizeEl) recSizeEl.textContent = 'SIZE ' + targetSize;
+    if (recNoteEl) recNoteEl.textContent = rec.note;
+    if (recSpecEl) recSpecEl.textContent = rec.spec;
+
+    var isAvail = !matchObj || matchObj.available;
+    if (badgeEl) {
+      badgeEl.textContent = isAvail ? 'IN STOCK' : 'SOLD OUT';
+      badgeEl.classList.toggle('soldout', !isAvail);
+    }
+    if (applyBtn) {
+      applyBtn.disabled = !isAvail;
+      applyBtn.textContent = isAvail ? 'SELECT SIZE ' + targetSize : 'SIZE ' + targetSize + ' — SOLD OUT';
+    }
+
+    if (waLink) {
+      var details = profile === 'sports_bra'
+        ? ('Bra size: ' + state.band + state.cup)
+        : (waEl ? ('Waist: ' + state.waist + '", Height: ' + cmToFtIn(state.height)) : ('Height: ' + cmToFtIn(state.height) + ', Weight: ' + state.weight + ' kg'));
+      var msg = 'Hi GRPHX, I need fit confirmation for ' + productTitle + '. ' + details + ' (Fit Finder suggested ' + targetSize + ').';
+      waLink.href = 'https://wa.me/917836972877?text=' + encodeURIComponent(msg);
+    }
+
+    if (state.saved || persist) {
+      var inlineRec = document.getElementById('gxFfInlineRec');
+      var inlineText = document.getElementById('gxFfInlineText');
+      if (inlineRec && inlineText) {
+        inlineText.innerHTML = 'YOUR EXACT FIT: <strong>SIZE ' + targetSize + '</strong>';
+        inlineRec.classList.add('show');
+      }
+    }
+  }
+
+  function openModal() {
+    updateUI(false);
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  var trigger = document.getElementById('fitFinderBtn');
+  if (trigger) trigger.addEventListener('click', openModal);
+  var editInline = document.getElementById('gxFfInlineEdit');
+  if (editInline) editInline.addEventListener('click', openModal);
+  var closeBtn = document.getElementById('gxFfClose');
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+  modal.querySelectorAll('.gx-ff-units button').forEach(function (b) {
+    if (b.dataset.unit === state.unit) b.classList.add('active');
+    else b.classList.remove('active');
+    b.addEventListener('click', function () {
+      state.unit = b.dataset.unit;
+      modal.querySelectorAll('.gx-ff-units button').forEach(function (x) { x.classList.toggle('active', x === b); });
+      updateUI(true);
+    });
+  });
+
+  var hInput = document.getElementById('gxFfHeight');
+  if (hInput) hInput.addEventListener('input', function () { state.height = Number(hInput.value); updateUI(true); });
+  var wInput = document.getElementById('gxFfWeight');
+  if (wInput) wInput.addEventListener('input', function () { state.weight = Number(wInput.value); updateUI(true); });
+  var waInput = document.getElementById('gxFfWaist');
+  if (waInput) waInput.addEventListener('input', function () { state.waist = Number(waInput.value); updateUI(true); });
+
+  modal.querySelectorAll('#gxFfPref button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.pref = Number(b.dataset.pref || 0);
+      modal.querySelectorAll('#gxFfPref button').forEach(function (x) { x.classList.toggle('active', x === b); });
+      updateUI(true);
+    });
+  });
+
+  modal.querySelectorAll('#gxBraBands button').forEach(function (b) {
+    if (Number(b.dataset.band) === state.band) b.classList.add('active');
+    else b.classList.remove('active');
+    b.addEventListener('click', function () {
+      state.band = Number(b.dataset.band);
+      modal.querySelectorAll('#gxBraBands button').forEach(function (x) { x.classList.toggle('active', x === b); });
+      updateUI(true);
+    });
+  });
+
+  modal.querySelectorAll('#gxBraCups button').forEach(function (b) {
+    if (b.dataset.cup === state.cup) b.classList.add('active');
+    else b.classList.remove('active');
+    b.addEventListener('click', function () {
+      state.cup = b.dataset.cup;
+      modal.querySelectorAll('#gxBraCups button').forEach(function (x) { x.classList.toggle('active', x === b); });
+      updateUI(true);
+    });
+  });
+
+  var applyBtn = document.getElementById('gxFfApply');
+  if (applyBtn) {
+    applyBtn.addEventListener('click', function () {
+      state.saved = true;
+      saveState();
+      var availInfo = getAvailableSizeButtons();
+      var target = availInfo.map[currentRecSize];
+      if (target && target.btn && target.available) {
+        target.btn.click();
+      }
+      updateUI(true);
+      closeModal();
+    });
+  }
+
+  // If returning customer already saved their fit profile, show subtle inline size badge immediately
+  if (state.saved) {
+    updateUI(false);
+  }
+})();
+</script>
+{% endunless %}

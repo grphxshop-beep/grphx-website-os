@@ -1,0 +1,478 @@
+{% comment %}
+  GRPHX — AW27 Minimal Shopping Bag Section
+  Full-page dark minimal aesthetic matching the AW27 website.
+  Uses native Shopify cart and checkout, dynamic quantity updates, line-item removal,
+  discounts compatibility, and shared AW27 navigation.
+{% endcomment %}
+
+{{ 'grphx-aw27-cart.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign aw27_coll = collections['the-reset'] | default: collections['aw27-the-beginning'] | default: collections['aw27'] | default: collections['the-beginning']
+  if aw27_coll != blank and aw27_coll.url != blank
+    assign collection_url = aw27_coll.url
+  else
+    assign collection_url = '/collections/the-reset'
+  endif
+%}
+
+<div class="grphx-aw27-cart-page" data-money-format="{{ shop.money_format | escape }}">
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="header-left">
+      <button id="menuOpen" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">MENU</button>
+    </div>
+    <a class="brand" href="{{ routes.root_url }}" aria-label="GRPHX home">{{ section.settings.brand_text | default: 'GRPHX' }}</a>
+    <div class="header-right">
+      <button id="searchOpen" type="button" aria-label="Search">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6"/></svg>
+        <span>SEARCH</span>
+      </button>
+      <a id="bagOpen" href="{{ routes.cart_url }}" class="active" aria-label="Shopping bag">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+        <span id="cartBagCount">BAG (<span data-cart-count>{{ cart.item_count | default: 0 }}</span>)</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Search Panel -->
+  <div id="searchPanel" class="search-panel">
+    <form action="{{ routes.search_url }}" method="get" role="search">
+      <input name="q" type="search" aria-label="Search products" placeholder="SEARCH GRPHX" value="{{ search.terms | escape }}">
+      <button id="searchClose" type="button">CLOSE</button>
+    </form>
+  </div>
+
+  <!-- Shared AW27 Slide-Out Navigation Drawer -->
+  {% render 'grphx-aw27-sidebar', section: section %}
+
+  <!-- Main Cart Content -->
+  <div id="top" class="cart-main">
+    <div class="cart-container">
+      <div class="cart-header">
+        <span class="cart-eyebrow">{{ section.settings.eyebrow | default: 'GRPHX / THE RESET' }}</span>
+        <h1 class="cart-title">{{ section.settings.heading | default: 'YOUR BAG' }}</h1>
+        <div class="cart-meta">
+          <span class="cart-count-label" data-cart-count-label>
+            {{ cart.item_count }} {% if cart.item_count == 1 %}ITEM{% else %}ITEMS{% endif %}
+          </span>
+          <a href="{{ collection_url }}" class="continue-link">CONTINUE SHOPPING ↗</a>
+        </div>
+      </div>
+
+      <!-- Empty Cart State -->
+      <div id="cartEmptyState" class="cart-empty{% if cart.item_count > 0 %} hidden{% endif %}">
+        <div class="empty-box">
+          <p class="empty-title">{{ section.settings.empty_title | default: 'YOUR BAG IS EMPTY.' }}</p>
+          <p class="empty-sub">{{ section.settings.empty_sub | default: 'Explore Chapter 001 — The Reset.' }}</p>
+          <a href="{{ collection_url }}" class="btn-explore">EXPLORE THE COLLECTION →</a>
+        </div>
+      </div>
+
+      <!-- Active Cart Form -->
+      <form action="{{ routes.cart_url }}" method="post" id="cartForm" class="cart-form{% if cart.item_count == 0 %} hidden{% endif %}" novalidate>
+        <div class="cart-layout">
+          <!-- Items List Column -->
+          <div class="cart-items-wrap">
+            <div class="cart-table-head">
+              <span>ITEM</span>
+              <span>QTY</span>
+              <span class="text-right">TOTAL</span>
+            </div>
+
+            <div class="cart-items" id="cartItemsList">
+              {% for item in cart.items %}
+                <article
+                  class="cart-item"
+                  id="cart-item-{{ item.key }}"
+                  data-line="{{ forloop.index }}"
+                  data-key="{{ item.key }}"
+                  data-variant-id="{{ item.variant_id }}"
+                >
+                  <!-- Product Thumbnail -->
+                  <div class="item-visual">
+                    <a href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                      {% capture gx_display %}{% render "grphx-display-image", product: item.product, variant: item.variant %}{% endcapture %}
+                      {% assign item_image = item.image | default: item.featured_image | default: item.variant.featured_image | default: item.product.featured_image %}
+                      {% if item_image %}
+                        <img
+                          src="{{ gx_display | strip }}"
+                          alt="{{ item_image.alt | default: item.title | escape }}"
+                          width="180"
+                          height="225"
+                          loading="eager"
+                          fetchpriority="high"
+                          decoding="async"
+                          style="display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover;"
+                        >
+                      {% elsif item.image %}
+                        <img
+                          src="{{ item.image }}"
+                          alt="{{ item.title | escape }}"
+                          width="180"
+                          height="225"
+                          loading="eager"
+                          fetchpriority="high"
+                          decoding="async"
+                          style="display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover;"
+                        >
+                      {% else %}
+                        <div class="item-placeholder"></div>
+                      {% endif %}
+                    </a>
+                  </div>
+
+                  <!-- Details & Controls -->
+                  <div class="item-details">
+                    <div class="item-title-row">
+                      <h2 class="item-title">
+                        <a href="{{ item.url }}">{{ item.product.title | default: item.title | upcase }}</a>
+                      </h2>
+                      <div class="item-price-mobile">
+                        {% if item.original_line_price > item.final_line_price %}
+                          <s>{{ item.original_line_price | money }}</s>
+                        {% endif %}
+                        <span class="line-price-val" data-item-line-price>{{ item.final_line_price | money }}</span>
+                      </div>
+                    </div>
+
+                    <!-- Variant Details (Size, Colour, etc.) -->
+                    <div class="item-variants">
+                      {% unless item.product.has_only_default_variant %}
+                        {% for option in item.options_with_values %}
+                          <span class="variant-tag">{{ option.name | upcase }}: <strong>{{ option.value | upcase }}</strong></span>
+                        {% endfor %}
+                      {% endunless %}
+                      {% if item.selling_plan_allocation %}
+                        <span class="selling-plan-tag">{{ item.selling_plan_allocation.selling_plan.name }}</span>
+                      {% endif %}
+                    </div>
+
+                    <!-- Unit Price -->
+                    <div class="item-unit-price">
+                      {% if item.original_price > item.final_price %}
+                        <s>{{ item.original_price | money }}</s>
+                      {% endif %}
+                      <span data-item-unit-price>{{ item.final_price | money }}</span>
+                    </div>
+
+                    <!-- Discounts (Automatic / Line-Level) -->
+                    {% if item.line_level_discount_allocations.size > 0 %}
+                      <ul class="item-discounts" aria-label="Discounts">
+                        {% for discount in item.line_level_discount_allocations %}
+                          <li>{{ discount.discount_application.title | upcase }} (-{{ discount.amount | money }})</li>
+                        {% endfor %}
+                      </ul>
+                    {% endif %}
+
+                    <!-- Controls: Quantity + Remove -->
+                    <div class="item-actions">
+                      <div class="qty-control" role="group" aria-label="Quantity for {{ item.title | escape }}">
+                        <button
+                          type="button"
+                          class="qty-btn minus"
+                          data-action="decrease"
+                          data-key="{{ item.key }}"
+                          aria-label="Decrease quantity for {{ item.title | escape }}"
+                        >−</button>
+                        <input
+                          type="number"
+                          name="updates[]"
+                          class="qty-input"
+                          value="{{ item.quantity }}"
+                          min="0"
+                          max="{{ item.variant.inventory_quantity | default: 99 }}"
+                          aria-label="Quantity for {{ item.title | escape }}"
+                          data-line="{{ forloop.index }}"
+                          data-key="{{ item.key }}"
+                        >
+                        <button
+                          type="button"
+                          class="qty-btn plus"
+                          data-action="increase"
+                          data-key="{{ item.key }}"
+                          aria-label="Increase quantity for {{ item.title | escape }}"
+                        >+</button>
+                      </div>
+
+                      <button
+                        type="button"
+                        class="btn-remove"
+                        data-action="remove"
+                        data-line="{{ forloop.index }}"
+                        data-key="{{ item.key }}"
+                        aria-label="Remove {{ item.title | escape }} from bag"
+                      >
+                        REMOVE
+                      </button>
+                    </div>
+
+                    <div class="item-error" id="item-error-{{ item.key }}" role="alert" aria-live="polite"></div>
+                  </div>
+
+                  <!-- Desktop Line Price -->
+                  <div class="item-price-col">
+                    <div class="item-total-price">
+                      {% if item.original_line_price > item.final_line_price %}
+                        <s>{{ item.original_line_price | money }}</s>
+                      {% endif %}
+                      <span class="line-price-val" data-item-line-price>{{ item.final_line_price | money }}</span>
+                    </div>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Order Summary / Checkout Column -->
+          <div class="cart-summary-wrap">
+            <div class="cart-summary">
+              <h2 class="summary-title">ORDER SUMMARY</h2>
+
+              <div class="summary-row">
+                <span>SUBTOTAL</span>
+                <span class="summary-value" data-cart-subtotal>{{ cart.total_price | money }}</span>
+              </div>
+
+              <!-- Cart-Level Automatic Discounts -->
+              <div
+                class="cart-discounts{% unless cart.cart_level_discount_applications.size > 0 %} hidden{% endunless %}"
+                id="cartDiscountsWrap"
+                aria-label="Cart Discounts"
+              >
+                {% for discount in cart.cart_level_discount_applications %}
+                  <div class="discount-row">
+                    <span>{{ discount.title | upcase }}</span>
+                    <span class="discount-amount">-{{ discount.total_allocated_amount | money }}</span>
+                  </div>
+                {% endfor %}
+              </div>
+
+              <p class="summary-note">Taxes and shipping calculated at checkout.</p>
+
+              {% liquid
+                assign gx_cart_cod_threshold = 159900
+                assign gx_cart_rupees = cart.total_price | divided_by: 100
+                assign gx_cart_adv_rupees = gx_cart_rupees | times: 10 | plus: 50 | divided_by: 100
+                assign gx_cart_adv_cents = gx_cart_adv_rupees | times: 100
+                assign gx_cart_bal_cents = cart.total_price | minus: gx_cart_adv_cents
+              %}
+              <div
+                class="cart-cod-notice{% unless cart.total_price > gx_cart_cod_threshold %} hidden{% endunless %}"
+                id="cartCodNotice"
+                role="note"
+                aria-label="Cash on Delivery 10 percent advance notice"
+              >
+                <div class="cart-cod-notice__head">
+                  <span>COD ORDERS ABOVE ₹1,599</span>
+                  <span class="cart-cod-notice__badge">10% ADVANCE</span>
+                </div>
+                <div class="cart-cod-notice__split">
+                  <div>
+                    <span class="cart-cod-notice__label">PAY NOW (UPI / CARD)</span>
+                    <strong data-cod-advance>{{ gx_cart_adv_cents | money_without_trailing_zeros }}</strong>
+                  </div>
+                  <div>
+                    <span class="cart-cod-notice__label">ON DELIVERY (90%)</span>
+                    <strong data-cod-balance>{{ gx_cart_bal_cents | money_without_trailing_zeros }}</strong>
+                  </div>
+                </div>
+                <p class="cart-cod-notice__copy">
+                  Pay 10% now (UPI / Card) to confirm dispatch. Pay the balance on delivery. This keeps fake orders out and your size reserved for you. Orders up to ₹1,599: full COD available.<br>From 01.01.2027, 8pm IST: prepaid orders get <strong>3% OFF</strong> + priority dispatch.
+                </p>
+              </div>
+
+              <div class="summary-actions">
+                <button type="button" class="btn-checkout" id="checkoutBtn">
+                  PROCEED TO CHECKOUT
+                </button>
+                <noscript>
+                  <button type="submit" name="checkout" class="btn-checkout">
+                    PROCEED TO CHECKOUT
+                  </button>
+                </noscript>
+                <a href="{{ collection_url }}" class="btn-continue">
+                  CONTINUE SHOPPING
+                </a>
+              </div>
+
+              <div class="cart-assurance">
+                <div class="assurance-item">
+                  <span class="assurance-dot">●</span>
+                  <span>FREE SHIPPING ACROSS INDIA</span>
+                </div>
+                <div class="assurance-item">
+                  <span class="assurance-dot">●</span>
+                  <span>7-DAY SIZE EXCHANGE</span>
+                </div>
+                <div class="assurance-item">
+                  <span class="assurance-dot">●</span>
+                  <span>100% AUTHENTIC HEAVYWEIGHT FORM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- AW27 Footer -->
+  <footer id="footer">
+    <div class="footgrid">
+      <div>
+        <strong>{{ section.settings.brand_text | default: 'GRPHX' }}</strong>
+        <p>{{ section.settings.footer_tagline | default: 'NOT MADE TO FIT IN.' }}</p>
+      </div>
+      <div>
+        <p>
+          <a href="{{ collection_url }}">THE RESET</a><br>
+          <a href="{{ pages['about-grphx-1'].url | default: '/pages/about-grphx-1' }}">ABOUT GRPHX</a><br>
+          <a href="{{ section.settings.nav_support_link | default: pages['contact'].url | default: '/pages/contact' }}">SUPPORT &amp; CONTACT</a>
+        </p>
+      </div>
+      <div>
+        <p>
+          <a href="{{ section.settings.nav_shipping_link | default: pages['shipping-delivery'].url | default: pages['shipping'].url | default: '/pages/shipping-delivery' }}">SHIPPING &amp; DELIVERY</a><br>
+          <a href="{{ section.settings.nav_returns_link | default: pages['returns-exchanges'].url | default: '/pages/returns-exchanges' }}">RETURNS &amp; EXCHANGES</a><br>
+          <a href="{{ routes.account_url | default: '/account' }}">ACCOUNT</a><br>
+          <a href="{{ pages['legal'].url | default: '/pages/legal' }}">LEGAL</a>
+        </p>
+      </div>
+    </div>
+    <div class="bottom">
+      <span>{{ section.settings.copyright | default: '© 2026 GRPHX. ALL RIGHTS RESERVED.' }}</span>
+      <span>{{ section.settings.currency_label | default: 'IN / ₹' }}</span>
+    </div>
+  </footer>
+</div>
+
+<script src="{{ 'grphx-aw27-cart.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "GRPHX AW27 Cart",
+  "settings": [
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand Logo Text",
+      "default": "GRPHX"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow Text",
+      "default": "GRPHX / THE RESET"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Cart Heading",
+      "default": "YOUR BAG"
+    },
+    {
+      "type": "text",
+      "id": "empty_title",
+      "label": "Empty Bag Title",
+      "default": "YOUR BAG IS EMPTY."
+    },
+    {
+      "type": "text",
+      "id": "empty_sub",
+      "label": "Empty Bag Subtext",
+      "default": "Explore Chapter 001 — The Reset."
+    },
+    {
+      "type": "text",
+      "id": "footer_tagline",
+      "label": "Footer Tagline",
+      "default": "NOT MADE TO FIT IN."
+    },
+    {
+      "type": "text",
+      "id": "copyright",
+      "label": "Copyright Text",
+      "default": "© 2026 GRPHX. ALL RIGHTS RESERVED."
+    },
+    {
+      "type": "text",
+      "id": "currency_label",
+      "label": "Currency Label",
+      "default": "IN / ₹"
+    },
+    {
+      "type": "header",
+      "content": "Slide-Out Navigation Links"
+    },
+    {
+      "type": "url",
+      "id": "nav_new_arrivals_link",
+      "label": "New Arrivals Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_aw27_link",
+      "label": "AW 27 — The Reset Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_hoodies_link",
+      "label": "Hoodies Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_sweatshirts_link",
+      "label": "Sweatshirts Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_tshirts_link",
+      "label": "T-Shirts Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_trackpants_link",
+      "label": "Trackpants Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_vests_link",
+      "label": "Vests Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_accessories_link",
+      "label": "Accessories Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_about_link",
+      "label": "About GRPHX Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_support_link",
+      "label": "Support Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_account_link",
+      "label": "Account Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_returns_link",
+      "label": "Returns Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_legal_link",
+      "label": "Legal Link"
+    }
+  ]
+}
+{% endschema %}

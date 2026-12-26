@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "grphx_mto_product": {
+      "type": "grphx-made-to-order-product",
+      "settings": {
+        "brand_text": "GRPHX",
+        "default_title": "THERMOCHROMIC TECHNICAL PARKA // FLUID STATE",
+        "default_price": "PRICE TBC"
+      }
+    }
+  },
+  "order": [
+    "grphx_mto_product"
+  ]
+}

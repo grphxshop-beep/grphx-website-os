@@ -1,0 +1,35 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "grphx_aw27_product": {
+      "type": "grphx-aw27-product",
+      "settings": {
+        "brand_text": "GRPHX",
+        "eyebrow_prefix": "THE RESET / AW27",
+        "grayscale_gallery": false,
+        "keep_temp_imagery": true,
+        "purchase_note": "Designed for volume and a considered architectural silhouette. Crafted in small batches.",
+        "fabric_care_fallback": "Heavyweight combed cotton engineered for structure and shape retention. Cold gentle wash inside out; air dry in shade.",
+        "fit_measurements_fallback": "Intentional oversized silhouette. Take your usual size for the signature GRPHX drape, or size down once for a closer fit.",
+        "shipping_returns_text": "Free shipping across India · In-stock orders dispatch within 48 hours. THE RESET dispatch starts from 3rd January 2027. Delivery in 3–7 business days after dispatch. 7-day size exchange.",
+        "size_guide_note": "VERIFIED GARMENT MEASUREMENTS (±1–2 CM TOLERANCE) · MESSAGE US ON WHATSAPP FOR PERSONALIZED SIZING",
+        "feature_eyebrow": "GRPHX / GARMENT STUDY",
+        "feature_heading": "FORM. WEIGHT. DETAIL.",
+        "style_with_heading": "STYLE WITH",
+        "also_like_heading": "YOU MAY ALSO LIKE",
+        "footer_right": "THE RESET / AW27   ·   IN / ₹"
+      }
+    }
+  },
+  "order": [
+    "grphx_aw27_product"
+  ]
+}

@@ -1,0 +1,93 @@
+{% comment %}
+  GRPHX AW27 — Legal & Policies Section
+  Renders the standalone snippet component so both custom page templates and main-page share the identical implementation.
+{% endcomment %}
+
+{% render 'grphx-aw27-legal-page' %}
+
+{% schema %}
+{
+  "name": "GRPHX AW27 Legal Hub",
+  "tag": "section",
+  "class": "section-grphx-aw27-legal",
+  "settings": [
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand Logo Text",
+      "default": "GRPHX"
+    },
+    {
+      "type": "text",
+      "id": "menu_label",
+      "label": "Menu Button Label",
+      "default": "MENU"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow Text",
+      "default": "GRPHX / LEGAL & POLICIES"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Page Heading",
+      "default": "LEGAL"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "POLICIES & INFORMATION"
+    },
+    {
+      "type": "textarea",
+      "id": "intro_text",
+      "label": "Introductory Text",
+      "default": "Official store terms, customer privacy frameworks, and verified operational policies. All guidelines are binding, transparent, and structured for clarity."
+    },
+    {
+      "type": "text",
+      "id": "support_email",
+      "label": "Support Email Address",
+      "default": "grphx.shop@gmail.com"
+    },
+    {
+      "type": "text",
+      "id": "whatsapp_number",
+      "label": "WhatsApp International Number (digits only)",
+      "default": "917836972877"
+    },
+    {
+      "type": "text",
+      "id": "whatsapp_display",
+      "label": "WhatsApp Display Number",
+      "default": "78369 72877"
+    },
+    {
+      "type": "text",
+      "id": "footer_tagline",
+      "label": "Footer Tagline",
+      "default": "NOT MADE TO FIT IN."
+    },
+    {
+      "type": "text",
+      "id": "footer_copyright",
+      "label": "Footer Copyright Text",
+      "default": "© GRPHX 2026 · ALL RIGHTS RESERVED."
+    },
+    {
+      "type": "text",
+      "id": "footer_region",
+      "label": "Footer Region Label",
+      "default": "INDIA / INR"
+    }
+  ],
+  "presets": [
+    {
+      "name": "GRPHX AW27 Legal Hub"
+    }
+  ]
+}
+{% endschema %}

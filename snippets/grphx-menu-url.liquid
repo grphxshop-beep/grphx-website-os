@@ -1,0 +1,57 @@
+{%- liquid
+  assign url = menu_link.url
+  assign item_title = menu_link.title | downcase | strip
+  assign parent = parent_title | downcase | strip
+  if item_title == 'shop'
+    assign url = '/collections/the-unseen-frequency'
+  elsif item_title == 'pre-order' or item_title == 'preorder' or item_title == 'pre-orders' or item_title contains 'pre-order'
+    if collections['activewear'].handle == 'activewear' and collections['activewear'].url != blank
+      assign url = collections['activewear'].url | append: '?view=drop-07'
+    else
+      assign url = '/collections/activewear?view=drop-07'
+    endif
+  elsif parent == 'tees' or parent == 'tee'
+    if item_title == 'men' or item_title == 'male' or item_title == "men's" or item_title == 'tees-male' or item_title == 'tees male'
+      if collections['topwear'].handle == 'topwear' and collections['topwear'].url != blank
+        assign url = collections['topwear'].url | append: '?view=module-upper'
+      else
+        assign url = '/collections/topwear?view=module-upper'
+      endif
+    elsif item_title == 'women' or item_title == 'woman' or item_title == "women's" or item_title == 'tees-women' or item_title == 'tees women'
+      if collections['regular-tees'].handle == 'regular-tees' and collections['regular-tees'].url != blank
+        assign url = collections['regular-tees'].url | append: '?view=module-upper-women'
+      else
+        assign url = '/collections/regular-tees?view=module-upper-women'
+      endif
+    endif
+  elsif parent == 'bottoms' or parent == 'bottom' or parent == 'bottomwear'
+    if item_title == 'men' or item_title == 'male' or item_title == "men's"
+      if collections['bottomwear'].handle == 'bottomwear' and collections['bottomwear'].url != blank
+        assign url = collections['bottomwear'].url | append: '?view=module-bottoms-men'
+      else
+        assign url = '/collections/bottomwear?view=module-bottoms-men'
+      endif
+    elsif item_title == 'women' or item_title == 'woman' or item_title == "women's"
+      if collections['bottomwear'].handle == 'bottomwear' and collections['bottomwear'].url != blank
+        assign url = collections['bottomwear'].url | append: '?view=module-bottoms-women'
+      else
+        assign url = '/collections/bottomwear?view=module-bottoms-women'
+      endif
+    endif
+  elsif parent == 'collections' or parent == 'collection'
+    if item_title == 'chapter one - bottoms' or item_title contains 'chapter one'
+      if collections['bottomwear'].handle == 'bottomwear' and collections['bottomwear'].url != blank
+        assign url = collections['bottomwear'].url | append: '?view=module-bottoms-men'
+      else
+        assign url = '/collections/bottomwear?view=module-bottoms-men'
+      endif
+    elsif item_title == 'chapter 2 - tees' or item_title contains 'chapter 2' or item_title contains 'chapter two'
+      if collections['oversized-tees'].handle == 'oversized-tees' and collections['oversized-tees'].url != blank
+        assign url = collections['oversized-tees'].url | append: '?view=module-chapter-tees'
+      else
+        assign url = '/collections/oversized-tees?view=module-chapter-tees'
+      endif
+    endif
+  endif
+-%}
+{{- url -}}

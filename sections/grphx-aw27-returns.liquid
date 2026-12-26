@@ -1,0 +1,82 @@
+{% comment %}
+  GRPHX AW27 — Returns, Exchanges & Store Credit Section
+  Renders the standalone snippet component so both custom page templates and main-page share the identical implementation.
+{% endcomment %}
+
+{% render 'grphx-aw27-returns-page' %}
+
+{% schema %}
+{
+  "name": "GRPHX AW27 Returns",
+  "tag": "section",
+  "class": "section-grphx-aw27-returns",
+  "settings": [
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand Logo Text",
+      "default": "GRPHX"
+    },
+    {
+      "type": "text",
+      "id": "menu_label",
+      "label": "Menu Button Label",
+      "default": "MENU"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Page Eyebrow",
+      "default": "GRPHX / CUSTOMER CARE"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Page Heading",
+      "default": "RETURNS, EXCHANGES<br>& STORE CREDIT."
+    },
+    {
+      "type": "textarea",
+      "id": "intro_text",
+      "label": "Intro Paragraph",
+      "default": "Everything you need to know about size exchanges, store credit, and return eligibility. Clean, considered, and transparent."
+    },
+    {
+      "type": "text",
+      "id": "whatsapp_number",
+      "label": "WhatsApp Number (Digits Only)",
+      "default": "917836972877"
+    },
+    {
+      "type": "text",
+      "id": "whatsapp_display",
+      "label": "WhatsApp Display Text",
+      "default": "78369 72877"
+    },
+    {
+      "type": "text",
+      "id": "support_email",
+      "label": "Support Email",
+      "default": "grphx.shop@gmail.com"
+    },
+    {
+      "type": "text",
+      "id": "footer_tagline",
+      "label": "Footer Tagline",
+      "default": "NOT MADE TO FIT IN."
+    },
+    {
+      "type": "text",
+      "id": "footer_copyright",
+      "label": "Footer Copyright",
+      "default": "© GRPHX 2026 · ALL RIGHTS RESERVED."
+    },
+    {
+      "type": "text",
+      "id": "footer_region",
+      "label": "Footer Region Indicator",
+      "default": "INDIA / INR"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,23 @@
+# Keep Render / Docker webhook image lean (< 5 MB) and secret-free
+.git/
+.gitignore
+.shopifyignore
+.env
+.env.*
+.DS_Store
+__pycache__/
+*.pyc
+assets/
+exports/
+backups/
+isolated-themes/
+banner-update-20261127/
+topwear-audit.vcTMx1/
+topwear-fix.uj9DVt/
+GRPHX_DTF_Roll_Files/
+scratch/
+*.mp4
+*.zip
+*.pdf
+*.db
+*.html

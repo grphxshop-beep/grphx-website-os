@@ -1,0 +1,236 @@
+{{ 'grphx-subzero.css' | asset_url | stylesheet_tag }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<script>
+  window.GRPHX_SZ_WEBHOOK = {{ section.settings.sheet_webhook | json }};
+</script>
+
+{%- assign sz_target = 1791775800 -%}
+{%- assign sz_now = 'now' | date: '%s' | plus: 0 -%}
+{%- assign sz_diff = sz_target | minus: sz_now -%}
+{%- if sz_diff < 0 -%}{%- assign sz_diff = 0 -%}{%- endif -%}
+{%- assign sz_d = sz_diff | divided_by: 86400 -%}
+{%- assign sz_h = sz_diff | modulo: 86400 | divided_by: 3600 -%}
+{%- assign sz_m = sz_diff | modulo: 3600 | divided_by: 60 -%}
+{%- assign sz_s = sz_diff | modulo: 60 -%}
+{%- assign sz_d_pad = sz_d | prepend: '00' | slice: -2, 2 -%}
+{%- if sz_d > 99 -%}{%- assign sz_d_pad = sz_d | append: '' -%}{%- endif -%}
+{%- assign sz_h_pad = sz_h | prepend: '00' | slice: -2, 2 -%}
+{%- assign sz_m_pad = sz_m | prepend: '00' | slice: -2, 2 -%}
+{%- assign sz_s_pad = sz_s | prepend: '00' | slice: -2, 2 -%}
+{%- assign reel_imgs = 'grphx-sz-01.jpg,grphx-sz-02.jpg,grphx-sz-03.jpg,grphx-sz-04.jpg,grphx-sz-05.jpg' | split: ',' -%}
+<div class="grphx-sz">
+  <section class="grphx-sz-banner" id="banner" aria-label="GRPHX Sub-Zero capsule, autumn winter 2026">
+    <picture>
+      <source media="(min-width: 768px)" srcset="{{ 'grphx-sz-hero-desktop.jpg' | asset_url }}" width="1717" height="916">
+      <img
+        src="{{ 'grphx-sz-hero-mobile.jpg' | asset_url }}"
+        alt="GRPHX Sub-Zero capsule, autumn winter 2026"
+        width="1023"
+        height="1537"
+        loading="lazy"
+      >
+    </picture>
+  </section>
+
+  <h2 class="grphx-sz-drop-kicker">F/W ‘26 SUB-ZERO WINTER DROP</h2>
+
+  <section class="grphx-sz-hero" id="sz-waitlist">
+    <div class="grphx-sz-left">
+    <div class="grphx-sz-reel" aria-hidden="true">
+      <div class="grphx-sz-reel__track">
+        {%- for n in (1..2) -%}
+          {%- for img in reel_imgs -%}
+            <img src="{{ img | asset_url }}" alt="" width="400" height="500" loading="lazy">
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    </div>
+    <section class="grphx-sz-count" id="countdown" aria-label="Time until Sub-Zero opens">
+      <p class="grphx-sz-eyebrow">Opens 12 October 2026 · 9:00 AM IST</p>
+      <div class="grphx-sz-cells" role="timer" datetime="2026-10-12T09:00:00+05:30">
+        <div class="grphx-sz-cell"><div class="grphx-sz-num" id="sz-cd-d">{{ sz_d_pad }}</div><span>Days</span></div>
+        <div class="grphx-sz-cell"><div class="grphx-sz-num" id="sz-cd-h">{{ sz_h_pad }}</div><span>Hours</span></div>
+        <div class="grphx-sz-cell"><div class="grphx-sz-num" id="sz-cd-m">{{ sz_m_pad }}</div><span>Minutes</span></div>
+        <div class="grphx-sz-cell"><div class="grphx-sz-num" id="sz-cd-s">{{ sz_s_pad }}</div><span>Seconds</span></div>
+      </div>
+      <p class="grphx-sz-aside" id="sz-cd-line" hidden>{{ sz_d }} days {{ sz_h_pad }} hours {{ sz_m_pad }} minutes {{ sz_s_pad }} seconds</p>
+      <p class="grphx-sz-eyebrow" id="sz-cd-closed" hidden>The list is closed.</p>
+    </section>
+    </div>
+    <div class="grphx-sz-hero-copy">
+      <h2 class="grphx-sz-title">SUB-ZERO</h2>
+      <p class="grphx-sz-lede">
+        A heavyweight outer layer. Opens 12 October 2026, 9:00 AM IST. You are not charged today.
+      </p>
+      {% form 'contact', id: 'sz-wait-hero', class: 'grphx-sz-form' %}
+        <input type="hidden" name="contact[subject]" value="GRPHX Sub-Zero waitlist">
+        {% if form.posted_successfully? %}
+          <p class="grphx-sz-msg">You're on the list.</p>
+          <p class="grphx-sz-aside">Ships inside India. Waitlist is open worldwide.</p>
+        {% else %}
+          {% if form.errors %}
+            <p class="grphx-sz-msg is-err">{{ form.errors | default_errors }}</p>
+          {% endif %}
+          <div>
+            <label for="sz-hero-name">Name</label>
+            <input id="sz-hero-name" name="contact[name]" autocomplete="name" required>
+          </div>
+          <div>
+            <label for="sz-hero-email">Email</label>
+            <input id="sz-hero-email" name="contact[email]" type="email" autocomplete="email" required>
+          </div>
+          <button type="submit" class="grphx-sz-btn">JOIN THE WAITLIST</button>
+          <p class="grphx-sz-aside">Ships inside India. Waitlist is open worldwide.</p>
+          <p class="grphx-sz-msg" data-sz-msg></p>
+        {% endif %}
+      {% endform %}
+    </div>
+  </section>
+</div>
+
+<style>
+  .grphx-sz-drop-kicker {
+    margin: 0;
+    padding: 1.35rem 1rem .35rem;
+    text-align: center;
+    font-size: clamp(1.55rem, 3.2vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .grphx-sz .grphx-sz-hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-items: start;
+    padding: 1rem 1rem 1.25rem;
+    max-width: none;
+  }
+  @media (min-width: 960px) {
+    .grphx-sz .grphx-sz-hero {
+      grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
+      gap: 1.5rem 2rem;
+      padding: 1.15rem 1rem 1.35rem;
+    }
+  }
+  .grphx-sz-reel {
+    overflow: hidden;
+    min-width: 0;
+    min-height: 14rem;
+    background: none;
+  }
+  .grphx-sz-reel__track {
+    display: flex;
+    height: 14rem;
+    width: max-content;
+    gap: .35rem;
+    align-items: stretch;
+    animation: grphx-sz-reel 38s linear infinite;
+  }
+  .grphx-sz .grphx-sz-reel__track img {
+    height: 100% !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    flex: 0 0 auto;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+    filter: none;
+    background: none;
+  }
+  @media (min-width: 960px) {
+    .grphx-sz-reel,
+    .grphx-sz-reel__track { height: 22rem; min-height: 22rem; }
+  }
+  @keyframes grphx-sz-reel {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grphx-sz-reel__track { animation: none; }
+  }
+  .grphx-sz .grphx-sz-lede {
+    font-size: 1.5rem;
+  }
+  .grphx-sz .grphx-sz-form label {
+    font-size: 1.15rem;
+  }
+  .grphx-sz .grphx-sz-form input {
+    font-size: 1.25rem;
+  }
+  .grphx-sz .grphx-sz-hero .grphx-sz-form {
+    margin-top: 1.1rem;
+    max-width: none;
+    width: 100%;
+  }
+  .grphx-sz-left {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .grphx-sz .grphx-sz-hero .grphx-sz-count {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 1rem .5rem .25rem;
+    border: 0;
+  }
+  .grphx-sz .grphx-sz-hero .grphx-sz-count .grphx-sz-eyebrow {
+    margin: 0 0 .6rem;
+  }
+  .grphx-sz .grphx-sz-hero .grphx-sz-count .grphx-sz-cells {
+    justify-content: center;
+    gap: 1.25rem;
+  }
+  .grphx-sz .grphx-sz-hero .grphx-sz-count .grphx-sz-num {
+    font-size: 3.8rem;
+    line-height: 1;
+  }
+  .grphx-sz .grphx-sz-hero .grphx-sz-count .grphx-sz-cell span {
+    font-size: 1.15rem;
+  }
+  @media (min-width: 640px) {
+    .grphx-sz .grphx-sz-hero .grphx-sz-count .grphx-sz-num {
+      font-size: 5rem;
+    }
+  }
+</style>
+
+<script src="{{ 'grphx-subzero.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "GRPHX Sub-Zero home",
+  "tag": "section",
+  "class": "grphx-sz-section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "type_banner_desktop",
+      "label": "Type banner desktop"
+    },
+    {
+      "type": "image_picker",
+      "id": "type_banner_mobile",
+      "label": "Type banner mobile"
+    },
+    {
+      "type": "text",
+      "id": "sheet_webhook",
+      "label": "Waitlist sheet webhook",
+      "default": "https://script.google.com/macros/s/AKfycbx5ZTnlWLrexxTyPtXbijEnIyM8Xk6nZOM3T52J_3fcqU8NHSsO5tG_Bl0h46K9VOkU2g/exec"
+    }
+  ],
+  "presets": [
+    { "name": "GRPHX Sub-Zero home" }
+  ]
+}
+{% endschema %}

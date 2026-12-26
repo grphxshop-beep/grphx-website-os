@@ -1,0 +1,119 @@
+{% assign is_lower_body = false %}
+{% assign lower_keywords = "track,pant,short,bottom,lower" | split: "," %}
+{% assign prod_type = product.type | downcase %}
+{% assign prod_title = product.title | downcase %}
+
+{% for keyword in lower_keywords %}
+  {% if prod_type contains keyword or prod_title contains keyword %}
+    {% assign is_lower_body = true %}
+    {% break %}
+  {% endif %}
+{% endfor %}
+
+{% unless is_lower_body %}
+<div class="vto-container" style="margin-top: 12px;">
+  <button type="button" id="vto-open-btn" class="gx-pdp__atc" style="background: #fff; color: #000; border: 1px solid #000;">
+    Try It On (AI)
+  </button>
+</div>
+
+<div id="vto-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:#fff; padding:24px; max-width:400px; width:90%; border-radius:8px; position:relative;">
+    <button id="vto-close-btn" style="position:absolute; top:12px; right:12px; background:none; border:none; font-size:24px; cursor:pointer;">&times;</button>
+    <h3 style="margin-top:0;">Virtual Try-On</h3>
+    <p style="font-size:13px; margin-bottom:16px;">Upload a straight-facing photo of yourself to see how this fits.</p>
+    
+    <input type="file" id="vto-image-upload" accept="image/*" style="display:block; margin-bottom:16px; width:100%;">
+    
+    <button id="vto-submit-btn" class="gx-pdp__atc" style="width:100%;">Generate Preview</button>
+    
+    <div id="vto-loading" style="display:none; margin-top:16px; text-align:center; font-size:13px;">
+      <p>AI is fitting the garment... (takes ~15 seconds)</p>
+    </div>
+    
+    <div id="vto-result-container" style="display:none; margin-top:16px;">
+      <img id="vto-result-image" src="" style="width:100%; border-radius:4px; display:block;">
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const openBtn = document.getElementById('vto-open-btn');
+  if (!openBtn) return; // Exit if button is not rendered
+
+  const closeBtn = document.getElementById('vto-close-btn');
+  const modal = document.getElementById('vto-modal');
+  const submitBtn = document.getElementById('vto-submit-btn');
+  const fileInput = document.getElementById('vto-image-upload');
+  const loading = document.getElementById('vto-loading');
+  const resultContainer = document.getElementById('vto-result-container');
+  const resultImg = document.getElementById('vto-result-image');
+  
+  const garmentUrl = "https:{{ product.featured_image | img_url: '800x' }}";
+  const category = 'upper_body'; // Always upper body now since lower body is excluded
+  const garmentDes = {{ product.title | json }};
+
+  openBtn.addEventListener('click', () => {
+    modal.style.display = 'flex';
+  });
+
+  closeBtn.addEventListener('click', () => {
+    modal.style.display = 'none';
+  });
+
+  submitBtn.addEventListener('click', async () => {
+    if (!fileInput.files || fileInput.files.length === 0) {
+      alert('Please upload a photo first!');
+      return;
+    }
+
+    const file = fileInput.files[0];
+    const formData = new FormData();
+    formData.append('user_image', file);
+    formData.append('garment_url', garmentUrl);
+    formData.append('category', category);
+    formData.append('garment_des', garmentDes);
+
+    submitBtn.style.display = 'none';
+    loading.style.display = 'block';
+    resultContainer.style.display = 'none';
+
+    try {
+      const BACKEND_URL = 'https://grphx-vto-accurate.vercel.app/api/try-on';
+      
+      const response = await fetch(BACKEND_URL, {
+        method: 'POST',
+        body: formData
+      });
+      
+      const data = await response.json();
+      
+      if (data.success && data.result_url) {
+        console.log("VTO Result:", data.result_url);
+        // Handle array, object, or string
+        let finalUrl = data.result_url;
+        if (Array.isArray(finalUrl)) finalUrl = finalUrl[0];
+        else if (typeof finalUrl === 'object' && finalUrl.url) finalUrl = finalUrl.url;
+        else if (typeof finalUrl === 'object' && Object.keys(finalUrl).length === 0) {
+            // It might be an empty object because FileOutput didn't serialize.
+            // But if it's an array of FileOutput, it might serialize as [{}]
+            // Let's fallback to asking user to wait.
+        }
+        
+        resultImg.src = typeof finalUrl === 'string' ? finalUrl : JSON.stringify(finalUrl);
+        resultContainer.style.display = 'block';
+      } else {
+        alert('AI Failed: ' + (data.error || 'Unknown error'));
+        submitBtn.style.display = 'block';
+      }
+    } catch (err) {
+      alert('Network Error. Please try again later.');
+      submitBtn.style.display = 'block';
+    } finally {
+      loading.style.display = 'none';
+    }
+  });
+});
+</script>
+{% endunless %}

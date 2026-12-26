@@ -1,0 +1,2674 @@
+{% comment %}
+  GRPHX — AW27 Gaming Zone Section (Phase 2)
+  Editorial Brutalist Monochrome Weekly Challenges
+  Formats: The Imposter | Flash Memory | Break the Code | The Final Look
+  Strictly 1 active game per ISO week, +5 points on first weekly win, unlimited retries.
+{% endcomment %}
+
+<div class="grphx-gaming-page" id="grphx-gaming-root" data-customer-id="{{ customer.id | default: '' }}">
+  <!-- AW27 Header -->
+  <header class="aw27-gaming-header" role="banner">
+    <div class="header-left">
+      <button class="menu-btn" id="menuOpen" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
+        {{ section.settings.menu_label | default: 'MENU' }}
+      </button>
+    </div>
+
+    <a class="brand" href="{{ routes.root_url }}" aria-label="GRPHX Home">
+      {{ section.settings.brand_text | default: 'GRPHX' }}
+    </a>
+
+    <div class="header-right">
+      <button class="iconbtn" id="searchOpen" type="button" aria-label="Search">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6"/></svg>
+        <span>SEARCH</span>
+      </button>
+      <a class="iconbtn" id="bagOpen" href="{{ routes.cart_url }}" aria-label="Shopping bag">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+        <span id="gamingBagCount">BAG ({{ cart.item_count | default: 0 }})</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Search Panel Overlay -->
+  <div id="searchPanel" class="search-panel" role="dialog" aria-modal="true" aria-label="Search site">
+    <button id="searchClose" class="search-close-btn" type="button">CLOSE ✕</button>
+    <form action="{{ routes.search_url }}" method="get" role="search">
+      <input name="q" type="search" placeholder="SEARCH GRPHX" aria-label="Search products and collections">
+    </form>
+  </div>
+
+  <!-- Navigation Drawer Backdrop Overlay -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- AW27 Shared Sidebar Drawer -->
+  {% render 'grphx-aw27-sidebar', section: section %}
+
+  <main class="gaming-container" id="top">
+    <!-- Breadcrumb & Top Meta -->
+    <div class="gaming-top-bar">
+      <div class="eyebrow-tag">ARCHIVE PROTOCOL // AW27 GAMING ZONE</div>
+      <div class="gaming-meta-group">
+        <button class="top-meta-btn" id="openHowToPlayBtn" type="button" aria-label="Open how to play instructions">HOW TO PLAY</button>
+        <a id="walletLink" href="{{ routes.account_url }}" class="wallet-badge" id="gamingWalletBadge" aria-label="Archive Pass Wallet">
+          PASS: <strong id="gamingPointsVal">--</strong> PTS
+        </a>
+        <div class="cycle-pill" id="gamingCyclePill">CYCLE: LOADING...</div>
+      </div>
+    </div>
+
+    <!-- Title & Rules Intro -->
+    <div class="gaming-intro">
+      <h1 class="gaming-title">WEEKLY ARCHIVE<br>CHALLENGE.</h1>
+      <p class="gaming-subtitle">
+        One locked challenge per calendar week. Unlimited attempts.
+        Solve the active protocol to earn exactly <strong>+5 loyalty points</strong> accredited to your archive pass.
+      </p>
+
+      {%- unless customer -%}
+        <div class="guest-banner" id="guestBanner">
+          <div class="guest-icon">&#9888;</div>
+          <div class="guest-text">
+            <strong>GUEST MODE ACTIVE</strong> — You can play and solve the protocol, but authentication is required to claim your +5 points.
+          </div>
+          <a href="{{ routes.account_login_url }}" class="guest-login-btn">SIGN IN TO CLAIM</a>
+        </div>
+      {%- endunless -%}
+    </div>
+
+    <!-- Active Challenge Card -->
+    <div class="challenge-card" id="challengeCard">
+      <!-- Challenge Header -->
+      <div class="challenge-card-header">
+        <div>
+          <span class="challenge-type" id="challengeType">LOADING PROTOCOL...</span>
+          <h2 class="challenge-heading" id="challengeHeading">INITIALIZING CHALLENGE</h2>
+        </div>
+        <div class="challenge-reward-badge">
+          <span class="reward-lbl">REWARD</span>
+          <span class="reward-pts">+5 PTS</span>
+        </div>
+      </div>
+
+      <!-- Challenge Instructions -->
+      <div class="challenge-instructions" id="challengeInstructions">
+        Loading challenge data from secure archive...
+      </div>
+
+      <!-- Dynamic Game Frame -->
+      <div class="game-stage" id="gameStage">
+        <!-- Injected via JavaScript based on active game format -->
+        <div class="stage-loader" id="stageLoader">
+          <div class="loader-spinner"></div>
+          <span>CONNECTING TO ARCHIVE GATEWAY...</span>
+        </div>
+      </div>
+
+      <!-- Feedback / Result Banner -->
+      <div class="challenge-feedback" id="challengeFeedback" style="display: none;"></div>
+
+      <!-- Card Footer & Meta -->
+      <div class="challenge-card-footer">
+        <div class="footer-meta" id="challengeSchedule">SCHEDULE: MONDAY 00:00 — SUNDAY 23:59 IST</div>
+        <div class="footer-status" id="challengeStatusIndicator">STATUS: READY</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+       "HOW TO PLAY" Introduction Modal Overlay
+       ========================================================================== -->
+  <div class="how-to-play-overlay hidden" id="howToPlayModal" role="dialog" aria-modal="true" aria-labelledby="howToPlayTitle">
+    <div class="how-to-play-card">
+      <div class="how-to-play-eyebrow">FIRST TIME PLAYING?</div>
+      <h2 class="how-to-play-title" id="howToPlayTitle">HOW TO PLAY</h2>
+      <p class="how-to-play-step">Swipe or use arrow keys to move all tiles.</p>
+
+      <!-- Vertical Sequence: 2+2=4 to 32+32=64 -->
+      <div class="how-to-play-sequence" aria-label="Merge sequence from 2 plus 2 to 32 plus 32">
+        <div class="sequence-row">
+          <div class="mini-tile" data-val="2">2</div>
+          <span class="math-operator">+</span>
+          <div class="mini-tile" data-val="2">2</div>
+          <span class="math-operator">=</span>
+          <div class="mini-tile" data-val="4">4</div>
+        </div>
+        <div class="sequence-row">
+          <div class="mini-tile" data-val="4">4</div>
+          <span class="math-operator">+</span>
+          <div class="mini-tile" data-val="4">4</div>
+          <span class="math-operator">=</span>
+          <div class="mini-tile" data-val="8">8</div>
+        </div>
+        <div class="sequence-row">
+          <div class="mini-tile" data-val="8">8</div>
+          <span class="math-operator">+</span>
+          <div class="mini-tile" data-val="8">8</div>
+          <span class="math-operator">=</span>
+          <div class="mini-tile" data-val="16">16</div>
+        </div>
+        <div class="sequence-row">
+          <div class="mini-tile" data-val="16">16</div>
+          <span class="math-operator">+</span>
+          <div class="mini-tile" data-val="16">16</div>
+          <span class="math-operator">=</span>
+          <div class="mini-tile" data-val="32">32</div>
+        </div>
+        <div class="sequence-row">
+          <div class="mini-tile" data-val="32">32</div>
+          <span class="math-operator">+</span>
+          <div class="mini-tile" data-val="32">32</div>
+          <span class="math-operator">=</span>
+          <div class="mini-tile" data-val="64">64</div>
+        </div>
+      </div>
+
+      <p class="how-to-play-sequence-caption">Keep merging matching tiles until you reach 1024.</p>
+
+      <div class="how-to-play-goal">
+        <strong>GOAL:</strong> Reach the <strong>1024 tile</strong> to earn <strong>+5 loyalty points</strong>.
+      </div>
+
+      <button class="start-game-btn" id="startGameBtn" type="button">START GAME</button>
+    </div>
+  </div>
+  </main>
+
+  <!-- AW27 Approved Minimal Footer -->
+  <footer id="footer" class="aw27-gaming-footer">
+    <div class="footer-grid">
+      <div>
+        <strong>{{ section.settings.brand_text | default: 'GRPHX' }}</strong>
+        <p>NOT MADE TO FIT IN.</p>
+      </div>
+      <div>
+        <div class="foot-col-title">COLLECTION</div>
+        <p>
+          <a href="/collections/aw27-the-reset">THE RESET / AW27</a><br>
+          <a href="{{ pages['about-grphx-1'].url | default: '/pages/about-grphx-1' }}">ABOUT GRPHX</a>
+        </p>
+      </div>
+      <div>
+        <div class="foot-col-title">CUSTOMER CARE</div>
+        <p>
+          <a href="{{ pages['contact'].url | default: '/pages/contact' }}">SUPPORT &amp; CONTACT</a><br>
+          <a href="{{ pages['shipping-delivery'].url | default: pages['shipping'].url | default: '/pages/shipping-delivery' }}">SHIPPING &amp; DELIVERY</a><br>
+          <a href="{{ pages['returns-exchanges'].url | default: '/pages/returns-exchanges' }}">RETURNS &amp; EXCHANGES</a><br>
+          <a href="{{ pages['gaming-zone'].url | default: '/pages/gaming-zone' }}?view=gaming-zone">GAMING ZONE // +5 PTS</a><br>
+          <a href="{{ pages['legal'].url | default: '/pages/legal' }}">LEGAL</a><br>
+          <a href="https://instagram.com/grphx.in" target="_blank" rel="noopener">INSTAGRAM / @GRPHX.IN</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© GRPHX 2026 · ALL RIGHTS RESERVED.</span>
+      <span>INDIA / INR</span>
+    </div>
+  </footer>
+</div>
+
+<style>
+  /* =====================================================================
+     GRPHX AW27 — BRUTALIST EDITORIAL GAMING ZONE STYLING
+     Strict Monochrome: #000000, #ffffff, #111111, #222222, #888888
+     ===================================================================== */
+  body:has(.grphx-gaming-page) #shopify-section-header,
+  body:has(.grphx-gaming-page) #shopify-section-announcement-bar,
+  body:has(.grphx-gaming-page) .shopify-section-group-header-group,
+  body:has(.grphx-gaming-page) .shopify-section-group-footer-group,
+  body:has(.grphx-gaming-page) .shopify-section-group-popup-group,
+  body:has(.grphx-gaming-page) .multitasking-bar {
+    display: none !important;
+  }
+
+  body:has(.grphx-gaming-page) #MainContent {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  /* AW27 Topbar Header */
+  .aw27-gaming-header {
+    height: 72px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10, 10, 10, 0.98);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4.1%;
+  }
+  .aw27-gaming-header .brand {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-weight: 800;
+    font-size: 24px;
+    letter-spacing: -1.6px;
+    color: #ffffff;
+    text-decoration: none;
+  }
+  .aw27-gaming-header .header-left,
+  .aw27-gaming-header .header-right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .aw27-gaming-header .menu-btn {
+    border: 0;
+    background: transparent;
+    padding: 8px 0;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .aw27-gaming-header .iconbtn {
+    border: 0;
+    background: transparent;
+    padding: 8px 0;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .aw27-gaming-header .icon {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.5;
+  }
+
+  /* AW27 Search Panel */
+  .grphx-gaming-page .search-panel {
+    display: none;
+    position: fixed;
+    z-index: 35;
+    top: 72px;
+    left: 0;
+    right: 0;
+    background: #111111;
+    padding: 24px 5%;
+    border-bottom: 1px solid #222222;
+  }
+  .grphx-gaming-page .search-panel.show {
+    display: flex;
+    gap: 14px;
+  }
+  .grphx-gaming-page .search-panel form {
+    display: flex;
+    gap: 14px;
+    flex: 1;
+    margin: 0;
+  }
+  .grphx-gaming-page .search-panel input {
+    border: 0;
+    border-bottom: 1px solid #555555;
+    background: transparent;
+    outline: 0;
+    padding: 12px;
+    font-size: 16px;
+    flex: 1;
+    color: #ffffff;
+  }
+  .grphx-gaming-page .search-panel .search-close-btn {
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+  }
+
+  /* AW27 Navigation Drawer Backdrop & Sidebar */
+  .grphx-gaming-page .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 39;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.28s, visibility 0.28s;
+  }
+  .grphx-gaming-page .overlay.show,
+  .grphx-gaming-page .overlay.open {
+    display: block;
+    opacity: 1;
+    visibility: visible;
+  }
+  .grphx-gaming-page .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(310px, 85vw);
+    background: #0d0d0d;
+    color: #ffffff;
+    z-index: 40;
+    transform: translateX(-105%);
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+    padding: 28px 29px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    border-right: 1px solid #222222;
+  }
+  .grphx-gaming-page .sidebar.show,
+  .grphx-gaming-page .sidebar.open {
+    transform: none;
+  }
+  .grphx-gaming-page .sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 36px;
+  }
+  .grphx-gaming-page .sidebar-logo {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #ffffff;
+    text-decoration: none;
+    margin: 0;
+    display: block;
+  }
+  .grphx-gaming-page .sidebar .close,
+  .grphx-gaming-page .sidebar .close-btn {
+    align-self: flex-start;
+    border: 0;
+    background: transparent;
+    font-size: 24px;
+    padding: 4px 0 18px;
+    line-height: 1;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .grphx-gaming-page .sidebar .menu-list {
+    display: grid;
+    gap: 16px;
+  }
+  .grphx-gaming-page .sidebar .menu-list a {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.075em;
+    color: #ffffff;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: opacity 0.2s;
+  }
+  .grphx-gaming-page .sidebar .menu-list a:hover {
+    opacity: 0.6;
+  }
+  .grphx-gaming-page .sidebar .rule,
+  .grphx-gaming-page .sidebar .sidebar-rule {
+    margin: 6px 0;
+    font-weight: 700;
+    color: #444444;
+  }
+  .grphx-gaming-page .sidebar .currency {
+    margin-top: auto;
+    padding-top: 22px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #888888;
+  }
+
+  /* AW27 Footer */
+  .aw27-gaming-footer {
+    background: #0a0a0a;
+    border-top: 1px solid #1a1a1a;
+    color: #eeeeee;
+    padding: 60px 5% 35px;
+    margin-top: 4rem;
+  }
+  .aw27-gaming-footer .footer-grid {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    flex-wrap: wrap;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .aw27-gaming-footer strong {
+    font-size: 28px;
+    letter-spacing: -0.07em;
+    font-weight: 900;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .aw27-gaming-footer p {
+    font-size: 11px;
+    line-height: 2;
+    color: #888888;
+    margin: 0;
+  }
+  .aw27-gaming-footer a {
+    color: #aaaaaa;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .aw27-gaming-footer a:hover {
+    color: #ffffff;
+  }
+  .aw27-gaming-footer .foot-col-title {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    font-weight: 700;
+    color: #666666;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .aw27-gaming-footer .footer-bottom {
+    border-top: 1px solid #1a1a1a;
+    margin-top: 50px;
+    padding-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    color: #666666;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  @media (max-width: 800px) {
+    .aw27-gaming-header {
+      height: 60px;
+      padding: 0 5%;
+    }
+    .aw27-gaming-header .brand {
+      font-size: 21px;
+    }
+    .aw27-gaming-header .header-left .menu-btn {
+      font-size: 10px;
+    }
+    .aw27-gaming-header .header-right {
+      gap: 14px;
+    }
+    .aw27-gaming-header .header-right .iconbtn span {
+      display: none;
+    }
+    .grphx-gaming-page .search-panel {
+      top: 60px;
+    }
+    .aw27-gaming-footer .footer-grid {
+      flex-direction: column;
+      gap: 25px;
+    }
+  }
+
+  .grphx-gaming-page {
+    background-color: #000000;
+    color: #ffffff;
+    min-height: calc(100vh - 120px);
+    font-family: Arial, Helvetica, sans-serif;
+    letter-spacing: 0.03em;
+    padding-bottom: 5rem;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .grphx-gaming-page a,
+  .grphx-gaming-page a:visited,
+  .grphx-gaming-page a:hover,
+  .grphx-gaming-page a:active {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .grphx-gaming-page button {
+    font: inherit;
+    cursor: pointer;
+    color: inherit;
+    background: transparent;
+    border: none;
+  }
+
+  .gaming-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+    box-sizing: border-box;
+  }
+
+  .gaming-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border-bottom: 1px solid #1a1a1a;
+    padding-bottom: 0.85rem;
+    margin-bottom: 2rem;
+  }
+
+  .gaming-meta-group {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .top-meta-btn {
+    background: #111111;
+    border: 1px solid #333333;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 0.35rem 0.75rem;
+    font-family: monospace;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+
+  .top-meta-btn:hover {
+    background: #222222;
+    border-color: #666666;
+  }
+
+  .wallet-badge {
+    padding: 0.35rem 0.75rem;
+    background: #111111;
+    border: 1px solid #333333;
+    font-family: monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: #cccccc;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+
+  .wallet-badge:hover {
+    border-color: #666666;
+    color: #ffffff;
+  }
+
+  .wallet-badge strong {
+    color: #ffffff;
+  }
+
+  .eyebrow-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: #777777;
+    font-family: monospace;
+  }
+
+  .cycle-pill {
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-family: monospace;
+    padding: 0.2rem 0.5rem;
+    background: #111111;
+    border: 1px solid #2a2a2a;
+    color: #aaaaaa;
+  }
+
+  .gaming-intro {
+    margin-bottom: 2.5rem;
+  }
+
+  .gaming-title {
+    font-size: 2.5rem;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .gaming-title {
+      font-size: 3.5rem;
+    }
+  }
+
+  .gaming-subtitle {
+    font-size: 0.9rem;
+    color: #888888;
+    max-width: 600px;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .gaming-subtitle strong {
+    color: #ffffff;
+  }
+
+  /* Guest Banner */
+  .guest-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    background: #0d0d0d;
+    border: 1px solid #262626;
+    padding: 1rem 1.25rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .guest-banner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .guest-icon {
+    color: #aaaaaa;
+    font-size: 1rem;
+  }
+
+  .guest-text {
+    font-size: 0.8rem;
+    color: #aaaaaa;
+    line-height: 1.4;
+    flex: 1;
+  }
+
+  .grphx-gaming-page .guest-login-btn,
+  .grphx-gaming-page a.guest-login-btn,
+  .grphx-gaming-page a.guest-login-btn:visited {
+    display: inline-block;
+    padding: 0.55rem 1.25rem;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-decoration: none !important;
+    text-align: center;
+    border: 1px solid #ffffff;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .grphx-gaming-page .guest-login-btn:hover,
+  .grphx-gaming-page a.guest-login-btn:hover {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border-color: #ffffff !important;
+  }
+
+  .grphx-gaming-page .guest-login-btn:focus-visible,
+  .grphx-gaming-page a.guest-login-btn:focus-visible {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border-color: #ffffff !important;
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  .grphx-gaming-page .guest-login-btn:active,
+  .grphx-gaming-page a.guest-login-btn:active {
+    background-color: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: #cccccc !important;
+  }
+
+  @media (max-width: 640px) {
+    .grphx-gaming-page .guest-banner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1rem;
+    }
+    .grphx-gaming-page .guest-login-btn,
+    .grphx-gaming-page a.guest-login-btn {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.75rem 1rem;
+      font-size: 0.8rem;
+    }
+  }
+
+  /* Challenge Main Card */
+  .challenge-card {
+    background: #000000;
+    border: 1px solid #222222;
+    padding: 2rem;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  .challenge-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid #1a1a1a;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .challenge-type {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: #666666;
+    display: block;
+    margin-bottom: 0.25rem;
+    font-family: monospace;
+  }
+
+  .challenge-heading {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  .challenge-reward-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .reward-lbl {
+    font-size: 0.65rem;
+    color: #666666;
+    letter-spacing: 0.15em;
+    font-family: monospace;
+  }
+
+  .reward-pts {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #ffffff;
+    font-family: monospace;
+  }
+
+  .challenge-instructions {
+    font-size: 0.85rem;
+    color: #aaaaaa;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: #080808;
+    border-left: 2px solid #333333;
+    white-space: pre-line;
+  }
+
+  /* Game Stage */
+  .game-stage {
+    min-height: 240px;
+    margin-bottom: 2rem;
+  }
+
+  .stage-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    height: 240px;
+    font-size: 0.75rem;
+    color: #666666;
+    font-family: monospace;
+    letter-spacing: 0.1em;
+  }
+
+  .loader-spinner {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #222222;
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Challenge Feedback Banner */
+  .challenge-feedback {
+    padding: 1rem 1.25rem;
+    margin-bottom: 2rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    border: 1px solid #333333;
+    line-height: 1.5;
+  }
+
+  .feedback-success {
+    background: #081408;
+    border-color: #2e5c2e;
+    color: #bbf7bb;
+  }
+
+  .feedback-error {
+    background: #140808;
+    border-color: #5c2e2e;
+    color: #f7bbbb;
+  }
+
+  .feedback-already {
+    background: #0d0d0d;
+    border-color: #333333;
+    color: #ffffff;
+  }
+
+  /* Challenge Card Footer */
+  .challenge-card-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-top: 1px solid #1a1a1a;
+    padding-top: 1.25rem;
+    font-size: 0.7rem;
+    color: #555555;
+    font-family: monospace;
+  }
+
+  @media (min-width: 640px) {
+    .challenge-card-footer {
+      flex-direction: row;
+      justify-content: space-between;
+    }
+  }
+
+  /* =====================================================================
+     FORMAT 1: THE IMPOSTER STYLES
+     ===================================================================== */
+  .imposter-garment-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 1.25rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 640px) {
+    .specs-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .spec-card {
+    background: #080808;
+    border: 1px solid #222222;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 110px;
+    position: relative;
+  }
+
+  .spec-card:hover {
+    border-color: #555555;
+    background: #0f0f0f;
+  }
+
+  .spec-card.selected {
+    border-color: #ffffff;
+    background: #141414;
+  }
+
+  .spec-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #777777;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.5rem;
+    font-family: monospace;
+    padding-right: 6.5rem;
+  }
+
+  .spec-text {
+    font-size: 0.8rem;
+    color: #cccccc;
+    line-height: 1.4;
+  }
+
+  /* =====================================================================
+     FORMAT 2: FLASH MEMORY STYLES
+     ===================================================================== */
+  .flash-arena {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .flash-timer-bar {
+    width: 100%;
+    height: 4px;
+    background: #222222;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .flash-timer-progress {
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    transform-origin: left;
+    transition: transform linear;
+  }
+
+  .flash-cards-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .flash-cards-row {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .flash-garment-card {
+    background: #0a0a0a;
+    border: 1px solid #262626;
+    padding: 1.25rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .flash-garment-card.active-sequence {
+    border-color: #ffffff;
+    background: #1a1a1a;
+  }
+
+  .flash-garment-code {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #ffffff;
+    font-family: monospace;
+    margin-bottom: 0.35rem;
+  }
+
+  .flash-garment-name {
+    font-size: 0.75rem;
+    color: #888888;
+    line-height: 1.3;
+  }
+
+  .slots-sequence-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .sequence-slot {
+    flex: 1;
+    height: 50px;
+    border: 1px dashed #333333;
+    background: #080808;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: #ffffff;
+    font-family: monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .sequence-slot.filled {
+    border-style: solid;
+    border-color: #555555;
+    background: #111111;
+  }
+
+  /* =====================================================================
+     FORMAT 3: BREAK THE CODE STYLES
+     ===================================================================== */
+  .cipher-display-box {
+    background: #0a0a0a;
+    border: 1px solid #222222;
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .cipher-digits {
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: 0.25em;
+    color: #ffffff;
+    font-family: monospace;
+    margin-bottom: 0.75rem;
+  }
+
+  .cipher-clue {
+    font-size: 0.8rem;
+    color: #777777;
+    letter-spacing: 0.08em;
+  }
+
+  .code-input-row {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .code-input-char {
+    width: 52px;
+    height: 64px;
+    background: #080808;
+    border: 1px solid #333333;
+    color: #ffffff;
+    font-size: 2rem;
+    font-weight: 900;
+    text-align: center;
+    font-family: monospace;
+    text-transform: uppercase;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .code-input-char:focus {
+    border-color: #ffffff;
+    background: #111111;
+  }
+
+  /* =====================================================================
+     FORMAT 4: THE FINAL LOOK STYLES
+     ===================================================================== */
+  .look-brief-box {
+    background: #080808;
+    border-left: 2px solid #444444;
+    padding: 1rem 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .look-brief-name {
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #ffffff;
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+  }
+
+  .look-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .category-group-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #777777;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.75rem;
+    font-family: monospace;
+  }
+
+  .category-options-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .look-choice-btn {
+    background: #0a0a0a;
+    border: 1px solid #222222;
+    color: #aaaaaa;
+    padding: 1rem;
+    font-size: 0.8rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1.4;
+  }
+
+  .look-choice-btn:hover {
+    border-color: #444444;
+    color: #ffffff;
+  }
+
+  .look-choice-btn.selected {
+    border-color: #ffffff;
+    background: #141414;
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  /* Universal Action Button */
+  .game-action-btn {
+    width: 100%;
+    padding: 1.1rem;
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #ffffff;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: monospace;
+    transition: all 0.15s ease;
+    box-sizing: border-box;
+  }
+
+  .game-action-btn:hover:not(:disabled) {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  .game-action-btn:disabled {
+    background: #1a1a1a;
+    border-color: #222222;
+    color: #555555;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid #333333;
+    color: #888888;
+    margin-top: 0.75rem;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    border-color: #ffffff;
+    color: #ffffff;
+    background: transparent;
+  }
+
+  /* =====================================================================
+     FORMAT: 2048 ARCHIVE CHALLENGE STYLES
+     ===================================================================== */
+  .header-link-btn {
+    background: transparent;
+    border: 1px solid #2a2a2a;
+    color: #aaaaaa;
+    font-family: monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    padding: 0.35rem 0.65rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .header-link-btn:hover {
+    border-color: #ffffff;
+    color: #ffffff;
+  }
+
+  .game-2048-arena {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .game-header-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 1.25rem;
+  }
+
+  .game-2048-title {
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .game-2048-subtitle {
+    font-size: 0.72rem;
+    color: #777777;
+    letter-spacing: 0.1em;
+    margin-top: 0.35rem;
+    font-family: monospace;
+  }
+
+  .stats-boxes {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .stat-box {
+    background: #111111;
+    border: 1px solid #282828;
+    padding: 0.4rem 0.75rem;
+    text-align: center;
+    min-width: 68px;
+  }
+
+  .stat-label {
+    font-family: monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    color: #666666;
+    margin-bottom: 0.15rem;
+  }
+
+  .stat-value {
+    font-family: monospace;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .board-wrapper {
+    position: relative;
+    margin-bottom: 1.25rem;
+  }
+
+  .board-container {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #0c0c0c;
+    border: 1px solid #222222;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 10px;
+    border-radius: 2px;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .grid-cell {
+    background: #151515;
+    border: 1px solid #202020;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-weight: 800;
+    font-size: 1.6rem;
+    transition: background 0.12s ease-in-out, color 0.12s ease-in-out;
+  }
+
+  .grid-cell[data-val="0"] { background: #141414; color: transparent; border-color: #1e1e1e; }
+  .grid-cell[data-val="2"] { background: #1c1c1c; color: #888888; border-color: #2b2b2b; font-weight: 700; }
+  .grid-cell[data-val="4"] { background: #252525; color: #aaaaaa; border-color: #383838; font-weight: 700; }
+  .grid-cell[data-val="8"] { background: #303030; color: #cccccc; border-color: #454545; }
+  .grid-cell[data-val="16"] { background: #3e3e3e; color: #ffffff; border-color: #555555; }
+  .grid-cell[data-val="32"] { background: #4d4d4d; color: #ffffff; border-color: #666666; }
+  .grid-cell[data-val="64"] { background: #5d5d5d; color: #ffffff; border-color: #777777; }
+  .grid-cell[data-val="128"] { background: #737373; color: #ffffff; border-color: #888888; font-size: 1.4rem; }
+  .grid-cell[data-val="256"] { background: #8e8e8e; color: #000000; border-color: #aaaaaa; font-size: 1.4rem; font-weight: 900; }
+  .grid-cell[data-val="512"] { background: #b5b5b5; color: #000000; border-color: #cccccc; font-size: 1.4rem; font-weight: 900; }
+  .grid-cell[data-val="1024"] {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: 900;
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.45);
+    animation: pulseWin 2s infinite alternate;
+  }
+
+  @keyframes pulseWin {
+    0% { box-shadow: 0 0 10px rgba(255,255,255,0.3); }
+    100% { box-shadow: 0 0 24px rgba(255,255,255,0.8); }
+  }
+
+  .directional-section {
+    margin: 1.5rem auto 1.25rem;
+    text-align: center;
+  }
+
+  .directional-header {
+    font-family: monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: #555555;
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+  }
+
+  .directional-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 240px;
+    margin: 0 auto;
+  }
+
+  .dir-row {
+    display: flex;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 100%;
+  }
+
+  .dir-btn {
+    background: #111111;
+    border: 1px solid #282828;
+    color: #cccccc;
+    padding: 0.65rem 1rem;
+    font-family: monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    transition: all 0.15s ease;
+    min-width: 68px;
+  }
+
+  .dir-btn:hover {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+  }
+
+  .dir-btn:active {
+    transform: scale(0.97);
+  }
+
+  .board-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .btn-action-text {
+    background: transparent;
+    border: 1px solid #282828;
+    color: #888888;
+    font-family: monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    padding: 0.45rem 1rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-action-text:hover {
+    border-color: #ffffff;
+    color: #ffffff;
+  }
+
+  .attribution-note {
+    font-family: monospace;
+    font-size: 0.65rem;
+    color: #555555;
+    letter-spacing: 0.1em;
+    text-align: center;
+    margin-top: 1.25rem;
+  }
+
+  /* "HOW TO PLAY" Modal Overlay */
+  .how-to-play-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+    overflow-y: auto;
+  }
+
+  .how-to-play-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .how-to-play-card {
+    background: #0d0d0d;
+    border: 1px solid #2a2a2a;
+    max-width: 440px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 1.75rem 1.5rem;
+    text-align: center;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+    margin: auto;
+  }
+
+  .how-to-play-eyebrow {
+    font-family: monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    color: #666666;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+  }
+
+  .how-to-play-title {
+    font-size: 1.8rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  .how-to-play-step {
+    font-size: 0.85rem;
+    color: #cccccc;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+
+  .how-to-play-sequence {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin: 1.25rem 0 0.85rem;
+    padding: 0.85rem 0.5rem;
+    background: #050505;
+    border: 1px solid #1c1c1c;
+  }
+
+  .sequence-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  .mini-tile {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-weight: 800;
+    font-size: 1.15rem;
+    border-radius: 2px;
+  }
+
+  .mini-tile[data-val="2"] { background: #1c1c1c; color: #888888; border: 1px solid #2b2b2b; }
+  .mini-tile[data-val="4"] { background: #252525; color: #aaaaaa; border: 1px solid #383838; }
+  .mini-tile[data-val="8"] { background: #303030; color: #cccccc; border: 1px solid #454545; }
+  .mini-tile[data-val="16"] { background: #3e3e3e; color: #ffffff; border: 1px solid #555555; font-size: 0.95rem; }
+  .mini-tile[data-val="32"] { background: #4d4d4d; color: #ffffff; border: 1px solid #666666; font-size: 0.95rem; }
+  .mini-tile[data-val="64"] { background: #5d5d5d; color: #ffffff; border: 1px solid #777777; font-size: 0.95rem; }
+
+  .math-operator {
+    font-family: monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #777777;
+    width: 16px;
+    text-align: center;
+  }
+
+  .how-to-play-sequence-caption {
+    font-size: 0.82rem;
+    color: #aaaaaa;
+    line-height: 1.5;
+    margin: 0.5rem 0 1rem;
+    font-family: monospace;
+    letter-spacing: 0.03em;
+  }
+
+  .how-to-play-goal {
+    background: #141414;
+    border-left: 3px solid #ffffff;
+    padding: 0.85rem 1rem;
+    margin: 1.25rem 0;
+    text-align: left;
+    font-size: 0.82rem;
+    color: #bbbbbb;
+    line-height: 1.5;
+  }
+
+  .how-to-play-goal strong { color: #ffffff; }
+
+  .start-game-btn {
+    background: #ffffff;
+    color: #000000;
+    border: none;
+    width: 100%;
+    padding: 0.9rem 1.5rem;
+    font-family: monospace;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+    text-transform: uppercase;
+  }
+
+  .start-game-btn:hover { background: #e0e0e0; }
+  .start-game-btn:active { transform: scale(0.98); }
+
+  @media (max-width: 640px) {
+    .gaming-container {
+      padding: 1.25rem 1rem 3.5rem;
+    }
+    .gaming-top-bar {
+      margin-bottom: 1.25rem;
+      gap: 0.75rem;
+    }
+    .challenge-card {
+      padding: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .game-header-stats {
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .game-2048-title {
+      font-size: 1.8rem;
+    }
+    .game-2048-subtitle {
+      font-size: 0.68rem;
+    }
+    .stats-boxes {
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+    .stat-box {
+      min-width: 56px;
+      padding: 0.35rem 0.5rem;
+    }
+    .stat-label {
+      font-size: 0.55rem;
+    }
+    .stat-value {
+      font-size: 1.05rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .aw27-gaming-header,
+    .gaming-header {
+      height: 56px;
+      padding: 0 1rem;
+      gap: 0.5rem;
+    }
+    .aw27-gaming-header .brand,
+    .gaming-header .brand {
+      font-size: 17px;
+      letter-spacing: -0.5px;
+    }
+    .aw27-gaming-header .header-left,
+    .aw27-gaming-header .header-right,
+    .header-left,
+    .header-right {
+      gap: 10px;
+    }
+    .wallet-badge {
+      font-size: 0.65rem;
+      padding: 0.2rem 0.45rem;
+    }
+    .gaming-title {
+      font-size: 2.2rem;
+    }
+    .board-container {
+      padding: 8px;
+      gap: 6px;
+    }
+    .grid-cell {
+      font-size: 1.3rem;
+    }
+    .grid-cell[data-val="128"],
+    .grid-cell[data-val="256"],
+    .grid-cell[data-val="512"] {
+      font-size: 1.15rem;
+    }
+    .grid-cell[data-val="1024"] {
+      font-size: 1rem;
+    }
+    .directional-controls {
+      max-width: 220px;
+    }
+    .dir-btn {
+      padding: 0.6rem 0.75rem;
+      font-size: 0.72rem;
+      min-width: 58px;
+    }
+    .how-to-play-card {
+      padding: 1.25rem 1rem;
+      max-height: 85vh;
+    }
+    .mini-tile {
+      width: 36px;
+      height: 36px;
+      font-size: 0.95rem;
+    }
+    .math-operator {
+      font-size: 0.95rem;
+      width: 12px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .aw27-gaming-header .brand,
+    .gaming-header .brand {
+      font-size: 15px;
+    }
+    .game-header-stats {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .game-2048-title {
+      font-size: 1.5rem;
+    }
+    .stats-boxes {
+      width: 100%;
+      justify-content: flex-start;
+    }
+    .stat-box {
+      min-width: 52px;
+      padding: 0.3rem 0.45rem;
+    }
+  }
+</style>
+
+<script>
+(function() {
+  // =========================================================================
+  // OPERATIONAL ENVIRONMENT CONFIGURATION
+  // =========================================================================
+  // TEST_MODE: When true, preview simulation is enabled for development and testing benches.
+  // In production (TEST_MODE: false), client-side simulation is strictly disabled (fail-closed)
+  // to ensure loyalty rewards cannot be forged or credited without authoritative backend App Proxy verification.
+  const TEST_MODE = true;
+
+  // Configuration
+  const root = document.getElementById('grphx-gaming-root');
+  const customerId = root ? root.getAttribute('data-customer-id') : '';
+  const stage = document.getElementById('gameStage');
+  const feedback = document.getElementById('challengeFeedback');
+  const pointsValEl = document.getElementById('gamingPointsVal');
+  const cyclePill = document.getElementById('gamingCyclePill');
+  const typeEl = document.getElementById('challengeType');
+  const headingEl = document.getElementById('challengeHeading');
+  const instructionsEl = document.getElementById('challengeInstructions');
+  const scheduleEl = document.getElementById('challengeSchedule');
+  const statusEl = document.getElementById('challengeStatusIndicator');
+
+  let activeChallenge = null;
+  let selectedState = {};
+
+  // 1. Fetch Challenge Details via Shopify App Proxy
+  function fetchActiveChallenge() {
+    const proxyUrl = '/apps/grphx/api/v1/loyalty/proxy/gaming/current-challenge';
+
+    fetch(proxyUrl, { credentials: 'same-origin' })
+      .then(res => {
+        if (!res.ok) throw new Error('Proxy error: ' + res.status);
+        return res.json();
+      })
+      .then(data => {
+        // Controlled storefront test: display 2048 if active
+        activeChallenge = (data && data.game_format === 'GAME_2048') ? data : (data || (TEST_MODE ? get2048Challenge() : null));
+        if (!activeChallenge && !TEST_MODE) {
+          throw new Error('No active challenge received from archive server');
+        }
+        if (data && data.already_completed) activeChallenge.already_completed = true;
+        renderChallenge(activeChallenge);
+      })
+      .catch(err => {
+        if (TEST_MODE) {
+          console.warn('[TEST_MODE=True] Falling back to local 2048 simulation testbench:', err);
+          activeChallenge = get2048Challenge();
+          renderChallenge(activeChallenge);
+        } else {
+          console.error('[PRODUCTION] Failed to retrieve challenge from App Proxy:', err);
+          if (stage) {
+            stage.innerHTML = '<div class="challenge-feedback feedback-error" style="display:block;margin:2rem 0;text-align:center;"><strong>ARCHIVE GATEWAY TEMPORARILY UNREACHABLE.</strong><br>Unable to load the weekly challenge from the server archive. Please check connection and try again.</div>';
+          }
+          if (statusEl) statusEl.textContent = 'STATUS: GATEWAY OFFLINE';
+        }
+      });
+  }
+
+  // 2. Fetch Customer Balance via Wallet Proxy
+  function fetchCustomerWallet() {
+    if (!customerId) return;
+    const walletUrl = '/apps/grphx/api/v1/loyalty/proxy/wallet';
+    fetch(walletUrl, { credentials: 'same-origin' })
+      .then(res => res.json())
+      .then(data => {
+        if (data && typeof data.points_balance !== 'undefined') {
+          if (pointsValEl) pointsValEl.textContent = String(data.points_balance).padStart(2, '0');
+        }
+      })
+      .catch(() => {
+        if (pointsValEl && pointsValEl.textContent === '--') pointsValEl.textContent = '00';
+      });
+  }
+
+  // 3. Render Active Challenge
+  function renderChallenge(c) {
+    if (c.unavailable || c.status === 'UNAVAILABLE') {
+      if (cyclePill) cyclePill.textContent = 'CYCLE: STANDBY';
+      if (typeEl) typeEl.textContent = 'PROTOCOL // UNAVAILABLE';
+      if (headingEl) headingEl.textContent = 'CHALLENGE TEMPORARILY UNAVAILABLE';
+      if (instructionsEl) instructionsEl.textContent = 'No active archive challenge is currently accepting submissions. The system is recalibrating for the next cycle.';
+      if (scheduleEl) scheduleEl.textContent = 'SCHEDULE: NEXT CYCLE ACTIVATES MONDAY 00:00 IST';
+      if (statusEl) statusEl.textContent = 'STATUS: STANDBY // NO POINTS AWARDED';
+      stage.innerHTML = '<div style="padding: 2.5rem 1rem; text-align: center; border: 1px dashed #333; color: #777; font-family: monospace; font-size: 0.85rem; letter-spacing: 0.1em;">NO CHALLENGE CURRENTLY ACTIVE<br><span style="font-size: 0.75rem; color: #555;">RELOAD ON MONDAY 00:00 IST</span></div>';
+      feedback.style.display = 'none';
+      return;
+    }
+
+    if (cyclePill) cyclePill.textContent = 'CYCLE: ' + c.challenge_week_iso;
+    if (typeEl) typeEl.textContent = 'WEEKLY PROTOCOL // ' + c.game_format;
+    if (headingEl) headingEl.textContent = c.title;
+    if (instructionsEl) instructionsEl.textContent = c.instructions;
+    if (scheduleEl) scheduleEl.textContent = 'SCHEDULE: ' + c.start_date_ist + ' — ' + c.end_date_ist;
+
+    if (c.already_completed) {
+      statusEl.textContent = 'STATUS: COMPLETED (+5 PTS ACCREDITED)';
+      feedback.style.display = 'block';
+      feedback.className = 'challenge-feedback feedback-already';
+      feedback.innerHTML = '<strong>PROTOCOL COMPLETED FOR THIS WEEK.</strong><br>+5 loyalty points have been accredited. Unlimited replay is available for practice below.';
+    } else {
+      statusEl.textContent = 'STATUS: ACTIVE // REWARD AVAILABLE';
+      feedback.style.display = 'none';
+    }
+
+    // Render Format-Specific Stage
+    switch (c.game_format) {
+      case 'GAME_2048':
+        render2048Stage(c.payload);
+        break;
+      case 'IMPOSTER':
+        renderImposterStage(c.payload);
+        break;
+      case 'FLASH_MEMORY':
+        renderFlashMemoryStage(c.payload);
+        break;
+      case 'BREAK_THE_CODE':
+        renderBreakTheCodeStage(c.payload);
+        break;
+      case 'FINAL_LOOK':
+        renderFinalLookStage(c.payload);
+        break;
+      default:
+        stage.innerHTML = '<div style="color: #666;">UNSUPPORTED GAME FORMAT</div>';
+    }
+  }
+
+  // =====================================================================
+  // FORMAT: 2048 ARCHIVE CHALLENGE
+  // =====================================================================
+  function render2048Stage(p) {
+    let board = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+    let score = 0;
+    let moveCount = 0;
+    let isWon = false;
+    let isGameOver = false;
+    let isBusy = false;
+    let localCompleted = activeChallenge && activeChallenge.already_completed;
+
+    let stageHtml = `
+      <div class="game-2048-arena">
+        <div class="game-header-stats">
+          <div>
+            <div class="game-2048-title">2048</div>
+            <div class="game-2048-subtitle">TARGET: 1024 TILE</div>
+          </div>
+          <div class="stats-boxes">
+            <div class="stat-box">
+              <div class="stat-label">SCORE</div>
+              <div class="stat-value" id="game2048Score">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">MOVES</div>
+              <div class="stat-value" id="game2048Moves">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="board-wrapper">
+          <div class="board-container" id="game2048Grid" aria-label="2048 Board Grid" role="region"></div>
+        </div>
+
+        <div class="directional-section" aria-label="Directional controls">
+          <div class="directional-header">DIRECTIONAL CONTROLS</div>
+          <div class="directional-controls">
+            <div class="dir-row">
+              <button class="dir-btn" id="btnUp2048" type="button" aria-label="Move Up">
+                <span>&#9650;</span> UP
+              </button>
+            </div>
+            <div class="dir-row">
+              <button class="dir-btn" id="btnLeft2048" type="button" aria-label="Move Left">
+                <span>&#9664;</span> LEFT
+              </button>
+              <button class="dir-btn" id="btnDown2048" type="button" aria-label="Move Down">
+                <span>&#9660;</span> DOWN
+              </button>
+              <button class="dir-btn" id="btnRight2048" type="button" aria-label="Move Right">
+                <span>&#9654;</span> RIGHT
+              </button>
+            </div>
+          </div>
+          <div class="board-actions">
+            <button class="btn-action-text" id="btnRestart2048" type="button">NEW GAME</button>
+          </div>
+        </div>
+
+        <div class="attribution-note">
+          GRPHX ARCHIVE // BASED ON 2048 BY GABRIELE CIRULLI // MIT LICENSE
+        </div>
+      </div>
+    `;
+
+    stage.innerHTML = stageHtml;
+
+    const gridEl = document.getElementById('game2048Grid');
+    const scoreEl = document.getElementById('game2048Score');
+    const moveEl = document.getElementById('game2048Moves');
+    const modalEl = document.getElementById('howToPlayModal');
+    const startBtnEl = document.getElementById('startGameBtn');
+    const openModalBtn = document.getElementById('openHowToPlayBtn');
+
+    // How to Play modal logic
+    if (modalEl && startBtnEl) {
+      const dismissed = localStorage.getItem('grphx_2048_intro_dismissed') === '1';
+      if (!dismissed) {
+        modalEl.classList.remove('hidden');
+      }
+      startBtnEl.onclick = () => {
+        modalEl.classList.add('hidden');
+        localStorage.setItem('grphx_2048_intro_dismissed', '1');
+      };
+    }
+    if (openModalBtn && modalEl) {
+      openModalBtn.onclick = () => {
+        modalEl.classList.remove('hidden');
+      };
+    }
+
+    // Build 16 cell elements
+    gridEl.innerHTML = '';
+    const cellElements = [];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'grid-cell';
+        cell.setAttribute('data-val', '0');
+        gridEl.appendChild(cell);
+        cellElements.push(cell);
+      }
+    }
+
+    function renderCells(b) {
+      let idx = 0;
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const v = b[r][c];
+          const el = cellElements[idx++];
+          el.setAttribute('data-val', v);
+          el.textContent = v > 0 ? v : '';
+        }
+      }
+    }
+
+    let activeSessionId = localStorage.getItem('grphx_2048_session') || null;
+
+    // Start session
+    function startNewGame() {
+      feedback.style.display = 'none';
+      if (customerId) {
+        const proxyStartUrl = '/apps/grphx/api/v1/loyalty/proxy/gaming/2048/start';
+        fetch(proxyStartUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ near_win: false }),
+          credentials: 'same-origin'
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.session_id) {
+              activeSessionId = data.session_id;
+              localStorage.setItem('grphx_2048_session', activeSessionId);
+              board = data.board;
+              score = data.score;
+              moveCount = data.move_count;
+              isWon = data.is_won;
+              isGameOver = data.is_game_over;
+              scoreEl.textContent = score;
+              moveEl.textContent = moveCount;
+              renderCells(board);
+            } else if (TEST_MODE) {
+              initLocalGame();
+            } else {
+              feedback.style.display = 'block';
+              feedback.className = 'challenge-feedback feedback-error';
+              feedback.innerHTML = '<strong>SESSION INITIALIZATION ERROR.</strong><br>Could not start a verified session on the archive server.';
+            }
+          })
+          .catch(() => {
+            if (TEST_MODE) {
+              initLocalGame();
+            } else {
+              feedback.style.display = 'block';
+              feedback.className = 'challenge-feedback feedback-error';
+              feedback.innerHTML = '<strong>SESSION INITIALIZATION ERROR.</strong><br>Could not connect to the archive server.';
+            }
+          });
+      } else {
+        initLocalGame();
+      }
+    }
+
+    function initLocalGame() {
+      activeSessionId = 'guest_' + Date.now();
+      localStorage.setItem('grphx_2048_session', activeSessionId);
+      board = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+      score = 0;
+      moveCount = 0;
+      isWon = false;
+      isGameOver = false;
+      spawnLocalTile();
+      spawnLocalTile();
+      scoreEl.textContent = score;
+      moveEl.textContent = moveCount;
+      renderCells(board);
+    }
+
+    function spawnLocalTile() {
+      const empties = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (board[r][c] === 0) empties.push({ r, c });
+        }
+      }
+      if (!empties.length) return;
+      const spot = empties[Math.floor(Math.random() * empties.length)];
+      board[spot.r][spot.c] = Math.random() < 0.1 ? 4 : 2;
+    }
+
+    // Move execution
+    function doMove(dir) {
+      if (isBusy || isGameOver) return;
+      isBusy = true;
+
+      if (customerId && activeSessionId && !activeSessionId.startsWith('guest_')) {
+        const proxyMoveUrl = '/apps/grphx/api/v1/loyalty/proxy/gaming/2048/move';
+        fetch(proxyMoveUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_id: activeSessionId,
+            direction: dir,
+            expected_move_count: moveCount
+          }),
+          credentials: 'same-origin'
+        })
+          .then(res => res.json())
+          .then(result => {
+            if (result.success) {
+              board = result.board;
+              score = result.score;
+              moveCount = result.move_count;
+              isWon = result.is_won;
+              isGameOver = result.is_game_over;
+              scoreEl.textContent = score;
+              moveEl.textContent = moveCount;
+              renderCells(board);
+
+              if (result.points_balance && pointsValEl) {
+                pointsValEl.textContent = String(result.points_balance).padStart(2, '0');
+              }
+
+              if (result.just_won) {
+                statusEl.textContent = 'STATUS: COMPLETED (+5 PTS ACCREDITED)';
+                feedback.style.display = 'block';
+                feedback.className = 'challenge-feedback feedback-success';
+                feedback.innerHTML = '<strong>CHALLENGE COMPLETED.</strong><br>You reached the 1024 tile! Exactly +5 loyalty points have been accredited to your archive pass.';
+              } else if (result.already_claimed && result.is_won) {
+                feedback.style.display = 'block';
+                feedback.className = 'challenge-feedback feedback-already';
+                feedback.innerHTML = '<strong>CHALLENGE COMPLETED.</strong><br>You reached the 1024 tile! Your weekly +5 point reward has already been claimed.';
+              } else if (isGameOver) {
+                feedback.style.display = 'block';
+                feedback.className = 'challenge-feedback feedback-already';
+                feedback.innerHTML = '<strong>NO MORE MOVES.</strong><br>Press New Game to try again.';
+              }
+            } else if (TEST_MODE) {
+              doLocalMove(dir);
+            } else {
+              feedback.style.display = 'block';
+              feedback.className = 'challenge-feedback feedback-error';
+              feedback.innerHTML = '<strong>MOVE VALIDATION ERROR.</strong><br>Server could not validate the move step.';
+            }
+          })
+          .catch(() => {
+            if (TEST_MODE) {
+              doLocalMove(dir);
+            } else {
+              feedback.style.display = 'block';
+              feedback.className = 'challenge-feedback feedback-error';
+              feedback.innerHTML = '<strong>NETWORK ERROR.</strong><br>Unable to sync move with archive server.';
+            }
+          })
+          .finally(() => { isBusy = false; });
+      } else {
+        doLocalMove(dir);
+        isBusy = false;
+      }
+    }
+
+    function doLocalMove(dir) {
+      const rotMap = { 3: 0, 2: 1, 1: 2, 0: 3 };
+      const numRot = rotMap[dir] || 0;
+
+      let working = JSON.parse(JSON.stringify(board));
+      for (let i = 0; i < numRot; i++) working = rotGrid(working);
+
+      let ptsGained = 0;
+      let newGrid = [];
+      for (let r = 0; r < 4; r++) {
+        const res = mergeLine(working[r]);
+        newGrid.push(res.row);
+        ptsGained += res.pts;
+      }
+
+      const revRot = (4 - numRot) % 4;
+      for (let i = 0; i < revRot; i++) newGrid = rotGrid(newGrid);
+
+      if (JSON.stringify(newGrid) === JSON.stringify(board)) return;
+
+      board = newGrid;
+      spawnLocalTile();
+      score += ptsGained;
+      moveCount += 1;
+      scoreEl.textContent = score;
+      moveEl.textContent = moveCount;
+      renderCells(board);
+
+      const maxT = Math.max(...board.flat());
+      if (maxT >= 1024 && !isWon) {
+        isWon = true;
+        if (!customerId) {
+          feedback.style.display = 'block';
+          feedback.className = 'challenge-feedback feedback-already';
+          feedback.innerHTML = '<strong>CHALLENGE SOLVED (1024 TILE REACHED).</strong><br>Please sign in to your GRPHX customer account to claim your +5 loyalty points.<br><br><a href="/account/login" class="guest-login-btn">SIGN IN TO CLAIM</a>';
+        } else if (TEST_MODE) {
+          statusEl.textContent = 'STATUS: TEST COMPLETED (+5 SIMULATED PTS)';
+          feedback.style.display = 'block';
+          if (localCompleted) {
+            feedback.className = 'challenge-feedback feedback-already';
+            feedback.innerHTML = '<strong>[TEST MODE] CHALLENGE COMPLETED.</strong><br>You reached the 1024 tile! Simulated weekly reward already recorded.';
+          } else {
+            localCompleted = true;
+            feedback.className = 'challenge-feedback feedback-success';
+            feedback.innerHTML = '<strong>[TEST MODE] CHALLENGE COMPLETED.</strong><br>You reached the 1024 tile! Simulated +5 loyalty points credited to preview counter.<br><span style="font-size:0.65rem;color:rgba(255,255,255,0.6);">(TEST_MODE=True: Client-side simulator active. Actual customer loyalty balances are unchanged.)</span>';
+            if (pointsValEl && pointsValEl.textContent !== '--') {
+              const cur = parseInt(pointsValEl.textContent, 10) || 0;
+              pointsValEl.textContent = String(cur + 5).padStart(2, '0');
+            }
+          }
+        } else {
+          feedback.style.display = 'block';
+          feedback.className = 'challenge-feedback feedback-already';
+          feedback.innerHTML = '<strong>PRACTICE RUN FINISHED.</strong><br>You reached the 1024 tile in offline/practice mode. Official loyalty points require an active server-connected session.';
+        }
+      }
+    }
+
+    function mergeLine(row) {
+      const nonZero = row.filter(x => x !== 0);
+      const newRow = [];
+      let pts = 0;
+      let skip = false;
+      for (let i = 0; i < nonZero.length; i++) {
+        if (skip) { skip = false; continue; }
+        if (i + 1 < nonZero.length && nonZero[i] === nonZero[i + 1]) {
+          const m = nonZero[i] * 2;
+          newRow.push(m);
+          pts += m;
+          skip = true;
+        } else {
+          newRow.push(nonZero[i]);
+        }
+      }
+      while (newRow.length < 4) newRow.push(0);
+      return { row: newRow, pts: pts };
+    }
+
+    function rotGrid(g) {
+      return g[0].map((_, i) => g.map(row => row[i]).reverse());
+    }
+
+    // Controls
+    document.getElementById('btnUp2048').onclick = () => doMove(0);
+    document.getElementById('btnRight2048').onclick = () => doMove(1);
+    document.getElementById('btnDown2048').onclick = () => doMove(2);
+    document.getElementById('btnLeft2048').onclick = () => doMove(3);
+    document.getElementById('btnRestart2048').onclick = () => startNewGame();
+
+    // Keyboard
+    window.onkeydown = (e) => {
+      if (modalEl && !modalEl.classList.contains('hidden')) {
+        if (e.key === 'Escape' || e.key === 'Enter') {
+          modalEl.classList.add('hidden');
+          localStorage.setItem('grphx_2048_intro_dismissed', '1');
+        }
+        return;
+      }
+      if ([38, 87, 75].includes(e.keyCode)) { e.preventDefault(); doMove(0); }
+      else if ([39, 68, 76].includes(e.keyCode)) { e.preventDefault(); doMove(1); }
+      else if ([40, 83, 74].includes(e.keyCode)) { e.preventDefault(); doMove(2); }
+      else if ([37, 65, 72].includes(e.keyCode)) { e.preventDefault(); doMove(3); }
+    };
+
+    // Mobile Swipe
+    let sx = 0, sy = 0;
+    gridEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    gridEl.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) {
+        if (Math.abs(dx) > Math.abs(dy)) {
+          doMove(dx > 0 ? 1 : 3);
+        } else {
+          doMove(dy > 0 ? 2 : 0);
+        }
+      }
+    }, { passive: true });
+
+    // Initialize Game
+    startNewGame();
+  }
+
+  function get2048Challenge() {
+    return {
+      challenge_id: "CHAL-2026-W47-2048",
+      challenge_week_iso: "2026-W47",
+      game_format: "GAME_2048",
+      title: "2048 // ARCHIVE CHALLENGE",
+      tagline: "REACH THE 1024 TILE",
+      instructions: "Join matching tiles using swipe, arrow keys, or on-screen directional buttons to reach the 1024 tile. Complete the challenge to earn +5 loyalty points for your pass.",
+      payload: {
+        target_tile: 1024
+      },
+      reward_points: 5,
+      start_date_ist: "2026-11-16 00:00:00 IST",
+      end_date_ist: "2026-11-22 23:59:59 IST",
+      already_completed: false
+    };
+  }
+
+  // FORMAT 1: THE IMPOSTER
+  function renderImposterStage(p) {
+    selectedState.imposterSelected = null;
+    let html = '<div class="imposter-garment-title">' + (p.garment_name || 'ARCHIVE SPECIFICATIONS') + '</div>';
+    html += '<div class="specs-grid">';
+    (p.specs || []).forEach(spec => {
+      html += `
+        <div class="spec-card" data-spec-id="${spec.id}">
+          <div class="spec-label">${spec.label}</div>
+          <div class="spec-text">${spec.text}</div>
+        </div>
+      `;
+    });
+    html += '</div>';
+    html += '<button class="game-action-btn" id="submitImposterBtn" disabled>VERIFY SPECIFICATION</button>';
+    stage.innerHTML = html;
+
+    const cards = stage.querySelectorAll('.spec-card');
+    const submitBtn = document.getElementById('submitImposterBtn');
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        cards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedState.imposterSelected = card.getAttribute('data-spec-id');
+        submitBtn.disabled = false;
+      });
+    });
+
+    submitBtn.addEventListener('click', () => {
+      submitSolution({ selected_option_id: selectedState.imposterSelected });
+    });
+  }
+
+  // FORMAT 2: FLASH MEMORY
+  function renderFlashMemoryStage(p) {
+    selectedState.memorySequence = [];
+    const targetSeqLength = (p.garments || []).length || 4;
+
+    let html = `
+      <div class="flash-arena" id="flashArena">
+        <div class="flash-timer-bar"><div class="flash-timer-progress" id="timerProgress"></div></div>
+        <div class="flash-cards-row" id="flashDisplayRow">
+    `;
+    (p.garments || []).forEach(g => {
+      html += `
+        <div class="flash-garment-card">
+          <div class="flash-garment-code">${g.code}</div>
+          <div class="flash-garment-name">${g.name}</div>
+        </div>
+      `;
+    });
+    html += `
+        </div>
+        <button class="game-action-btn" id="startFlashBtn">INITIATE 3.5S SEQUENCE</button>
+      </div>
+    `;
+    stage.innerHTML = html;
+
+    const startBtn = document.getElementById('startFlashBtn');
+    startBtn.addEventListener('click', () => {
+      startFlashCountdown(p, targetSeqLength);
+    });
+  }
+
+  function startFlashCountdown(p, targetSeqLength) {
+    const displayRow = document.getElementById('flashDisplayRow');
+    const timerProgress = document.getElementById('timerProgress');
+    const startBtn = document.getElementById('startFlashBtn');
+
+    startBtn.style.display = 'none';
+    timerProgress.style.transition = 'transform 3.5s linear';
+    timerProgress.style.transform = 'scaleX(0)';
+
+    setTimeout(() => {
+      // Hide cards and display reconstruction slots
+      renderFlashReconstruction(p, targetSeqLength);
+    }, 3500);
+  }
+
+  function renderFlashReconstruction(p, targetSeqLength) {
+    selectedState.memorySequence = [];
+    let html = '<div class="imposter-garment-title">RECONSTRUCT SEQUENCE IN ORDER:</div>';
+    html += '<div class="slots-sequence-row" id="slotsRow">';
+    for (let i = 1; i <= targetSeqLength; i++) {
+      html += `<div class="sequence-slot" data-slot="${i}">SLOT ${i}</div>`;
+    }
+    html += '</div>';
+
+    html += '<div class="flash-cards-row" id="poolRow">';
+    (p.selection_pool || p.garments || []).forEach(g => {
+      html += `
+        <div class="flash-garment-card" data-gid="${g.id}">
+          <div class="flash-garment-code">${g.code}</div>
+          <div class="flash-garment-name">${g.name}</div>
+        </div>
+      `;
+    });
+    html += '</div>';
+    html += '<button class="game-action-btn" id="submitMemoryBtn" disabled>SUBMIT SEQUENCE</button>';
+    html += '<button class="game-action-btn btn-secondary" id="clearMemoryBtn">RESET ORDER</button>';
+    stage.innerHTML = html;
+
+    const poolCards = stage.querySelectorAll('#poolRow .flash-garment-card');
+    const slots = stage.querySelectorAll('.sequence-slot');
+    const submitBtn = document.getElementById('submitMemoryBtn');
+    const clearBtn = document.getElementById('clearMemoryBtn');
+
+    poolCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const gid = card.getAttribute('data-gid');
+        if (selectedState.memorySequence.includes(gid)) return;
+
+        if (selectedState.memorySequence.length < targetSeqLength) {
+          selectedState.memorySequence.push(gid);
+          card.classList.add('active-sequence');
+          updateSlotsDisplay(slots);
+
+          if (selectedState.memorySequence.length === targetSeqLength) {
+            submitBtn.disabled = false;
+          }
+        }
+      });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      selectedState.memorySequence = [];
+      poolCards.forEach(c => c.classList.remove('active-sequence'));
+      updateSlotsDisplay(slots);
+      submitBtn.disabled = true;
+    });
+
+    submitBtn.addEventListener('click', () => {
+      submitSolution({ submitted_sequence: selectedState.memorySequence });
+    });
+  }
+
+  function updateSlotsDisplay(slots) {
+    slots.forEach((slot, idx) => {
+      if (selectedState.memorySequence[idx]) {
+        slot.textContent = selectedState.memorySequence[idx];
+        slot.classList.add('filled');
+      } else {
+        slot.textContent = 'SLOT ' + (idx + 1);
+        slot.classList.remove('filled');
+      }
+    });
+  }
+
+  // FORMAT 3: BREAK THE CODE
+  function renderBreakTheCodeStage(p) {
+    let html = `
+      <div class="cipher-display-box">
+        <div class="cipher-digits">${p.cipher_string || '07 - 18 - 16 - 08 - 24'}</div>
+        <div class="cipher-clue">${p.hint || 'A1Z26 CIPHER'}</div>
+      </div>
+      <div class="code-input-row" id="codeInputRow">
+    `;
+    const len = p.code_length || 5;
+    for (let i = 0; i < len; i++) {
+      html += `<input type="text" maxlength="1" class="code-input-char" data-idx="${i}" aria-label="Cipher letter ${i+1}">`;
+    }
+    html += `
+      </div>
+      <button class="game-action-btn" id="submitCodeBtn" disabled>DECRYPT & SUBMIT</button>
+    `;
+    stage.innerHTML = html;
+
+    const inputs = stage.querySelectorAll('.code-input-char');
+    const submitBtn = document.getElementById('submitCodeBtn');
+
+    inputs.forEach((input, idx) => {
+      input.addEventListener('input', (e) => {
+        input.value = input.value.toUpperCase();
+        if (input.value && idx < inputs.length - 1) {
+          inputs[idx + 1].focus();
+        }
+        checkCodeFilled();
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !input.value && idx > 0) {
+          inputs[idx - 1].focus();
+        }
+      });
+    });
+
+    function checkCodeFilled() {
+      const code = Array.from(inputs).map(i => i.value).join('');
+      submitBtn.disabled = code.length !== len;
+    }
+
+    submitBtn.addEventListener('click', () => {
+      const code = Array.from(inputs).map(i => i.value).join('');
+      submitSolution({ code: code });
+    });
+  }
+
+  // FORMAT 4: THE FINAL LOOK
+  function renderFinalLookStage(p) {
+    selectedState.lookCombo = { top: null, bottom: null, accessory: null };
+    let html = `
+      <div class="look-brief-box">
+        <div class="look-brief-name">${p.target_look_name || 'ARCHIVE SILHOUETTE'}</div>
+        <div style="font-size: 0.75rem; color: #888;">Select exactly one garment for each category to assemble the cohesive look.</div>
+      </div>
+      <div class="look-categories">
+    `;
+
+    ['top', 'bottom', 'accessory'].forEach(cat => {
+      const catTitle = cat === 'top' ? '01 // UPPERWEAR' : (cat === 'bottom' ? '02 // BOTTOMWEAR' : '03 // HARDWARE');
+      html += `
+        <div>
+          <div class="category-group-label">${catTitle}</div>
+          <div class="category-options-row">
+      `;
+      ((p.slots && p.slots[cat]) || []).forEach(opt => {
+        html += `
+          <button type="button" class="look-choice-btn" data-cat="${cat}" data-oid="${opt.id}">
+            ${opt.name}
+          </button>
+        `;
+      });
+      html += '</div></div>';
+    });
+
+    html += '</div>';
+    html += '<button class="game-action-btn" id="submitLookBtn" disabled>ASSEMBLE ARCHIVE FIT</button>';
+    stage.innerHTML = html;
+
+    const choiceBtns = stage.querySelectorAll('.look-choice-btn');
+    const submitBtn = document.getElementById('submitLookBtn');
+
+    choiceBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.getAttribute('data-cat');
+        const oid = btn.getAttribute('data-oid');
+
+        stage.querySelectorAll(`.look-choice-btn[data-cat="${cat}"]`).forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedState.lookCombo[cat] = oid;
+
+        if (selectedState.lookCombo.top && selectedState.lookCombo.bottom && selectedState.lookCombo.accessory) {
+          submitBtn.disabled = false;
+        }
+      });
+    });
+
+    submitBtn.addEventListener('click', () => {
+      submitSolution({ combo: selectedState.lookCombo });
+    });
+  }
+
+  // 4. Submit Solution to Backend Proxy
+  function submitSolution(payloadData) {
+    if (!customerId) {
+      feedback.style.display = 'block';
+      feedback.className = 'challenge-feedback feedback-already';
+      feedback.innerHTML = '<strong>AUTHENTICATION REQUIRED.</strong><br>Please sign in to your GRPHX customer account to verify your solution and receive +5 loyalty points.<br><br><a href="/account/login" class="guest-login-btn">SIGN IN NOW</a>';
+      return;
+    }
+
+    const submitUrl = '/apps/grphx/api/v1/loyalty/proxy/gaming/submit';
+    const body = {
+      challenge_id: activeChallenge ? activeChallenge.challenge_id : '',
+      submission: payloadData
+    };
+
+    fetch(submitUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      credentials: 'same-origin'
+    })
+      .then(res => res.json())
+      .then(result => {
+        handleSubmissionResult(result, false);
+      })
+      .catch(err => {
+        if (TEST_MODE) {
+          console.warn('[TEST_MODE=True] Backend proxy offline, evaluating simulated client test:', err);
+          const simResult = evaluateSimulatedSubmission(activeChallenge, payloadData);
+          handleSubmissionResult(simResult, true);
+        } else {
+          console.error('[PRODUCTION] Backend proxy unreachable:', err);
+          feedback.style.display = 'block';
+          feedback.className = 'challenge-feedback feedback-error';
+          feedback.innerHTML = '<strong>ARCHIVE GATEWAY TEMPORARILY UNREACHABLE.</strong><br>Unable to verify specification with server archive. Please verify connection and try again.';
+          feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+  }
+
+  function handleSubmissionResult(res, isSimulated = false) {
+    feedback.style.display = 'block';
+
+    if (res.correct) {
+      if (res.already_claimed) {
+        feedback.className = 'challenge-feedback feedback-already';
+        feedback.innerHTML = `<strong>ACCURACY CONFIRMED.</strong><br>${res.message || 'Challenge already completed for this week. Maximum 1 reward per week.'}`;
+      } else {
+        feedback.className = 'challenge-feedback feedback-success';
+        const simNotice = isSimulated ? '<br><span style="font-size:0.65rem;color:rgba(255,255,255,0.6);">(TEST_MODE=True: Client-side simulator active. Actual customer loyalty balances are unchanged.)</span>' : '';
+        feedback.innerHTML = `<strong>${isSimulated ? '[TEST MODE] ' : ''}CHALLENGE SOLVED.</strong><br>${res.message || '+5 loyalty points accredited to your archive account.'}${simNotice}`;
+        if (res.new_balance && pointsValEl) {
+          pointsValEl.textContent = String(res.new_balance).padStart(2, '0');
+        } else if (pointsValEl && pointsValEl.textContent !== '--') {
+          const cur = parseInt(pointsValEl.textContent, 10) || 0;
+          pointsValEl.textContent = String(cur + 5).padStart(2, '0');
+        }
+        statusEl.textContent = isSimulated ? 'STATUS: TEST COMPLETED (+5 SIMULATED PTS)' : 'STATUS: COMPLETED (+5 PTS ACCREDITED)';
+      }
+    } else {
+      feedback.className = 'challenge-feedback feedback-error';
+      feedback.innerHTML = `<strong>SPECIFICATION REJECTED.</strong><br>${res.message || 'Incorrect solution. You have unlimited retries — re-examine the archive and try again.'}`;
+    }
+
+    feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // Offline / Preview Mode Helper (Matches Server Rotation)
+  function getSimulatedChallenge() {
+    return {
+      challenge_id: "CHAL-2026-W47-IMPOSTER",
+      challenge_week_iso: "2026-W47",
+      game_format: "IMPOSTER",
+      title: "THE IMPOSTER // SPEC DETECTIVE",
+      tagline: "DEDUCE THE CONTRADICTORY SPECIFICATION",
+      instructions: "ARCHIVE AUDIT DOSSIER: Review the verified production axioms:\\n• AXIOM 1: Heavy knitwear must be 100% natural cotton (>420 GSM). Synthetics permitted only on outerwear shells.\\n• AXIOM 2: Metallic hardware/snaps permitted exclusively with waterproof exterior membranes.\\n• AXIOM 3: High-temperature pigment dyeing is strictly incompatible with silicone-bonded fabrics due to delamination.\\n\\nThree candidates comply strictly. Exactly one contains a violation. Deduce the imposter specification.",
+      payload: {
+        garment_name: "AW27 ARCHIVE TECHNICAL CANDIDATES",
+        specs: [
+          { id: "spec_1", label: "CANDIDATE 01 // HEAVYWEIGHT HOODIE", text: "Fabric: 480 GSM 100% loopback cotton knit. Closures: Unlined, thread-only blind stitch hem without metallic hardware. Dye: Cold-water enzyme mineral wash." },
+          { id: "spec_2", label: "CANDIDATE 02 // TECHNICAL SHELL", text: "Fabric: 3-layer bonded ripstop nylon shell with waterproof exterior membrane. Closures: Matte black YKK AquaGuard metallic zippers and reinforced storm snaps. Dye: Pre-pigmented synthetic filament yarn." },
+          { id: "spec_3", label: "CANDIDATE 03 // TACTICAL ANORAK", text: "Fabric: Lightweight silicone-bonded technical weather barrier. Closures: Concealed storm placket with internal nylon drawstrings. Dye: High-temperature pigment dye infusion process." },
+          { id: "spec_4", label: "CANDIDATE 04 // UTILITY TRACKPANT", text: "Fabric: 440 GSM 100% combed cotton french terry. Closures: Encased elastic waistband with braided cotton drawcords and no metal eyelets. Dye: Low-temperature reactive garment dye." }
+        ]
+      },
+      reward_points: 5,
+      start_date_ist: "2026-11-16 00:00:00 IST",
+      end_date_ist: "2026-11-22 23:59:59 IST",
+      already_completed: false
+    };
+  }
+
+  function evaluateSimulatedSubmission(challenge, sub) {
+    if (challenge.game_format === 'IMPOSTER') {
+      const correct = sub.selected_option_id === 'spec_3';
+      return {
+        correct: correct,
+        points_awarded: correct ? 5 : 0,
+        already_claimed: false,
+        message: correct ? 'Deduction confirmed! Candidate 03 violates Axiom 3 (high-temp pigment dye causes delamination on silicone-bonded fabric). +5 loyalty points accredited.' : 'Specification adheres to verified axioms. That candidate is not the imposter — re-examine the rules and retry.'
+      };
+    }
+    return { correct: false, points_awarded: 0, message: 'Simulated failure.' };
+  }
+
+  // AW27 Header, Search & Navigation Drawer Handlers
+  const menuBtn = document.getElementById('menuOpen');
+  const menuCloseBtn = document.getElementById('menuClose');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const searchBtn = document.getElementById('searchOpen');
+  const searchCloseBtn = document.getElementById('searchClose');
+  const searchPanel = document.getElementById('searchPanel');
+
+  function openSidebar() {
+    if (sidebar) {
+      sidebar.classList.add('open');
+      sidebar.classList.add('show');
+    }
+    if (overlay) {
+      overlay.classList.add('open');
+      overlay.classList.add('show');
+    }
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSidebar() {
+    if (sidebar) {
+      sidebar.classList.remove('open');
+      sidebar.classList.remove('show');
+    }
+    if (overlay) {
+      overlay.classList.remove('open');
+      overlay.classList.remove('show');
+    }
+    document.body.style.overflow = '';
+  }
+  if (menuBtn) menuBtn.addEventListener('click', openSidebar);
+  if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeSidebar);
+  if (overlay) overlay.addEventListener('click', closeSidebar);
+
+  if (searchBtn && searchPanel) {
+    searchBtn.addEventListener('click', () => {
+      searchPanel.classList.add('show');
+      const input = searchPanel.querySelector('input');
+      if (input) input.focus();
+    });
+  }
+  if (searchCloseBtn && searchPanel) {
+    searchCloseBtn.addEventListener('click', () => {
+      searchPanel.classList.remove('show');
+    });
+  }
+
+  // Initialize
+  fetchActiveChallenge();
+  fetchCustomerWallet();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "GRPHX Gaming Zone",
+  "settings": [
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand Moniker",
+      "default": "GRPHX"
+    }
+  ],
+  "presets": [
+    {
+      "name": "GRPHX Gaming Zone"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,759 @@
+{% comment %}
+  GRPHX — AW 27 | THE BEGINNING (Approved Homepage Section)
+  Implements the exact approved design from:
+  - GRPHX_AW27_Home_Extracted_Reference.html
+  - GRPHX_AW27_Complete_Website_Partner_Preview(1).html
+{% endcomment %}
+
+{{ 'grphx-aw27-home.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign top_brand = section.settings.brand_text | default: 'GRPHX'
+  if top_brand == 'MENU' or top_brand == blank
+    assign top_brand = 'GRPHX'
+  endif
+%}
+<div class="grphx-aw27-home">
+  {% render 'grphx-reset-bar', fixed_top: true %}
+  <header class="topbar" id="homeTopbar">
+    <button
+      aria-controls="sidebar"
+      aria-expanded="false"
+      aria-label="Open GRPHX collections menu"
+      class="menu-toggle"
+      id="menuOpen"
+      type="button"
+    >
+      <span class="hamb" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>MENU</span>
+    </button>
+    <a class="brand" href="{{ routes.root_url | default: '/' }}" aria-label="GRPHX Home">{{ top_brand }}</a>
+    <div class="actions">
+      <button aria-label="Search GRPHX" aria-controls="homeSearchPanel" aria-expanded="false" id="homeSearchOpen" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
+      </button>
+      <a aria-label="Shopping bag" class="bag-link" href="{{ routes.cart_url | default: '/cart' }}">
+        <svg viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
+        <span class="bag-count" id="homeBagCount">{% if cart.item_count > 0 %}({{ cart.item_count }}){% endif %}</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="home-search-panel" id="homeSearchPanel" role="dialog" aria-label="Search GRPHX" aria-hidden="true">
+    <form action="{{ routes.search_url | default: '/search' }}" method="get" role="search">
+      <input name="q" type="search" aria-label="Search products" placeholder="SEARCH GRPHX" autocomplete="off">
+      <button id="homeSearchClose" type="button" aria-label="Close search">CLOSE ×</button>
+    </form>
+  </div>
+
+  <div class="gx-home-main">
+    <section aria-label="The Reset campaign" class="hero" id="home">
+      {% liquid
+        assign use_video = section.settings.use_hero_video
+        if use_video == nil
+          assign use_video = true
+        endif
+
+        assign sound_default_on = section.settings.hero_video_sound_default
+        if sound_default_on == nil
+          assign sound_default_on = true
+        endif
+
+        assign desktop_video_url = 'grphx-the-reset-hero-desktop.mp4' | asset_url
+        if section.settings.hero_video_desktop != blank
+          for src in section.settings.hero_video_desktop.sources
+            if src.mime_type == 'video/mp4'
+              assign desktop_video_url = src.url
+              break
+            endif
+          endfor
+        endif
+
+        assign mobile_video_url = 'grphx-the-reset-hero-mobile.mp4' | asset_url
+        if section.settings.hero_video_mobile != blank
+          for src in section.settings.hero_video_mobile.sources
+            if src.mime_type == 'video/mp4'
+              assign mobile_video_url = src.url
+              break
+            endif
+          endfor
+        endif
+
+        assign hero_poster_url = 'grphx-the-reset-hero-poster.jpg' | asset_url
+        if section.settings.hero_image != blank
+          assign hero_poster_url = section.settings.hero_image | image_url: width: 2400
+        endif
+      %}
+
+      {% if use_video %}
+        <link rel="preload" as="image" href="{{ hero_poster_url }}" fetchpriority="high">
+        <video
+          aria-label="{{ section.settings.hero_image_alt | default: 'GRPHX — THE RESET campaign film' | escape }}"
+          autoplay
+          class="hero-video"
+          data-desktop-src="{{ desktop_video_url }}"
+          data-mobile-src="{{ mobile_video_url }}"
+          data-sound-default="{{ sound_default_on }}"
+          id="grphxHeroVideo"
+          loop
+          muted
+          playsinline
+          poster="{{ hero_poster_url }}"
+          preload="metadata"
+        >
+          <source src="{{ desktop_video_url }}" type="video/mp4">
+        </video>
+      {% else %}
+        <picture class="gx-hero-picture">
+          <source media="(max-width: 720px)" srcset="{{ 'grphx-banner-original-gx-4k-mobile.jpg' | asset_url }}" width="3158" height="3948">
+        {% if section.settings.hero_image != blank %}
+          <img
+            alt="{{ section.settings.hero_image_alt | default: 'Models wearing GRPHX streetwear, photographed in black and white' | escape }}"
+            class="hero-image"
+            fetchpriority="high"
+            src="{{ section.settings.hero_image | image_url: width: 2400 }}"
+            width="{{ section.settings.hero_image.width | default: 2400 }}"
+            height="{{ section.settings.hero_image.height | default: 1350 }}"
+          >
+        {% else %}
+          <img
+            alt="{{ section.settings.hero_image_alt | default: 'Models wearing GRPHX streetwear, photographed in black and white' | escape }}"
+            class="hero-image"
+            fetchpriority="high"
+            src="{{ 'grphx-banner-original-gx-4k.jpg' | asset_url }}"
+            width="3840"
+            height="2161"
+          >
+        {% endif %}
+        </picture>
+      {% endif %}
+
+      {% liquid
+        assign aw27_coll = collections['the-reset'] | default: collections['aw27-the-beginning'] | default: collections['aw27'] | default: collections['the-beginning']
+        if aw27_coll != blank and aw27_coll.url != blank
+          assign default_aw27_url = aw27_coll.url
+        else
+          assign default_aw27_url = '/collections/the-reset'
+        endif
+      %}
+      <div class="hero-copy">
+        <h1>{{ section.settings.hero_title_line_2 | default: 'THE RESET — 01.01.2027' }}</h1>
+        <p class="hero-sub">16 silhouettes. Waitlist opens first at 7pm IST. Public drop 8pm IST.<br>DM &ldquo;RESET&rdquo; + your size on <a href="https://instagram.com/grphx.in" target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px;">Instagram</a> to join the waitlist.</p>
+        <a class="cta" href="{{ section.settings.hero_cta_link | default: default_aw27_url }}">{{ section.settings.hero_cta_label | default: 'SHOP THE RESET' }} <span aria-hidden="true">→</span></a>
+      </div>
+
+      {% if use_video %}
+        <button
+          aria-label="Toggle campaign film sound"
+          aria-pressed="false"
+          class="hero-sound-toggle"
+          id="heroSoundToggle"
+          type="button"
+        >SOUND OFF</button>
+      {% endif %}
+
+      <span class="scroll-cue">{{ section.settings.scroll_cue_text | default: 'SCROLL TO EXPLORE ↓' }}</span>
+    </section>
+
+    {% liquid
+      assign home_shop_coll = collections['the-reset'] | default: aw27_coll
+      assign home_buyable_count = 0
+      if home_shop_coll != blank and home_shop_coll.products_count > 0
+        for p in home_shop_coll.products limit: 24
+          unless p.tags contains 'coming-soon' or p.tags contains 'pre-order' or p.available == false
+            assign home_buyable_count = home_buyable_count | plus: 1
+          endunless
+        endfor
+      endif
+    %}
+    {% if home_buyable_count > 0 %}
+    <section aria-labelledby="home-shop-title" class="home-shop-section" id="shop-the-reset">
+      <div class="home-shop-head">
+        <div>
+          <p class="why-eyebrow">GRPHX / READY TO SHIP — DISPATCHES IN 48 HRS</p>
+          <h2 id="home-shop-title">SHOP IN STOCK</h2>
+        </div>
+        <nav class="home-shop-nav" aria-label="Shop categories">
+          <a href="/collections/t-shirts">TOPS &amp; TEES</a>
+          <a href="/collections/bottoms">TRACKPANTS</a>
+          <a href="/collections/the-reset?avail=preorder">01.01 DROP</a>
+          <a class="home-shop-all" href="{{ default_aw27_url }}?avail=ready">VIEW ALL →</a>
+        </nav>
+      </div>
+
+      <div class="home-shop-grid">
+        {% assign rendered_home_cards = 0 %}
+        {% for product in home_shop_coll.products limit: 24 %}
+          {% if product.tags contains 'coming-soon' or product.tags contains 'pre-order' or product.available == false %}
+            {% continue %}
+          {% endif %}
+          {% if rendered_home_cards >= 4 %}{% break %}{% endif %}
+          {% assign rendered_home_cards = rendered_home_cards | plus: 1 %}
+          {% liquid
+            assign prod_detail = product.metafields.custom.subtitle | default: product.type
+            if product.handle == 'black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+              assign prod_detail = '330 GSM / RELAXED WIDE LEG'
+              assign card_img_src = 'grphx-look01-collection-3x4.png' | asset_url
+            elsif product.handle == 'white-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+              assign prod_detail = '330 GSM / RELAXED WIDE LEG'
+              assign card_img_src = 'grphx-look02-collection-3x4.png' | asset_url
+            elsif product.handle == 'minimal-black-relaxed-fit-track-pants'
+              assign prod_detail = '330 GSM / ZIP-HEM WIDE LEG'
+              assign card_img_src = 'grphx-look03-collection-editorial.png' | asset_url
+            elsif product.handle == 'the-signature-heavyweight-terry-tee-black'
+              assign card_img_src = 'https://cdn.shopify.com/s/files/1/0671/8360/7867/files/grphx-black-tee-reset-3x4.png?v=1795920807'
+            elsif product.handle == 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white'
+              assign card_img_src = 'https://cdn.shopify.com/s/files/1/0671/8360/7867/files/0d0da49fc737_contemplative_editorial_portrait_in_cream_and_denim_3.png?v=1796215551'
+            elsif product.handle == 'double-strap-crop-top'
+              assign card_img_src = 'grphx-tank-grey-display-3x4.jpg' | asset_url
+            elsif product.handle == 'balloon-cargo-trackpant'
+              assign card_img_src = 'grphx-cargo-grey-display-3x4.jpg' | asset_url
+            elsif product.handle == '4-pocket-utility-shirt'
+              assign card_img_src = 'grphx-utility-white-display-3x4.jpg' | asset_url
+            elsif product.handle == 'sculptural-barrel-jeans-washed-black'
+              assign card_img_src = 'grphx-barrel-jeans-display-3x4.jpg' | asset_url
+            elsif product.handle == 'double-waist-stripe-cutout-jeans-ice-blue'
+              assign card_img_src = 'grphx-stripe-jeans-display-3x4.jpg' | asset_url
+            elsif product.handle == 'mock-neck-half-zip-top'
+              assign card_img_src = 'grphx-mockzip-charcoal-display-3x4.jpg' | asset_url
+            elsif product.handle == 'cropped-bomber-shrug-black'
+              assign card_img_src = 'grphx-bomber-shrug-display-3x4.jpg' | asset_url
+            elsif product.handle == 'front-zip-racerback-sports-bra'
+              assign card_img_src = 'grphx-zipbra-black-display-3x4.jpg' | asset_url
+            elsif product.handle == 'asymmetric-zip-tank-black'
+              assign card_img_src = 'grphx-diagzip-tank-display-3x4.jpg' | asset_url
+            elsif product.handle == 'distressed-cotton-cap'
+              assign card_img_src = 'grphx-distressed-cap-black-display-3x4.jpg' | asset_url
+            elsif product.metafields.custom.display_image.value != blank
+              assign card_img_src = product.metafields.custom.display_image.value | image_url: width: 900
+            elsif product.featured_image != blank
+              assign card_img_src = product.featured_image | image_url: width: 900
+            else
+              assign card_img_src = ''
+            endif
+            if prod_detail == blank
+              assign prod_detail = 'THE RESET'
+            endif
+          %}
+          <article class="home-shop-card">
+            <a class="home-shop-photo" href="{{ product.url }}" aria-label="Shop {{ product.title | escape }}">
+              {% if card_img_src != blank %}
+                <img
+                  src="{{ card_img_src }}"
+                  alt="{{ product.title | escape }} — GRPHX THE RESET"
+                  loading="lazy"
+                  width="900"
+                  height="1200"
+                >
+              {% endif %}
+              <span class="home-shop-view">VIEW PIECE →</span>
+            </a>
+            <div class="home-shop-info">
+              <div class="home-shop-meta">
+                <h3><a href="{{ product.url }}">{{ product.title | upcase }}</a></h3>
+                <p>{{ prod_detail | upcase }}</p>
+                {% for colour_option in product.options_with_values %}
+                  {% assign colour_name = colour_option.name | downcase %}
+                  {% if colour_name == 'color' or colour_name == 'colour' %}
+                    {% if colour_option.values.size > 1 %}
+                      <div class="home-shop-swatches" aria-label="Available colours">
+                        {% for colour_value in colour_option.values %}
+                          {% assign colour_label = colour_value.name | default: colour_value %}
+                          {% assign colour_key = colour_label | downcase | handle %}
+                          {% assign swatch_bg = colour_key %}
+                          {% if colour_key == 'off-white' %}{% assign swatch_bg = '#eeeae0' %}{% endif %}
+                          {% if colour_key == 'charcoal-grey' or colour_key == 'charcoal' %}{% assign swatch_bg = '#4a4d50' %}{% endif %}
+                          {% if colour_key == 'beige' %}{% assign swatch_bg = '#d6cbb8' %}{% endif %}
+                          <span class="home-shop-dot" style="background:{{ swatch_bg | escape }}" title="{{ colour_label | escape }}"></span>
+                        {% endfor %}
+                        <span class="home-shop-colour-count">{{ colour_option.values.size }} COLOURS</span>
+                      </div>
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+              </div>
+              <span class="home-shop-price">
+                {% if product.compare_at_price > product.price %}
+                  <s>{{ product.compare_at_price | money }}</s>
+                {% endif %}
+                {{ product.price | money }}
+              </span>
+            </div>
+          </article>
+        {% endfor %}
+
+      </div>
+
+      <div class="home-shop-more">
+        <a class="home-shop-more-btn" href="{{ default_aw27_url }}">SEE MORE <span>→</span></a>
+      </div>
+
+      <div class="home-trust-strip" aria-label="Order assurances">
+        <span>FREE SHIPPING ACROSS INDIA</span>
+        <span>COD AVAILABLE</span>
+        <span>7-DAY SIZE EXCHANGE</span>
+        <span>DISPATCHES IN 48 HRS</span>
+      </div>
+    </section>
+    {% endif %}
+
+    <section aria-labelledby="why-title" class="why-section" id="why-grphx">
+      <div class="why-heading">
+        <div>
+          <p class="why-eyebrow">{{ section.settings.why_eyebrow | default: 'NOT JUST ANOTHER STREETWEAR LABEL.' }}</p>
+          <h2 id="why-title">{{ section.settings.why_heading | default: 'WHY GRPHX?' }}</h2>
+        </div>
+        <span class="why-index">{{ section.settings.why_index | default: '001 / 004' }}</span>
+      </div>
+
+      <div class="why-grid">
+        {% if section.blocks.size > 0 %}
+          {% for block in section.blocks %}
+            {% assign fallback_idx = forloop.index %}
+            {% case fallback_idx %}
+              {% when 1 %}
+                {% assign default_asset = 'grphx-aw27-why-01.webp' %}
+                {% assign default_alt = 'GRPHX editorial study: weight matters.' %}
+                {% assign default_title = '01 / WEIGHT MATTERS.' %}
+                {% assign default_body = 'Heavyweight tees. Structured trackpants. Fabric that gives the silhouette substance.' %}
+              {% when 2 %}
+                {% assign default_asset = 'grphx-aw27-why-02.webp' %}
+                {% assign default_alt = 'GRPHX editorial study: different by design.' %}
+                {% assign default_title = '02 / DIFFERENT BY DESIGN.' %}
+                {% assign default_body = 'Oversized isn’t one fit. We explore proportions, volume and unconventional shapes.' %}
+              {% when 3 %}
+                {% assign default_asset = 'grphx-details-curved-stitch.png' %}
+                {% assign default_alt = 'GRPHX editorial study: details with purpose.' %}
+                {% assign default_title = '03 / DETAILS WITH PURPOSE.' %}
+                {% assign default_body = 'Unexpected layers, functional elements and considered garment details.' %}
+              {% else %}
+                {% assign default_asset = 'grphx-style-three-stripes-bw.png' %}
+                {% assign default_alt = 'GRPHX editorial study: style without rules.' %}
+                {% assign default_title = '04 / STYLE WITHOUT RULES.' %}
+                {% assign default_body = 'Wear the pieces individually or combine them into a look that’s entirely your own.' %}
+            {% endcase %}
+            <article class="why-card" {{ block.shopify_attributes }}>
+              <div class="why-image-wrap">
+                {% if block.settings.image != blank %}
+                  <img
+                    alt="{{ block.settings.image_alt | default: default_alt | escape }}"
+                    loading="lazy"
+                    src="{{ block.settings.image | image_url: width: 900 }}"
+                    width="{{ block.settings.image.width | default: 748 }}"
+                    height="{{ block.settings.image.height | default: 932 }}"
+                  >
+                {% else %}
+                  <img
+                    alt="{{ block.settings.image_alt | default: default_alt | escape }}"
+                    loading="lazy"
+                    src="{{ default_asset | asset_url }}"
+                    width="748"
+                    height="932"
+                  >
+                {% endif %}
+              </div>
+              <h3>{{ block.settings.title | default: default_title }}</h3>
+              <p>{{ block.settings.text | default: default_body }}</p>
+            </article>
+          {% endfor %}
+        {% else %}
+          <article class="why-card">
+            <div class="why-image-wrap"><img alt="GRPHX editorial study: weight matters." loading="lazy" src="{{ 'grphx-aw27-why-01.webp' | asset_url }}" width="748" height="932"></div>
+            <h3>01 / WEIGHT MATTERS.</h3>
+            <p>Heavyweight tees. Structured trackpants. Fabric that gives the silhouette substance.</p>
+          </article>
+          <article class="why-card">
+            <div class="why-image-wrap"><img alt="GRPHX editorial study: different by design." loading="lazy" src="{{ 'grphx-aw27-why-02.webp' | asset_url }}" width="748" height="932"></div>
+            <h3>02 / DIFFERENT BY DESIGN.</h3>
+            <p>Oversized isn’t one fit. We explore proportions, volume and unconventional shapes.</p>
+          </article>
+          <article class="why-card">
+            <div class="why-image-wrap"><img alt="GRPHX editorial study: details with purpose." loading="lazy" src="{{ 'grphx-details-curved-stitch.png' | asset_url }}" width="748" height="932"></div>
+            <h3>03 / DETAILS WITH PURPOSE.</h3>
+            <p>Unexpected layers, functional elements and considered garment details.</p>
+          </article>
+          <article class="why-card">
+            <div class="why-image-wrap"><img alt="GRPHX editorial study: style without rules." loading="lazy" src="{{ 'grphx-style-three-stripes-bw.png' | asset_url }}" width="748" height="932"></div>
+            <h3>04 / STYLE WITHOUT RULES.</h3>
+            <p>Wear the pieces individually or combine them into a look that’s entirely your own.</p>
+          </article>
+        {% endif %}
+      </div>
+
+      <div class="why-closing">{{ section.settings.why_closing | default: 'NOT MADE TO FIT IN.' }}</div>
+      <div class="why-bottom">
+        <a aria-label="Return to campaign banner" href="#home">{{ section.settings.back_to_top_label | default: 'BACK TO CAMPAIGN ↑' }}</a>
+        <span>{{ section.settings.why_bottom_meta | default: 'GRPHX / THE RESET' }}</span>
+      </div>
+    </section>
+    {% if section.settings.community_image != blank %}
+    {% liquid
+      assign ugc_prod_1 = all_products['black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit']
+      assign ugc_prod_2 = all_products['the-signature-heavyweight-terry-tee-black']
+      assign ugc_prod_3 = all_products['minimal-black-relaxed-fit-track-pants']
+      assign ugc_prod_4 = all_products['grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white']
+      assign ugc_url_1 = ugc_prod_1.url | default: '/products/black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+      assign ugc_url_2 = ugc_prod_2.url | default: '/products/the-signature-heavyweight-terry-tee-black'
+      assign ugc_url_3 = ugc_prod_3.url | default: '/products/minimal-black-relaxed-fit-track-pants'
+      assign ugc_url_4 = ugc_prod_4.url | default: '/products/grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white'
+    %}
+    <section class="gx-community-lifestyle" aria-labelledby="gx-community-title">
+      <div class="why-heading"><div><h2 id="gx-community-title">{{ section.settings.community_heading | escape }}</h2><p class="gx-community-caption">{{ section.settings.community_caption | escape }}</p></div><a class="home-shop-all" href="{{ default_aw27_url }}">SHOP ALL FITS →</a></div>
+      <div class="gx-community-gallery">
+        <a class="gx-community-card" href="{{ ugc_url_1 }}" aria-label="Shop Contrast Stitch Trackpant — Black">{{ section.settings.community_image | image_url: width: 1080 | image_tag: loading: "lazy", widths: "360,540,720,1080", sizes: "(max-width: 720px) 50vw, 420px", alt: "GRPHX lifestyle styling: white oversized tee and black contrast-stitch trackpants" }}<span class="gx-community-tag">SHOP CONTRAST STITCH TRACKPANT ↗</span></a>
+        {% if section.settings.community_image_2 != blank %}<a class="gx-community-card" href="{{ ugc_url_2 }}" aria-label="Shop Signature Tee — Black">{{ section.settings.community_image_2 | image_url: width: 1080 | image_tag: loading: "lazy", widths: "360,540,720,1080", sizes: "(max-width: 720px) 50vw, 420px", alt: "GRPHX lifestyle styling: black piping tee and blue jeans" }}<span class="gx-community-tag">SHOP SIGNATURE TEE ↗</span></a>{% endif %}
+        {% if section.settings.community_image_3 != blank %}<a class="gx-community-card" href="{{ ugc_url_3 }}" aria-label="Shop Zip-Hem Trackpant — Black">{{ section.settings.community_image_3 | image_url: width: 1080 | image_tag: loading: "lazy", widths: "360,540,720,1080", sizes: "(max-width: 720px) 50vw, 420px", alt: "GRPHX lifestyle styling: white hoodie and black flared pants" }}<span class="gx-community-tag">SHOP ZIP-HEM TRACKPANT ↗</span></a>{% endif %}
+        {% if section.settings.community_image_4 != blank %}<a class="gx-community-card" href="{{ ugc_url_4 }}" aria-label="Shop Artisan Tee — Cream">{{ section.settings.community_image_4 | image_url: width: 1080 | image_tag: loading: "lazy", widths: "360,540,720,1080", sizes: "(max-width: 720px) 50vw, 420px", alt: "GRPHX lifestyle styling: cream panel tee and black jeans" }}<span class="gx-community-tag">SHOP ARTISAN TEE ↗</span></a>{% endif %}
+      </div>
+    </section>
+    {% endif %}
+    {% comment %}
+        <section id="grphx-human-hardware" aria-labelledby="gx-hardware-heading" style="margin:clamp(32px,6vw,88px) 0 0;background:#111;color:#fff;">
+          <style>#grphx-human-hardware .gx-hardware-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}#grphx-human-hardware figure{margin:0;min-width:0}#grphx-human-hardware img{display:block;width:100%;height:auto;aspect-ratio:4/5}#grphx-human-hardware figcaption{padding:12px 16px;color:#ccc;font-size:10px;letter-spacing:.13em}@media(max-width:720px){#grphx-human-hardware .gx-hardware-grid{grid-template-columns:minmax(0,1fr)}}</style>
+          <div style="padding:clamp(22px,4vw,56px);">
+            <p style="margin:0 0 12px;font-size:10px;letter-spacing:.16em;color:#bcbcbc;">GRPHX / OBJECTS — OBJECT 01 LIVE NOW</p>
+            <h2 id="gx-hardware-heading" style="margin:0;font-size:clamp(30px,5vw,64px);font-weight:700;letter-spacing:-.045em;line-height:1.05;color:#fff;">HUMAN HARDWARE.</h2>
+          </div>
+          <div class="gx-hardware-grid">
+            <figure><a href="/pages/human-hardware" style="display:block;color:inherit;text-decoration:none;" aria-label="Explore Human Hardware"><img src="{{ 'grphx-human-hardware-distortion.jpg' | asset_url }}" width="2160" height="2700" loading="lazy" alt="Model concealing her face with sculptural silver finger armour and rings"><figcaption>01 / THE DISTORTION</figcaption></a></figure>
+            <figure><a href="/pages/human-hardware" style="display:block;color:inherit;text-decoration:none;" aria-label="Explore Human Hardware"><img src="{{ 'grphx-human-hardware-unknown.jpg' | asset_url }}" width="2160" height="2700" loading="lazy" alt="Rear-facing model wearing sculptural silver hand jewellery"><figcaption>02 / THE UNKNOWN</figcaption></a></figure>
+            <figure><a href="/products/distressed-cotton-cap" style="display:block;color:inherit;text-decoration:none;" aria-label="Shop Distressed Cotton Cap"><img src="{{ 'grphx-human-hardware-anonymous.jpg' | asset_url }}" width="2160" height="2700" loading="lazy" alt="Distressed cap and articulated gold finger armour"><figcaption>03 / THE ANONYMOUS — SHOP CAP ↗</figcaption></a></figure>
+          </div>
+          <div style="padding:clamp(22px,4vw,56px);">
+            <p style="margin:0 0 18px;font-size:11px;letter-spacing:.1em;color:#bcbcbc;">OBJECT 01 LIVE NOW: DISTRESSED COTTON CAP (BLACK &amp; WHITE) · SILVER HARDWARE COMING SOON</p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+              <a href="/products/distressed-cotton-cap" style="display:inline-block;background:#fff;border:1px solid #fff;padding:14px 22px;color:#111;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.1em;">SHOP DISTRESSED CAP ↗</a>
+              <a href="/pages/human-hardware" style="display:inline-block;border:1px solid #fff;padding:14px 20px;color:#fff;text-decoration:none;font-size:11px;letter-spacing:.1em;">EXPLORE HUMAN HARDWARE</a>
+            </div>
+          </div>
+        </section>
+    {% endcomment %}
+  </div>
+
+  <footer class="foot" id="footer">
+    <div class="foot-grid">
+      <div class="foot-col foot-brand-col">
+        <strong>{{ section.settings.footer_brand | default: 'GRPHX' }}</strong>
+        <p>{{ section.settings.footer_center | default: 'EXPERIMENTAL STREETWEAR' }} · NOT MADE TO FIT IN.</p>
+      </div>
+      <nav class="foot-col" aria-label="Shop links">
+        <span class="foot-head">COLLECTION</span>
+        <a href="{{ default_aw27_url }}">THE RESET</a>
+        <a href="/collections/t-shirts">TOPS &amp; TEES</a>
+        <a href="/collections/bottoms">TRACKPANTS &amp; BOTTOMS</a>
+        {% comment %}<a href="/collections/build-your-fit">BUILD YOUR FIT</a>{% endcomment %}
+        <a href="/pages/human-hardware">HUMAN HARDWARE</a>
+      </nav>
+      <nav class="foot-col" aria-label="Customer care links">
+        <span class="foot-head">INFORMATION</span>
+        <a href="{{ pages['about-grphx-1'].url | default: '/pages/about-grphx-1' }}">ABOUT GRPHX</a>
+        <a href="{{ pages['contact'].url | default: '/pages/contact' }}">SUPPORT &amp; CONTACT</a>
+        <a href="{{ pages['shipping-delivery'].url | default: pages['shipping'].url | default: '/pages/shipping-delivery' }}">SHIPPING &amp; DELIVERY</a>
+        <a href="{{ pages['returns-exchanges'].url | default: '/pages/returns-exchanges' }}">RETURNS &amp; EXCHANGES</a>
+        <a href="{{ pages['legal'].url | default: '/pages/legal' }}">LEGAL &amp; POLICIES</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© GRPHX 2026 · IN / ₹</span>
+      <a href="https://www.instagram.com/grphx.in/" target="_blank" rel="noopener noreferrer">{{ section.settings.footer_right | default: 'INSTAGRAM: @GRPHX.IN' }} ↗</a>
+    </div>
+  </footer>
+
+  {% render 'grphx-aw27-sidebar', section: section %}
+</div>
+
+<script src="{{ 'grphx-aw27-home.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "GRPHX AW27 Home",
+  "tag": "section",
+  "class": "section-grphx-aw27-home",
+  "settings": [
+    {"type":"text","id":"community_heading","label":"Community heading","default":"OWNED BY THE COMMUNITY"},
+    {"type":"text","id":"community_caption","label":"Lifestyle caption","default":"GRPHX lifestyle styling / editorial imagery"},
+    {"type":"image_picker","id":"community_image","label":"Lifestyle image"},
+    {"type":"image_picker","id":"community_image_2","label":"Second lifestyle image"},
+    {"type":"image_picker","id":"community_image_3","label":"Third lifestyle image"},
+    {"type":"image_picker","id":"community_image_4","label":"Fourth lifestyle image"},
+    {
+      "type": "header",
+      "content": "Header & Hero Campaign"
+    },
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand Trigger Label",
+      "default": "GRPHX"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_hero_video",
+      "label": "Use Campaign Film Video Banner",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "hero_video_sound_default",
+      "label": "Enable Campaign Film Sound by Default",
+      "info": "Plays with sound immediately where browser autoplay policy allows, or unlocks automatically on first interaction. Visitors can always turn sound off.",
+      "default": true
+    },
+    {
+      "type": "video",
+      "id": "hero_video_desktop",
+      "label": "Hero Video — Desktop 16:9 (defaults to THE RESET film)"
+    },
+    {
+      "type": "video",
+      "id": "hero_video_mobile",
+      "label": "Hero Video — Mobile 9:16 (defaults to THE RESET vertical reel)"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero Poster / Fallback Image (defaults to THE RESET poster)"
+    },
+    {
+      "type": "text",
+      "id": "hero_image_alt",
+      "label": "Hero Image Alt Text",
+      "default": "Models wearing GRPHX streetwear, photographed in black and white"
+    },
+    {
+      "type": "text",
+      "id": "hero_title_line_1",
+      "label": "Hero Title Line 1",
+      "default": "THE RESET"
+    },
+    {
+      "type": "text",
+      "id": "hero_title_line_2",
+      "label": "Hero Title Line 2",
+      "default": "THE RESET — 01.01.2027"
+    },
+    {
+      "type": "text",
+      "id": "hero_cta_label",
+      "label": "Hero CTA Label",
+      "default": "SHOP THE RESET"
+    },
+    {
+      "type": "url",
+      "id": "hero_cta_link",
+      "label": "Hero CTA Link"
+    },
+    {
+      "type": "text",
+      "id": "scroll_cue_text",
+      "label": "Scroll Cue Text",
+      "default": "SCROLL TO EXPLORE ↓"
+    },
+    {
+      "type": "header",
+      "content": "WHY GRPHX Editorial Section"
+    },
+    {
+      "type": "text",
+      "id": "why_eyebrow",
+      "label": "Editorial Eyebrow",
+      "default": "NOT JUST ANOTHER STREETWEAR LABEL."
+    },
+    {
+      "type": "text",
+      "id": "why_heading",
+      "label": "Editorial Heading",
+      "default": "WHY GRPHX?"
+    },
+    {
+      "type": "text",
+      "id": "why_index",
+      "label": "Editorial Index Counter",
+      "default": "001 / 004"
+    },
+    {
+      "type": "text",
+      "id": "why_closing",
+      "label": "Closing Manifesto Statement",
+      "default": "NOT MADE TO FIT IN."
+    },
+    {
+      "type": "text",
+      "id": "back_to_top_label",
+      "label": "Back to Campaign Link Text",
+      "default": "BACK TO CAMPAIGN ↑"
+    },
+    {
+      "type": "text",
+      "id": "why_bottom_meta",
+      "label": "Bottom Right Meta Label",
+      "default": "GRPHX / THE RESET"
+    },
+    {
+      "type": "header",
+      "content": "Footer"
+    },
+    {
+      "type": "text",
+      "id": "footer_brand",
+      "label": "Footer Brand",
+      "default": "GRPHX"
+    },
+    {
+      "type": "text",
+      "id": "footer_center",
+      "label": "Footer Center Text",
+      "default": "EXPERIMENTAL STREETWEAR"
+    },
+    {
+      "type": "text",
+      "id": "footer_right",
+      "label": "Footer Right Text",
+      "default": "INSTAGRAM: @GRPHX.IN"
+    },
+    {
+      "type": "header",
+      "content": "Slide-Out Drawer Navigation"
+    },
+    {
+      "type": "text",
+      "id": "currency_label",
+      "label": "Drawer Currency Label",
+      "default": "IN / ₹"
+    },
+    {
+      "type": "url",
+      "id": "nav_new_arrivals_link",
+      "label": "New Arrivals Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_aw27_link",
+      "label": "AW 27 — The Reset Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_hoodies_link",
+      "label": "Hoodies Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_sweatshirts_link",
+      "label": "Sweatshirts Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_tshirts_link",
+      "label": "T-Shirts Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_trackpants_link",
+      "label": "Trackpants Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_vests_link",
+      "label": "Vests Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_accessories_link",
+      "label": "Accessories Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_about_link",
+      "label": "About GRPHX Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_support_link",
+      "label": "Support Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_account_link",
+      "label": "Account Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_returns_link",
+      "label": "Returns Link"
+    },
+    {
+      "type": "url",
+      "id": "nav_legal_link",
+      "label": "Legal Link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "why_card",
+      "name": "Editorial Card",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Card Image (defaults to extracted AW27 asset)"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image Alt Text"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Card Title"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Card Description"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "GRPHX AW27 Home",
+      "blocks": [
+        {
+          "type": "why_card",
+          "settings": {
+            "image_alt": "GRPHX editorial study: weight matters.",
+            "title": "01 / WEIGHT MATTERS.",
+            "text": "Heavyweight tees. Structured trackpants. Fabric that gives the silhouette substance."
+          }
+        },
+        {
+          "type": "why_card",
+          "settings": {
+            "image_alt": "GRPHX editorial study: different by design.",
+            "title": "02 / DIFFERENT BY DESIGN.",
+            "text": "Oversized isn’t one fit. We explore proportions, volume and unconventional shapes."
+          }
+        },
+        {
+          "type": "why_card",
+          "settings": {
+            "image_alt": "GRPHX editorial study: details with purpose.",
+            "title": "03 / DETAILS WITH PURPOSE.",
+            "text": "Unexpected layers, functional elements and considered garment details."
+          }
+        },
+        {
+          "type": "why_card",
+          "settings": {
+            "image_alt": "GRPHX editorial study: style without rules.",
+            "title": "04 / STYLE WITHOUT RULES.",
+            "text": "Wear the pieces individually or combine them into a look that’s entirely your own."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

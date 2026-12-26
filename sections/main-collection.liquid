@@ -1,0 +1,381 @@
+{% paginate collection.products by 16 %}
+
+<style>
+  :root {
+    --grphx-coll-bg: #000000;
+    --grphx-coll-text: #ffffff;
+    --grphx-coll-muted: #888888;
+    --grphx-coll-border: rgba(255, 255, 255, 0.15);
+    --grphx-coll-accent: #ccff00;
+  }
+
+  .grphx-collection {
+    background-color: var(--grphx-coll-bg);
+    color: var(--grphx-coll-text);
+    padding: 3rem 1.5rem 6rem;
+  }
+
+  .grphx-collection__container {
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .grphx-collection__header {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--grphx-coll-border);
+  }
+
+  @media (min-width: 990px) {
+    .grphx-collection__header {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+  }
+
+  .grphx-collection__subtitle {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--grphx-coll-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .grphx-collection__title {
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  /* Filters */
+  .grphx-collection__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .grphx-collection__filter-link {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--grphx-coll-muted);
+    text-decoration: none;
+    padding-bottom: 0.25rem;
+    transition: all 0.3s ease;
+    border-bottom: 2px solid transparent;
+  }
+
+  .grphx-collection__filter-link:hover {
+    color: var(--grphx-coll-text);
+  }
+
+  .grphx-collection__filter-link.is-active {
+    color: var(--grphx-coll-text);
+    border-bottom-color: var(--grphx-coll-text);
+  }
+
+  /* Grid */
+  .grphx-collection__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .grphx-collection__grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .grphx-collection__grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* Product Card */
+  .grphx-collection__card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    transition: transform 0.3s ease;
+  }
+
+  .grphx-collection__card:hover {
+    transform: translateY(-4px);
+  }
+
+  .grphx-collection__image-wrap {
+    position: relative;
+    width: 100%;
+    padding-top: 125%; /* 4:5 aspect ratio */
+    background-color: #0d0d0d;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    border: 1px solid var(--grphx-coll-border);
+    border-radius: 4px;
+  }
+
+  .grphx-collection__image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .grphx-collection__card:hover .grphx-collection__image {
+    transform: scale(1.05);
+  }
+
+  /* Quick Add overlay */
+  .grphx-collection__quick-add {
+    position: absolute;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    background-color: rgba(0, 0, 0, 0.9);
+    border: 1px solid var(--grphx-coll-border);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+  }
+
+  .grphx-collection__card:hover .grphx-collection__quick-add {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .grphx-collection__quick-title {
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--grphx-coll-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .grphx-collection__quick-sizes {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .grphx-collection__size-btn {
+    font-size: 0.75rem;
+    font-weight: 900;
+    color: var(--grphx-coll-text);
+    padding: 0.2rem 0.4rem;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  
+  .grphx-collection__size-btn:hover {
+    color: var(--grphx-coll-accent);
+  }
+
+  /* Badges */
+  .grphx-collection__badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    z-index: 10;
+    border-radius: 2px;
+  }
+
+  .grphx-collection__badge--preorder {
+    background-color: var(--grphx-coll-accent);
+    color: #000;
+  }
+
+  .grphx-collection__badge--sale {
+    background-color: #ff0000;
+    color: #fff;
+  }
+
+  /* Info */
+  .grphx-collection__info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .grphx-collection__product-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--grphx-coll-text);
+    margin: 0 0 0.3rem 0;
+    line-height: 1.2;
+  }
+
+  .grphx-collection__product-type {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--grphx-coll-muted);
+    margin: 0;
+  }
+
+  .grphx-collection__pricing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .grphx-collection__price {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--grphx-coll-text);
+  }
+
+  .grphx-collection__price--sale {
+    color: #ff0000;
+  }
+
+  .grphx-collection__compare-price {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--grphx-coll-muted);
+    text-decoration: line-through;
+    margin-top: 0.2rem;
+  }
+</style>
+
+<section class="grphx-collection">
+  <div class="grphx-collection__container">
+    
+    <div class="grphx-collection__header">
+      <div>
+        {%- if collection.handle == 'oversized-tees' -%}
+          <span class="grphx-collection__subtitle" style="text-transform:none; letter-spacing:normal;"><a href="{{ routes.root_url }}" style="text-decoration:none; color:inherit;">Home</a> / Tees</span>
+          <h1 class="grphx-collection__title">Tees</h1>
+          <p class="grphx-collection__subtitle" style="margin-top:8px; text-transform:none; letter-spacing:normal;">240 GSM &middot; oversized &middot; unisex</p>
+        {%- else -%}
+          <span class="grphx-collection__subtitle">Design-Led Streetwear</span>
+          <h1 class="grphx-collection__title">{{ collection.title | default: 'GRPHX CATALOG' }}</h1>
+        {%- endif -%}
+      </div>
+
+    {%- if section.settings.show_tags -%}
+      <div class="grphx-collection__filters">
+        <a href="{{ collection.url }}" class="grphx-collection__filter-link {% unless current_tags %}is-active{% endunless %}">All Items</a>
+        {%- for tag in collection.all_tags -%}
+          {%- unless tag contains 'preorder_' -%}
+            <a href="{{ collection.url }}/{{ tag }}" class="grphx-collection__filter-link {% if current_tags contains tag %}is-active{% endif %}">
+              {{ tag | replace: '-', ' ' }}
+            </a>
+          {%- endunless -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+    </div>
+
+    <div class="grphx-collection__grid">
+      {%- for product in collection.products -%}
+        {%- assign is_preorder = false -%}
+        {%- if product.tags contains 'preorder' -%}
+          {%- assign is_preorder = true -%}
+        {%- endif -%}
+
+        <a href="{{ product.url }}" class="grphx-collection__card">
+          <div class="grphx-collection__image-wrap">
+            
+            {%- if is_preorder -%}
+              <span class="grphx-collection__badge grphx-collection__badge--preorder">PRE-ORDER</span>
+            {%- elsif product.compare_at_price > product.price -%}
+              <span class="grphx-collection__badge grphx-collection__badge--sale">SALE</span>
+            {%- endif -%}
+
+            {%- if product.featured_media != blank -%}
+              {{ product.featured_media | image_url: width: 600 | image_tag: class: 'grphx-collection__image' }}
+            {%- else -%}
+              <img src="{{ 'grphx-og-banner-v2.jpg' | asset_url }}" alt="GRPHX — Not Made To Fit In" class="grphx-collection__image">
+            {%- endif -%}
+            
+            <div class="grphx-collection__quick-add">
+              <span class="grphx-collection__quick-title">Quick Add</span>
+              <div class="grphx-collection__quick-sizes">
+                {%- for variant in product.variants -%}
+                  {%- if variant.available -%}
+                    <span class="grphx-collection__size-btn" onclick="event.preventDefault(); window.location.href='/cart/add?id={{ variant.id }}'">{{ variant.title }}</span>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            </div>
+          </div>
+
+          <div class="grphx-collection__info">
+            <div>
+              <h3 class="grphx-collection__product-title">{{ product.title }}</h3>
+              <p class="grphx-collection__product-type">
+                {%- if is_preorder -%}Pre-Order Campaign{%- else -%}Atelier Series{%- endif -%}
+              </p>
+            </div>
+            <div class="grphx-collection__pricing">
+              <span class="grphx-collection__price {% if product.compare_at_price > product.price %}grphx-collection__price--sale{% endif %}">
+                {{ product.price | money }}
+              </span>
+              {%- if product.compare_at_price > product.price -%}
+                <span class="grphx-collection__compare-price">{{ product.compare_at_price | money }}</span>
+              {%- endif -%}
+            </div>
+          </div>
+        </a>
+      {%- else -%}
+        <div style="grid-column: 1/-1; text-align: center; padding: 5rem 0; color: var(--grphx-coll-muted); font-size: 0.8rem; font-weight: 800; text-transform: uppercase;">
+          No items found in this collection.
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if paginate.pages > 1 -%}
+      <div style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--grphx-coll-border); display: flex; justify-content: center; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; color: var(--grphx-coll-muted);">
+        {{ paginate | default_pagination }}
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{% endpaginate %}
+
+{% schema %}
+{
+  "name": "Main Collection Grid",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show tag filters",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

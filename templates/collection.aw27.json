@@ -1,0 +1,110 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "grphx_aw27_collection": {
+      "type": "grphx-aw27-collection",
+      "blocks": {
+        "look_1": {
+          "type": "look_item",
+          "settings": {
+            "title": "HEAVYWEIGHT OVERSIZED TEE",
+            "category": "T-SHIRTS",
+            "detail": "280 GSM / OVERSIZED"
+          }
+        },
+        "look_2": {
+          "type": "look_item",
+          "settings": {
+            "title": "STRUCTURED HOODIE",
+            "category": "HOODIES",
+            "detail": "360–450 GSM / RELAXED"
+          }
+        },
+        "look_3": {
+          "type": "look_item",
+          "settings": {
+            "title": "UTILITY CARGO TROUSERS",
+            "category": "BOTTOMS",
+            "detail": "RELAXED / WIDE LEG"
+          }
+        },
+        "look_4": {
+          "type": "look_item",
+          "settings": {
+            "title": "OVERSIZED CREWNECK",
+            "category": "SWEATSHIRTS",
+            "detail": "360–450 GSM / BOXY"
+          }
+        },
+        "look_5": {
+          "type": "look_item",
+          "settings": {
+            "title": "LAYERED STREETWEAR LOOK",
+            "category": "LOOKS",
+            "detail": "STYLED LOOK"
+          }
+        },
+        "look_6": {
+          "type": "look_item",
+          "settings": {
+            "title": "TECHNICAL TRACKPANTS",
+            "category": "BOTTOMS",
+            "detail": "330–350 GSM / WIDE LEG"
+          }
+        },
+        "look_7": {
+          "type": "look_item",
+          "settings": {
+            "title": "UTILITY VEST",
+            "category": "VESTS",
+            "detail": "LAYERING / FUNCTIONAL"
+          }
+        },
+        "look_8": {
+          "type": "look_item",
+          "settings": {
+            "title": "CROPPED HOODIE LOOK",
+            "category": "LOOKS",
+            "detail": "STYLED LOOK"
+          }
+        }
+      },
+      "block_order": [
+        "look_1",
+        "look_2",
+        "look_3",
+        "look_4",
+        "look_5",
+        "look_6",
+        "look_7",
+        "look_8"
+      ],
+      "settings": {
+        "brand_text": "GRPHX",
+        "eyebrow": "GRPHX / AW27",
+        "heading_line_1": "THE",
+        "heading_line_2": "RESET.",
+        "use_collection_title": false,
+        "subheading": "CHAPTER 001",
+        "use_collection_description": false,
+        "count_unit": "LOOKS",
+        "products_per_page": 16,
+        "enable_sorting": true,
+        "endnote_left": "GRPHX — NOT MADE TO FIT IN.",
+        "endnote_right": "THE RESET / AW27",
+        "currency_label": "IN / ₹"
+      }
+    }
+  },
+  "order": [
+    "grphx_aw27_collection"
+  ]
+}

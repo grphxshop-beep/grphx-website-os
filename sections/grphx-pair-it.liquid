@@ -1,0 +1,82 @@
+{%- assign pair_handles = "grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential,the-signature-heavyweight-terry-tee,black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit,white-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit" | split: "," -%}
+<section class="grphx-pair" id="build-your-fit" aria-label="Build Your Fit">
+  <div class="grphx-pair__intro">
+    <h2 class="grphx-pair__heading"><a href="/collections/build-your-fit">Build Your Fit</a></h2>
+  </div>
+  <div class="grphx-pair__grid">
+    {%- for handle in pair_handles limit: 4 -%}
+      {%- assign product = all_products[handle] -%}
+      {%- if product != blank -%}
+        <a class="grphx-pair__card" href="/collections/build-your-fit">
+          {%- if product.featured_image != blank -%}
+            {{ product.featured_image | image_url: width: 900 | image_tag:
+              loading: 'lazy',
+              widths: '400, 600, 900',
+              sizes: '(min-width: 750px) 25vw, 50vw',
+              alt: product.title
+            }}
+          {%- endif -%}
+                    <span class="grphx-pair__title">{{ product.title | escape }}</span>
+          <span class="grphx-pair__price">{{ product.price | money }}</span>
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+<style>
+  .grphx-pair { padding: 2.5rem 1.25rem 3rem; }
+  .grphx-pair__intro { text-align: center; max-width: 36rem; margin: 0 auto 1.75rem; }
+  .grphx-pair__heading {
+    margin: 0 0 .6rem;
+    font-size: clamp(2.45rem, 4.4vw, 3.3rem);
+    letter-spacing: -.02em;
+  }
+  .grphx-pair__heading a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .grphx-pair__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .7rem;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  @media (min-width: 900px) {
+    .grphx-pair__grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .grphx-pair__card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+  .grphx-pair__card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: #f3f3f3;
+    filter: none;
+  }
+  .grphx-pair__title {
+    display: block;
+    margin-top: .55rem;
+    font-size: 1.35rem;
+    line-height: 1.35;
+  }
+  .grphx-pair__price {
+    display: block;
+    margin-top: .2rem;
+    font-size: 1.35rem;
+  }
+</style>
+{% schema %}
+{
+  "name": "GRPHX Pair it",
+  "tag": "section",
+  "class": "grphx-pair-section",
+  "presets": [{ "name": "GRPHX Pair it" }]
+}
+{% endschema %}

@@ -1,0 +1,200 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "grphx_aw27_collection": {
+      "type": "grphx-aw27-collection",
+      "blocks": {
+        "look_1": {
+          "type": "look_item",
+          "settings": {
+            "title": "HEAVYWEIGHT OVERSIZED TEE",
+            "category": "T-SHIRTS",
+            "detail": "280 GSM / OVERSIZED"
+          }
+        },
+        "look_2": {
+          "type": "look_item",
+          "settings": {
+            "title": "STRUCTURED HOODIE",
+            "category": "HOODIES",
+            "detail": "360–450 GSM / RELAXED"
+          }
+        },
+        "look_3": {
+          "type": "look_item",
+          "settings": {
+            "title": "UTILITY CARGO TROUSERS",
+            "category": "BOTTOMS",
+            "detail": "RELAXED / WIDE LEG"
+          }
+        },
+        "look_4": {
+          "type": "look_item",
+          "settings": {
+            "title": "OVERSIZED CREWNECK",
+            "category": "SWEATSHIRTS",
+            "detail": "360–450 GSM / BOXY"
+          }
+        },
+        "look_5": {
+          "type": "look_item",
+          "settings": {
+            "title": "LAYERED STREETWEAR LOOK",
+            "category": "LOOKS",
+            "detail": "STYLED LOOK"
+          }
+        },
+        "look_6": {
+          "type": "look_item",
+          "settings": {
+            "title": "TECHNICAL TRACKPANTS",
+            "category": "BOTTOMS",
+            "detail": "330–350 GSM / WIDE LEG"
+          }
+        },
+        "look_7": {
+          "type": "look_item",
+          "settings": {
+            "title": "UTILITY VEST",
+            "category": "VESTS",
+            "detail": "LAYERING / FUNCTIONAL"
+          }
+        },
+        "look_8": {
+          "type": "look_item",
+          "settings": {
+            "title": "CROPPED HOODIE LOOK",
+            "category": "LOOKS",
+            "detail": "STYLED LOOK"
+          }
+        }
+      },
+      "block_order": [
+        "look_1",
+        "look_2",
+        "look_3",
+        "look_4",
+        "look_5",
+        "look_6",
+        "look_7",
+        "look_8"
+      ],
+      "settings": {
+        "brand_text": "GRPHX",
+        "eyebrow": "GRPHX / AW27",
+        "heading_line_1": "THE",
+        "heading_line_2": "RESET.",
+        "use_collection_title": false,
+        "subheading": "CHAPTER 001",
+        "use_collection_description": false,
+        "count_unit": "LOOKS",
+        "products_per_page": 16,
+        "enable_sorting": true,
+        "endnote_left": "GRPHX — NOT MADE TO FIT IN.",
+        "endnote_right": "THE RESET / AW27",
+        "currency_label": "IN / ₹"
+      }
+    },
+    "main": {
+      "type": "main-list-collections",
+      "disabled": true,
+      "settings": {
+        "type_style": "masonry",
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "enable_breadcrumb": true,
+        "breadcrumb_size": "x-small",
+        "breadcrumb_alignment": "center",
+        "breadcrumb_padding_top": 0,
+        "breadcrumb_padding_bot": 16,
+        "heading": "",
+        "heading_size": "small",
+        "heading_alignment": "left",
+        "heading_margin_top": 0,
+        "heading_margin_bot": 40,
+        "type": "all",
+        "sort": "alphabetical",
+        "columns_desktop": 4,
+        "columns_mobile": "1",
+        "grid_gap": 50,
+        "grid_gap_xs": 15,
+        "image_ratio": "adapt",
+        "hide_collection_title": false,
+        "show_collection_product_count": true,
+        "button_label": "",
+        "padding_top": 20,
+        "padding_bottom": 0
+      }
+    },
+    "collection_list_nXneRa": {
+      "type": "collection-list",
+      "blocks": {
+        "collection_nqiE6G": {
+          "type": "collection",
+          "settings": {
+            "collection": "street-machines"
+          }
+        },
+        "collection_MhAbKh": {
+          "type": "collection",
+          "settings": {
+            "collection": "not-so-basic"
+          }
+        }
+      },
+      "block_order": [
+        "collection_nqiE6G",
+        "collection_MhAbKh"
+      ],
+      "disabled": true,
+      "name": "t:sections.collection-list.presets.name",
+      "settings": {
+        "type_style": "classic",
+        "heading": "Collections",
+        "heading_size": "medium",
+        "heading_margin_bottom": 30,
+        "show_view_all": false,
+        "text_view_all": "",
+        "button_transparent": "transparent",
+        "show_line_separator": true,
+        "header_alignment": "left",
+        "image_width": "full",
+        "image_ratio": "portrait",
+        "height_odd_image": 150,
+        "height_even_image": 100,
+        "blocks_heading_size": "text-body",
+        "font_transform": "uppercase",
+        "text_alignment": "center",
+        "color_scheme": "",
+        "use_custom_color": false,
+        "colors_background": "",
+        "gradient_background": "",
+        "enable_carousel": false,
+        "carousel_gap": 25,
+        "arrows_type": "all",
+        "carousel_infinite_scroll": false,
+        "columns_desktop": 3,
+        "columns_mobile": "1",
+        "image_animation": "none",
+        "text_animation": "none",
+        "padding_top": 70,
+        "padding_bottom": 70,
+        "padding_top_mobile": 35,
+        "padding_bottom_mobile": 43
+      }
+    }
+  },
+  "order": [
+    "grphx_aw27_collection",
+    "main",
+    "collection_list_nXneRa"
+  ]
+}

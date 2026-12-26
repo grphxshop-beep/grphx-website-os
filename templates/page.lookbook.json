@@ -1,0 +1,567 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1400,
+        "padding_top": 28,
+        "padding_bottom": 28,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "featured_collection_KgDRTH": {
+      "type": "featured-collection",
+      "blocks": {
+        "heading_XJRkkx": {
+          "type": "heading",
+          "settings": {
+            "heading": "The Watcher of Forgotten Truths",
+            "heading_size": "default",
+            "use_custom_color_heading": false,
+            "colors_heading": "#424242",
+            "label_view_all": "",
+            "show_view_all": "link",
+            "text_view_all": "",
+            "text_view_all_size": "medium",
+            "text_alignment": "left",
+            "padding_top": 0,
+            "padding_bottom": 30
+          }
+        }
+      },
+      "block_order": [
+        "heading_XJRkkx"
+      ],
+      "name": "t:sections.featured-collection.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "show_line_separator_top": false,
+        "show_line_separator_bottom": false,
+        "collection": "",
+        "product_list": [
+          "product-12",
+          "product-7"
+        ],
+        "products_to_show": 5,
+        "carousel_number": 4,
+        "carousel_number_tablet": 3,
+        "carousel_number_mobile": "2",
+        "spacing_desktop": 10,
+        "spacing_tablet": 10,
+        "spacing_mobile": 10,
+        "arrows_type": "none",
+        "arrows_position": "middle-center",
+        "carousel_infinite_scroll": false,
+        "enable_pagination_type": "all",
+        "pagination_type": "progressbar",
+        "color_scheme": "",
+        "use_background_gradient": false,
+        "colors_background_special": "",
+        "gradient_background_special": "linear-gradient(215deg, rgba(248, 208, 218, 0.45) 34.38%, rgba(195, 236, 252, 0.45) 73.44%)",
+        "text_animation": "none",
+        "padding_top": 78,
+        "padding_bottom": 36,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "rich_text_C7KzKi": {
+      "type": "rich-text",
+      "blocks": {
+        "text_KwwWC6": {
+          "type": "text",
+          "settings": {
+            "text": "<p>In the shadowed vaults beneath ancient cities, the Watcher sees all. Its antique eye, etched into the walls by forgotten hands, peers into time—past, present, and the futures never meant to be. Those who wear this mark are not watched; they are chosen. It’s a reminder that truth hides in plain sight, waiting for the ones brave enough to confront it.</p>",
+            "use_custom_text": false,
+            "custom_text_size": "medium",
+            "show_line_separator": false,
+            "padding_top": 0,
+            "padding_bottom": 10
+          }
+        }
+      },
+      "block_order": [
+        "text_KwwWC6"
+      ],
+      "name": "t:sections.rich-text.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "show_line_separator": false,
+        "text_alignment": "left",
+        "color_scheme": "",
+        "padding_top": 30,
+        "padding_bottom": 30,
+        "padding_top_mobile": 20,
+        "padding_bottom_mobile": 20
+      }
+    },
+    "featured_collection_FCJi7e": {
+      "type": "featured-collection",
+      "blocks": {
+        "heading_YqY6WH": {
+          "type": "heading",
+          "settings": {
+            "heading": "The Oracle’s Heartbeat",
+            "heading_size": "default",
+            "use_custom_color_heading": false,
+            "colors_heading": "#424242",
+            "label_view_all": "",
+            "show_view_all": "link",
+            "text_view_all": "",
+            "text_view_all_size": "medium",
+            "text_alignment": "left",
+            "padding_top": 0,
+            "padding_bottom": 30
+          }
+        }
+      },
+      "block_order": [
+        "heading_YqY6WH"
+      ],
+      "name": "t:sections.featured-collection.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "show_line_separator_top": false,
+        "show_line_separator_bottom": false,
+        "collection": "",
+        "product_list": [
+          "product-5",
+          "product-10"
+        ],
+        "products_to_show": 5,
+        "carousel_number": 4,
+        "carousel_number_tablet": 3,
+        "carousel_number_mobile": "2",
+        "spacing_desktop": 10,
+        "spacing_tablet": 10,
+        "spacing_mobile": 10,
+        "arrows_type": "none",
+        "arrows_position": "middle-center",
+        "carousel_infinite_scroll": false,
+        "enable_pagination_type": "all",
+        "pagination_type": "progressbar",
+        "color_scheme": "",
+        "use_background_gradient": false,
+        "colors_background_special": "",
+        "gradient_background_special": "linear-gradient(215deg, rgba(248, 208, 218, 0.45) 34.38%, rgba(195, 236, 252, 0.45) 73.44%)",
+        "text_animation": "none",
+        "padding_top": 78,
+        "padding_bottom": 36,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "rich_text_LP4HPV": {
+      "type": "rich-text",
+      "blocks": {
+        "text_A4hPTL": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Once, the divine heart beat in sync with the world. Centered in a relic guarded by mystics, the eye within the heart judged not with wrath, but with understanding. Wearing this symbol means carrying that responsibility—to observe with wisdom and love, even when the truth is dark. It's not just the Eye of God. It's the conscience of a generation.</p>",
+            "use_custom_text": false,
+            "custom_text_size": "medium",
+            "show_line_separator": false,
+            "padding_top": 0,
+            "padding_bottom": 10
+          }
+        }
+      },
+      "block_order": [
+        "text_A4hPTL"
+      ],
+      "name": "t:sections.rich-text.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "show_line_separator": false,
+        "text_alignment": "left",
+        "color_scheme": "",
+        "padding_top": 30,
+        "padding_bottom": 30,
+        "padding_top_mobile": 20,
+        "padding_bottom_mobile": 20
+      }
+    },
+    "featured_collection_VpBCz7": {
+      "type": "featured-collection",
+      "blocks": {
+        "heading_8CFnmQ": {
+          "type": "heading",
+          "settings": {
+            "heading": "The Fifth Element",
+            "heading_size": "default",
+            "use_custom_color_heading": false,
+            "colors_heading": "#424242",
+            "label_view_all": "",
+            "show_view_all": "link",
+            "text_view_all": "",
+            "text_view_all_size": "medium",
+            "text_alignment": "left",
+            "padding_top": 0,
+            "padding_bottom": 30
+          }
+        }
+      },
+      "block_order": [
+        "heading_8CFnmQ"
+      ],
+      "name": "t:sections.featured-collection.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "show_line_separator_top": false,
+        "show_line_separator_bottom": false,
+        "collection": "",
+        "product_list": [
+          "product-2",
+          "product-3"
+        ],
+        "products_to_show": 5,
+        "carousel_number": 4,
+        "carousel_number_tablet": 3,
+        "carousel_number_mobile": "2",
+        "spacing_desktop": 10,
+        "spacing_tablet": 10,
+        "spacing_mobile": 10,
+        "arrows_type": "none",
+        "arrows_position": "middle-center",
+        "carousel_infinite_scroll": false,
+        "enable_pagination_type": "all",
+        "pagination_type": "progressbar",
+        "color_scheme": "",
+        "use_background_gradient": false,
+        "colors_background_special": "",
+        "gradient_background_special": "linear-gradient(215deg, rgba(248, 208, 218, 0.45) 34.38%, rgba(195, 236, 252, 0.45) 73.44%)",
+        "text_animation": "none",
+        "padding_top": 78,
+        "padding_bottom": 36,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "rich_text_KRExPx": {
+      "type": "rich-text",
+      "blocks": {
+        "text_g8y77f": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Beyond earth, air, fire, and water, the fifth element is will—untamed and unbroken. This pentagram, wrapped in baroque fury, doesn’t summon demons—it invokes rebellion against conformity. Those who wear it aren’t followers of darkness; they are light-bearers in a system that fears fire. This is the sign of awakened souls, rooted in ancient energy.</p>",
+            "use_custom_text": false,
+            "custom_text_size": "medium",
+            "show_line_separator": false,
+            "padding_top": 0,
+            "padding_bottom": 10
+          }
+        }
+      },
+      "block_order": [
+        "text_g8y77f"
+      ],
+      "name": "t:sections.rich-text.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "show_line_separator": false,
+        "text_alignment": "left",
+        "color_scheme": "",
+        "padding_top": 30,
+        "padding_bottom": 30,
+        "padding_top_mobile": 20,
+        "padding_bottom_mobile": 20
+      }
+    },
+    "featured_collection_wJiTJU": {
+      "type": "featured-collection",
+      "blocks": {
+        "heading_nANBwW": {
+          "type": "heading",
+          "settings": {
+            "heading": "Crown of the Wild One",
+            "heading_size": "default",
+            "use_custom_color_heading": false,
+            "colors_heading": "#424242",
+            "label_view_all": "",
+            "show_view_all": "link",
+            "text_view_all": "",
+            "text_view_all_size": "medium",
+            "text_alignment": "left",
+            "padding_top": 0,
+            "padding_bottom": 30
+          }
+        }
+      },
+      "block_order": [
+        "heading_nANBwW"
+      ],
+      "name": "t:sections.featured-collection.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "show_line_separator_top": false,
+        "show_line_separator_bottom": false,
+        "collection": "",
+        "product_list": [
+          "product-1",
+          "product-13"
+        ],
+        "products_to_show": 5,
+        "carousel_number": 4,
+        "carousel_number_tablet": 3,
+        "carousel_number_mobile": "2",
+        "spacing_desktop": 10,
+        "spacing_tablet": 10,
+        "spacing_mobile": 10,
+        "arrows_type": "none",
+        "arrows_position": "middle-center",
+        "carousel_infinite_scroll": false,
+        "enable_pagination_type": "all",
+        "pagination_type": "progressbar",
+        "color_scheme": "",
+        "use_background_gradient": false,
+        "colors_background_special": "",
+        "gradient_background_special": "linear-gradient(215deg, rgba(248, 208, 218, 0.45) 34.38%, rgba(195, 236, 252, 0.45) 73.44%)",
+        "text_animation": "none",
+        "padding_top": 78,
+        "padding_bottom": 36,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "rich_text_GnmQcn": {
+      "type": "rich-text",
+      "blocks": {
+        "text_z46kdp": {
+          "type": "text",
+          "settings": {
+            "text": "<p>In forgotten woods, where gods bled and beasts ruled, a creature once stood with the skull of man and the eyes of the forest. Neither god nor devil, it was the spirit of chaos and order entwined. Wearing this sigil means embracing duality—logic and instinct, light and shadows. It is the mark of those who can’t be tamed.<br/></p>",
+            "use_custom_text": false,
+            "custom_text_size": "medium",
+            "show_line_separator": false,
+            "padding_top": 0,
+            "padding_bottom": 10
+          }
+        }
+      },
+      "block_order": [
+        "text_z46kdp"
+      ],
+      "name": "t:sections.rich-text.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "show_line_separator": false,
+        "text_alignment": "left",
+        "color_scheme": "",
+        "padding_top": 30,
+        "padding_bottom": 30,
+        "padding_top_mobile": 20,
+        "padding_bottom_mobile": 20
+      }
+    },
+    "featured_collection_hRR8FG": {
+      "type": "featured-collection",
+      "blocks": {
+        "heading_gyEjU7": {
+          "type": "heading",
+          "settings": {
+            "heading": "The First Fire",
+            "heading_size": "default",
+            "use_custom_color_heading": false,
+            "colors_heading": "#424242",
+            "label_view_all": "",
+            "show_view_all": "link",
+            "text_view_all": "",
+            "text_view_all_size": "medium",
+            "text_alignment": "left",
+            "padding_top": 0,
+            "padding_bottom": 30
+          }
+        }
+      },
+      "block_order": [
+        "heading_gyEjU7"
+      ],
+      "name": "t:sections.featured-collection.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "show_line_separator_top": false,
+        "show_line_separator_bottom": false,
+        "collection": "",
+        "product_list": [
+          "product-4",
+          "product-9"
+        ],
+        "products_to_show": 5,
+        "carousel_number": 4,
+        "carousel_number_tablet": 3,
+        "carousel_number_mobile": "2",
+        "spacing_desktop": 10,
+        "spacing_tablet": 10,
+        "spacing_mobile": 10,
+        "arrows_type": "none",
+        "arrows_position": "middle-center",
+        "carousel_infinite_scroll": false,
+        "enable_pagination_type": "all",
+        "pagination_type": "progressbar",
+        "color_scheme": "",
+        "use_background_gradient": false,
+        "colors_background_special": "",
+        "gradient_background_special": "linear-gradient(215deg, rgba(248, 208, 218, 0.45) 34.38%, rgba(195, 236, 252, 0.45) 73.44%)",
+        "text_animation": "none",
+        "padding_top": 78,
+        "padding_bottom": 36,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "rich_text_DaTbGe": {
+      "type": "rich-text",
+      "blocks": {
+        "text_qcemLW": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Long before myths took shape, there was a child born of both creation and destruction—a baby Baphomet, suckled not by a witch, but by the spirit of the void. This print captures that fragile moment of potential—before judgment, before power corrupted. It’s a reminder: even the misunderstood had a beginning. Even chaos was once innocence.<br/></p>",
+            "use_custom_text": false,
+            "custom_text_size": "medium",
+            "show_line_separator": false,
+            "padding_top": 0,
+            "padding_bottom": 10
+          }
+        }
+      },
+      "block_order": [
+        "text_qcemLW"
+      ],
+      "name": "t:sections.rich-text.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "show_line_separator": false,
+        "text_alignment": "left",
+        "color_scheme": "",
+        "padding_top": 30,
+        "padding_bottom": 30,
+        "padding_top_mobile": 20,
+        "padding_bottom_mobile": 20
+      }
+    },
+    "featured_collection_bthDRb": {
+      "type": "featured-collection",
+      "blocks": {
+        "heading_g6UQbr": {
+          "type": "heading",
+          "settings": {
+            "heading": "The Vow in Silence",
+            "heading_size": "default",
+            "use_custom_color_heading": false,
+            "colors_heading": "#424242",
+            "label_view_all": "",
+            "show_view_all": "link",
+            "text_view_all": "",
+            "text_view_all_size": "medium",
+            "text_alignment": "left",
+            "padding_top": 0,
+            "padding_bottom": 30
+          }
+        }
+      },
+      "block_order": [
+        "heading_g6UQbr"
+      ],
+      "name": "t:sections.featured-collection.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "show_line_separator_top": false,
+        "show_line_separator_bottom": false,
+        "collection": "",
+        "product_list": [
+          "product-8",
+          "product-11"
+        ],
+        "products_to_show": 5,
+        "carousel_number": 4,
+        "carousel_number_tablet": 3,
+        "carousel_number_mobile": "2",
+        "spacing_desktop": 10,
+        "spacing_tablet": 10,
+        "spacing_mobile": 10,
+        "arrows_type": "none",
+        "arrows_position": "middle-center",
+        "carousel_infinite_scroll": false,
+        "enable_pagination_type": "all",
+        "pagination_type": "progressbar",
+        "color_scheme": "",
+        "use_background_gradient": false,
+        "colors_background_special": "",
+        "gradient_background_special": "linear-gradient(215deg, rgba(248, 208, 218, 0.45) 34.38%, rgba(195, 236, 252, 0.45) 73.44%)",
+        "text_animation": "none",
+        "padding_top": 78,
+        "padding_bottom": 36,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "rich_text_VmRm8r": {
+      "type": "rich-text",
+      "blocks": {
+        "text_EnBPMc": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Beneath cathedrals that time forgot, there lies a relic—an ornate heart, encased in rusted silver, held gently between hands frozen in eternal prayer. These hands never asked for salvation; they promised it. Not to gods, but to the broken, the betrayed, and the unheard. The design speaks of a vow made in silence: to protect what still beats beneath the scars. Wearing this symbol is not a plea—it’s a pact. It calls to the quiet warriors, the ones who carry pain like armor and faith like fire. The heart is not weak. It kneels so it can rise.<br/></p>",
+            "use_custom_text": false,
+            "custom_text_size": "medium",
+            "show_line_separator": false,
+            "padding_top": 0,
+            "padding_bottom": 10
+          }
+        }
+      },
+      "block_order": [
+        "text_EnBPMc"
+      ],
+      "name": "t:sections.rich-text.presets.name",
+      "settings": {
+        "section_width": "page-width",
+        "customize_width": 1800,
+        "show_line_separator": false,
+        "text_alignment": "left",
+        "color_scheme": "",
+        "padding_top": 30,
+        "padding_bottom": 30,
+        "padding_top_mobile": 20,
+        "padding_bottom_mobile": 20
+      }
+    }
+  },
+  "order": [
+    "main",
+    "featured_collection_KgDRTH",
+    "rich_text_C7KzKi",
+    "featured_collection_FCJi7e",
+    "rich_text_LP4HPV",
+    "featured_collection_VpBCz7",
+    "rich_text_KRExPx",
+    "featured_collection_wJiTJU",
+    "rich_text_GnmQcn",
+    "featured_collection_hRR8FG",
+    "rich_text_DaTbGe",
+    "featured_collection_bthDRb",
+    "rich_text_VmRm8r"
+  ]
+}

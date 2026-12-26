@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GRPHX AW27 — Cart Image Quantity Update Test</title>
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/component-cart.css">
+  <style>
+    body {
+      background: #000;
+      color: #fff;
+      font-family: sans-serif;
+      padding: 20px;
+    }
+    #testResults {
+      background: #111;
+      border: 1px solid #333;
+      padding: 15px;
+      margin-bottom: 20px;
+      font-family: monospace;
+      font-size: 14px;
+    }
+    .pass { color: #4ade80; }
+    .fail { color: #f87171; }
+    .cart-drawer {
+      position: relative !important;
+      transform: none !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      display: block !important;
+      max-width: 480px;
+      background: #0d0d0d;
+      border: 1px solid #222;
+      padding: 20px;
+    }
+    .cart-item__image {
+      max-width: 100px;
+      height: auto;
+      display: block;
+      background: #222;
+    }
+  </style>
+</head>
+<body>
+  <h1>GRPHX AW27 — Cart Image Test</h1>
+  <div id="testResults">Running test...</div>
+
+  <div id="CartDrawer" class="cart-drawer">
+    <div class="drawer__inner">
+      <cart-drawer-items id="CartDrawer-CartItems">
+        <ul class="cart-items list-unstyled">
+          <li id="CartDrawer-Item-1" class="cart-item">
+            <div class="cart-item__media">
+              <a href="#" class="cart-item__link">
+                <img
+                  id="testProductImg"
+                  class="cart-item__image"
+                  src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=200"
+                  alt="AW27 Oversized Tee"
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                  width="100"
+                  height="125"
+                >
+              </a>
+            </div>
+            <div class="cart-item__details">
+              <a href="#" class="cart-item__name">AW27 OVERSIZED TEE</a>
+              <div class="cart-item__options">
+                <span class="cart-item__options-variant">SIZE: M</span>
+              </div>
+              <div class="cart-item__price">
+                <span id="testLinePrice">₹7,980</span>
+              </div>
+              <div class="cart-item__quantity-wrapper">
+                <quantity-input class="quantity">
+                  <button id="testMinusBtn" class="quantity__button" name="minus" type="button">-</button>
+                  <input
+                    id="Drawer-quantity-1"
+                    class="quantity__input"
+                    type="number"
+                    value="2"
+                    data-index="1"
+                    name="updates[]"
+                  >
+                  <button id="testPlusBtn" class="quantity__button" name="plus" type="button">+</button>
+                </quantity-input>
+              </div>
+            </div>
+          </li>
+        </ul>
+        <div id="CartDrawer-LineItemError-1" class="cart-item__error">
+          <small class="cart-item__error-text"></small>
+        </div>
+      </cart-drawer-items>
+      <div class="cart-drawer__footer">
+        <div>SUBTOTAL: <span id="testSubtotal">₹7,980</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.routes = {
+      cart_change_url: '/mock/cart/change.js'
+    };
+    window.cartStrings = {
+      error: 'Error updating cart',
+      quantityError: 'Quantity error'
+    };
+    window.ON_CHANGE_DEBOUNCE_TIMER = 50;
+    function fetchConfig(type = 'json') {
+      return {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': `application/${type}` }
+      };
+    }
+    const PUB_SUB_EVENTS = { cartUpdate: 'cart-update' };
+    function subscribe() { return () => {}; }
+    function publish() {}
+    function debounce(fn, ms) {
+      let t;
+      return function(...args) {
+        clearTimeout(t);
+        t = setTimeout(() => fn.apply(this, args), ms);
+      };
+    }
+    function trapFocus() {}
+  </script>
+  <script src="assets/cart.js"></script>
+
+  <script>
+    // Comprehensive mock fetch for /mock/cart/change.js
+    const originalFetch = window.fetch;
+    let mockQuantity = 1;
+    let testStep = 0;
+
+    window.fetch = async function(url, options) {
+      if (url.includes('/mock/cart/change.js')) {
+        const payload = JSON.parse(options.body);
+        mockQuantity = payload.quantity;
+        testStep++;
+
+        // For step 3, simulate section rendering returning a placeholder SVG instead of img to test resilience
+        const itemMediaHtml = (testStep === 3)
+          ? `<div class="cart-item__media"><a href="#" class="cart-item__link"><svg class="placeholder-svg"><rect width="100" height="125"/></svg></a></div>`
+          : `<div class="cart-item__media">
+               <a href="#" class="cart-item__link">
+                 <img
+                   id="testProductImg"
+                   class="cart-item__image"
+                   src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=200"
+                   alt="AW27 Oversized Tee"
+                   loading="eager"
+                   fetchpriority="high"
+                   decoding="async"
+                   width="100"
+                   style="display: block; width: 100%; height: auto; max-width: 100px; aspect-ratio: 4/5; object-fit: cover;"
+                 >
+               </a>
+             </div>`;
+
+        const priceText = `₹${(mockQuantity * 3990).toLocaleString()}`;
+
+        return {
+          ok: true,
+          text: async () => JSON.stringify({
+            status: 200,
+            item_count: mockQuantity,
+            items: [
+              {
+                id: 123456,
+                quantity: mockQuantity,
+                title: 'AW27 OVERSIZED TEE',
+                variant_title: 'SIZE: M',
+                final_line_price: mockQuantity * 399000,
+                final_price: 399000,
+                image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=200',
+                featured_image: {
+                  url: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=200'
+                }
+              }
+            ],
+            sections: {
+              'cart-drawer': `
+                <div class="drawer__inner">
+                  <cart-drawer-items id="CartDrawer-CartItems">
+                    <ul class="cart-items list-unstyled">
+                      <li id="CartDrawer-Item-1" class="cart-item">
+                        ${itemMediaHtml}
+                        <div class="cart-item__details">
+                          <a href="#" class="cart-item__name">AW27 OVERSIZED TEE</a>
+                          <div class="cart-item__options">
+                            <span class="cart-item__options-variant">SIZE: M</span>
+                          </div>
+                          <div class="cart-item__price">
+                            <span id="testLinePrice">${priceText}</span>
+                          </div>
+                          <div class="cart-item__quantity-wrapper">
+                            <quantity-input class="quantity">
+                              <button id="testMinusBtn" class="quantity__button" name="minus" type="button">-</button>
+                              <input
+                                id="Drawer-quantity-1"
+                                class="quantity__input"
+                                type="number"
+                                value="${mockQuantity}"
+                                data-index="1"
+                                name="updates[]"
+                              >
+                              <button id="testPlusBtn" class="quantity__button" name="plus" type="button">+</button>
+                            </quantity-input>
+                          </div>
+                        </div>
+                      </li>
+                    </ul>
+                    <div id="CartDrawer-LineItemError-1" class="cart-item__error">
+                      <small class="cart-item__error-text"></small>
+                    </div>
+                  </cart-drawer-items>
+                  <div class="cart-drawer__footer">
+                    <div>SUBTOTAL: <span id="testSubtotal">${priceText}</span></div>
+                  </div>
+                </div>
+              `,
+              'cart-icon-bubble': `<div class="shopify-section"><span>${mockQuantity}</span></div>`
+            }
+          })
+        };
+      }
+      return originalFetch.apply(this, arguments);
+    };
+
+    // Sequential test execution
+    window.addEventListener('load', async () => {
+      const resultsEl = document.getElementById('testResults');
+      const checks = [];
+
+      function wait(ms) {
+        return new Promise(r => setTimeout(r, ms));
+      }
+
+      await wait(100);
+
+      // Phase 1: Test 1 -> 2
+      const input = document.getElementById('Drawer-quantity-1');
+      input.value = 2;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      await wait(250);
+
+      const imgStep1 = document.querySelector('.cart-item__image');
+      const qtyStep1 = document.getElementById('Drawer-quantity-1')?.value;
+      const subtotalStep1 = document.getElementById('testSubtotal')?.textContent;
+
+      checks.push({
+        desc: 'Test 1: Increase 1 → 2 updates quantity to 2',
+        pass: qtyStep1 === '2'
+      });
+      checks.push({
+        desc: 'Test 1: Image remains visible and present in DOM',
+        pass: !!imgStep1 && !!imgStep1.getAttribute('src')
+      });
+      checks.push({
+        desc: 'Test 1: Subtotal updates to ₹7,980',
+        pass: subtotalStep1 === '₹7,980'
+      });
+
+      // Phase 2: Test 2 -> 1
+      const input2 = document.getElementById('Drawer-quantity-1');
+      input2.value = 1;
+      input2.dispatchEvent(new Event('change', { bubbles: true }));
+      await wait(250);
+
+      const imgStep2 = document.querySelector('.cart-item__image');
+      const qtyStep2 = document.getElementById('Drawer-quantity-1')?.value;
+      const subtotalStep2 = document.getElementById('testSubtotal')?.textContent;
+
+      checks.push({
+        desc: 'Test 2: Decrease 2 → 1 updates quantity to 1',
+        pass: qtyStep2 === '1'
+      });
+      checks.push({
+        desc: 'Test 2: Image remains visible after decrease (critical bug check)',
+        pass: !!imgStep2 && !!imgStep2.getAttribute('src')
+      });
+      checks.push({
+        desc: 'Test 2: Subtotal updates to ₹3,990',
+        pass: subtotalStep2 === '₹3,990'
+      });
+
+      // Phase 3: Section Rendering Placeholder recovery test
+      const input3 = document.getElementById('Drawer-quantity-1');
+      input3.value = 3;
+      input3.dispatchEvent(new Event('change', { bubbles: true }));
+      await wait(250);
+
+      const imgStep3 = document.querySelector('.cart-item__image');
+      const qtyStep3 = document.getElementById('Drawer-quantity-1')?.value;
+      const subtotalStep3 = document.getElementById('testSubtotal')?.textContent;
+
+      checks.push({
+        desc: 'Test 3: Increase 1 → 3 with Section API placeholder recovery',
+        pass: qtyStep3 === '3'
+      });
+      checks.push({
+        desc: 'Test 3: applyCartItemImages successfully created/restored img from parsedState',
+        pass: !!imgStep3 && imgStep3.src.includes('unsplash')
+      });
+      checks.push({
+        desc: 'Test 3: Image has high fetchpriority and aspect-ratio styling',
+        pass: imgStep3?.style.aspectRatio === '4 / 5' || imgStep3?.style.aspectRatio === '4/5'
+      });
+
+      // Render summary
+      let allPass = true;
+      let html = '<strong>AUTOMATED VERIFICATION RESULTS:</strong><br><br>';
+      checks.forEach(c => {
+        if (!c.pass) allPass = false;
+        html += `<span class="${c.pass ? 'pass' : 'fail'}">${c.pass ? '✔ PASS' : '✖ FAIL'}: ${c.desc}</span><br>`;
+      });
+
+      if (allPass) {
+        html += '<br><strong class="pass">SUCCESS: All 9/9 cart image quantity update tests passed!</strong>';
+      } else {
+        html += '<br><strong class="fail">FAILURE: One or more checks failed.</strong>';
+      }
+      resultsEl.innerHTML = html;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+{%- comment -%}
+  GRPHX — Curated "PAIR IT WITH" outfit recommendations JSON array (always 3 cards when catalog allows).
+  Priority:
+    1. section.settings.style_with_products / product.metafields.custom.style_with / Shopify complementary
+    2. Auto-top-up to 3 items from curated per-product outfit pairings (never self-referencing, zero duplicates)
+{%- endcomment -%}
+{%- liquid
+  assign curated_handles = ''
+  case product.handle
+    when 'sculptural-barrel-jeans-washed-black'
+      assign curated_handles = '4-pocket-utility-shirt,asymmetric-zip-tank-black,distressed-cotton-cap'
+    when 'double-waist-stripe-cutout-jeans-ice-blue'
+      assign curated_handles = 'the-signature-heavyweight-terry-tee-black,mock-neck-half-zip-top,distressed-cotton-cap'
+    when '4-pocket-utility-shirt'
+      assign curated_handles = 'sculptural-barrel-jeans-washed-black,minimal-black-relaxed-fit-track-pants,distressed-cotton-cap'
+    when 'asymmetric-zip-tank-black'
+      assign curated_handles = 'sculptural-barrel-jeans-washed-black,black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit,distressed-cotton-cap'
+    when 'front-zip-racerback-sports-bra'
+      assign curated_handles = 'cropped-bomber-shrug-black,sculptural-trackpant-black,distressed-cotton-cap'
+    when 'cropped-bomber-shrug-black'
+      assign curated_handles = 'front-zip-racerback-sports-bra,sculptural-trackpant-black,balloon-cargo-trackpant'
+    when 'mock-neck-half-zip-top'
+      assign curated_handles = 'double-waist-stripe-cutout-jeans-ice-blue,balloon-cargo-trackpant,distressed-cotton-cap'
+    when 'balloon-cargo-trackpant'
+      assign curated_handles = 'white-full-sleeve-crop-top,cropped-bomber-shrug-black,distressed-cotton-cap'
+    when 'sculptural-trackpant-black'
+      assign curated_handles = 'front-zip-racerback-sports-bra,cropped-bomber-shrug-black,white-full-sleeve-crop-top'
+    when 'white-full-sleeve-crop-top'
+      assign curated_handles = 'balloon-cargo-trackpant,sculptural-trackpant-black,distressed-cotton-cap'
+    when 'double-strap-crop-top'
+      assign curated_handles = 'balloon-cargo-trackpant,double-waist-stripe-cutout-jeans-ice-blue,distressed-cotton-cap'
+    when 'distressed-cotton-cap'
+      assign curated_handles = 'sculptural-barrel-jeans-washed-black,4-pocket-utility-shirt,the-signature-heavyweight-terry-tee-black'
+    when 'the-signature-heavyweight-terry-tee-black'
+      assign curated_handles = 'sculptural-barrel-jeans-washed-black,minimal-black-relaxed-fit-track-pants,distressed-cotton-cap'
+    when 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white'
+      assign curated_handles = 'double-waist-stripe-cutout-jeans-ice-blue,black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit,distressed-cotton-cap'
+    when 'minimal-black-relaxed-fit-track-pants'
+      assign curated_handles = 'the-signature-heavyweight-terry-tee-black,4-pocket-utility-shirt,distressed-cotton-cap'
+    when 'black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+      assign curated_handles = 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white,the-signature-heavyweight-terry-tee-black,distressed-cotton-cap'
+    when 'white-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+      assign curated_handles = 'the-signature-heavyweight-terry-tee-black,asymmetric-zip-tank-black,distressed-cotton-cap'
+    else
+      if product.id == 8164349902907
+        assign curated_handles = 'front-zip-racerback-sports-bra,cropped-bomber-shrug-black,white-full-sleeve-crop-top'
+      elsif product.id == 8164411211835
+        assign curated_handles = 'balloon-cargo-trackpant,sculptural-trackpant-black,distressed-cotton-cap'
+      else
+        assign curated_handles = 'black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit,sculptural-barrel-jeans-washed-black,distressed-cotton-cap'
+      endif
+  endcase
+  assign pair_handle_list = curated_handles | split: ','
+  assign emitted_handles = ',' | append: product.handle | append: ','
+  assign emitted_count = 0
+-%}
+{%- if style_products != blank and style_products.size > 0 -%}
+  {%- for sp in style_products limit: 6 -%}
+    {%- assign sp_key = ',' | append: sp.handle | append: ',' -%}
+    {%- if sp != blank and sp.id != blank and emitted_count < 3 -%}
+      {%- unless emitted_handles contains sp_key -%}
+        {%- assign emitted_handles = emitted_handles | append: sp.handle | append: ',' -%}
+        {%- if emitted_count > 0 -%},{%- endif -%}
+        {%- assign emitted_count = emitted_count | plus: 1 -%}
+        {%- liquid
+          case sp.handle
+            when '4-pocket-utility-shirt'
+              assign sp_color = 'WHITE / BLACK'
+            when 'mock-neck-half-zip-top'
+              assign sp_color = 'CHARCOAL / BEIGE'
+            when 'front-zip-racerback-sports-bra'
+              assign sp_color = 'BLACK / WHITE'
+            when 'distressed-cotton-cap'
+              assign sp_color = 'BLACK / WHITE'
+            when 'balloon-cargo-trackpant'
+              assign sp_color = 'GREY / BLACK'
+            when 'sculptural-barrel-jeans-washed-black'
+              assign sp_color = 'WASHED BLACK'
+            when 'double-waist-stripe-cutout-jeans-ice-blue'
+              assign sp_color = 'ICE BLUE'
+            when 'black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+              assign sp_color = 'BLACK / OFF-WHITE'
+            when 'white-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+              assign sp_color = 'OFF-WHITE'
+            when 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white'
+              assign sp_color = 'CREAM / WHITE'
+            when 'the-signature-heavyweight-terry-tee-black'
+              assign sp_color = 'BLACK / OFF-WHITE'
+            when 'white-full-sleeve-crop-top'
+              assign sp_color = 'WHITE / GREY'
+            else
+              assign sp_color = sp.metafields.custom.color | default: '' | upcase
+              if sp_color == blank
+                assign sp_t = sp.title | downcase
+                if sp_t contains 'off-white'
+                  assign sp_color = 'OFF-WHITE'
+                elsif sp_t contains 'cream'
+                  assign sp_color = 'CREAM'
+                elsif sp_t contains 'white'
+                  assign sp_color = 'WHITE'
+                elsif sp_t contains 'grey' or sp_t contains 'gray'
+                  assign sp_color = 'GREY'
+                else
+                  assign sp_color = 'BLACK'
+                endif
+              endif
+          endcase
+          if sp.tags contains 'pre-order'
+            assign sp_tag = 'DROPS 01.01'
+          else
+            assign sp_tag = 'IN STOCK'
+          endif
+        -%}
+        {
+          "isTemporary": false,
+          "name": {{ sp.title | upcase | json }},
+          "color": {{ sp_color | json }},
+          "price": {{ sp.price | money | strip_html | json }},
+          "url": {{ sp.url | json }},
+          "img": {% if sp.handle == 'white-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit' %}{{ 'grphx-look02-collection-3x4.png' | asset_url | json }}{% elsif sp.handle == 'black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit' %}{{ 'grphx-look01-collection-3x4.png' | asset_url | json }}{% elsif sp.handle == 'minimal-black-relaxed-fit-track-pants' %}{{ 'grphx-look03-collection-editorial.png' | asset_url | json }}{% elsif sp.handle == 'the-signature-heavyweight-terry-tee-black' %}{{ 'https://cdn.shopify.com/s/files/1/0671/8360/7867/files/grphx-black-tee-reset-3x4.png?v=1795920807' | json }}{% elsif sp.handle == 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white' %}{{ 'https://cdn.shopify.com/s/files/1/0671/8360/7867/files/0d0da49fc737_contemplative_editorial_portrait_in_cream_and_denim_3.png?v=1796215551' | json }}{% elsif sp.handle == 'double-strap-crop-top' %}{{ 'grphx-tank-grey-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'balloon-cargo-trackpant' %}{{ 'grphx-cargo-grey-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == '4-pocket-utility-shirt' %}{{ 'grphx-utility-white-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'sculptural-barrel-jeans-washed-black' %}{{ 'grphx-barrel-jeans-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'double-waist-stripe-cutout-jeans-ice-blue' %}{{ 'grphx-stripe-jeans-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'mock-neck-half-zip-top' %}{{ 'grphx-mockzip-charcoal-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'cropped-bomber-shrug-black' %}{{ 'grphx-bomber-shrug-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'front-zip-racerback-sports-bra' %}{{ 'grphx-zipbra-black-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'asymmetric-zip-tank-black' %}{{ 'grphx-diagzip-tank-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'distressed-cotton-cap' %}{{ 'grphx-distressed-cap-black-display-3x4.jpg' | asset_url | json }}{% elsif sp.metafields.custom.display_image.value != blank %}{{ sp.metafields.custom.display_image.value | image_url: width: 900 | json }}{% elsif sp.featured_image != blank %}{{ sp.featured_image | image_url: width: 700 | json }}{% else %}{{ 'grphx-aw27-product-06.jpeg' | asset_url | json }}{% endif %},
+          "tag": {{ sp_tag | json }},
+          "variants": [
+            {% for v in sp.variants %}
+              {
+                "id": {{ v.id | json }},
+                "title": {% if v.title == 'Default Title' %}"ONE SIZE"{% else %}{{ v.title | json }}{% endif %},
+                "available": {{ v.available | json }}
+              }{% unless forloop.last %},{% endunless %}
+            {% endfor %}
+          ]
+        }
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- if emitted_count < 3 -%}
+  {%- for ph in pair_handle_list -%}
+    {%- if emitted_count < 3 -%}
+      {%- assign ph_key = ',' | append: ph | append: ',' -%}
+      {%- unless emitted_handles contains ph_key -%}
+        {%- assign sp = all_products[ph] -%}
+        {%- if sp != blank and sp.id != blank -%}
+          {%- assign emitted_handles = emitted_handles | append: sp.handle | append: ',' -%}
+          {%- if emitted_count > 0 -%},{%- endif -%}
+          {%- assign emitted_count = emitted_count | plus: 1 -%}
+          {%- liquid
+            case sp.handle
+              when '4-pocket-utility-shirt'
+                assign sp_color = 'WHITE / BLACK'
+              when 'mock-neck-half-zip-top'
+                assign sp_color = 'CHARCOAL / BEIGE'
+              when 'front-zip-racerback-sports-bra'
+                assign sp_color = 'BLACK / WHITE'
+              when 'distressed-cotton-cap'
+                assign sp_color = 'BLACK / WHITE'
+              when 'balloon-cargo-trackpant'
+                assign sp_color = 'GREY / BLACK'
+              when 'sculptural-barrel-jeans-washed-black'
+                assign sp_color = 'WASHED BLACK'
+              when 'double-waist-stripe-cutout-jeans-ice-blue'
+                assign sp_color = 'ICE BLUE'
+              when 'black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+                assign sp_color = 'BLACK / OFF-WHITE'
+              when 'white-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit'
+                assign sp_color = 'OFF-WHITE'
+              when 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white'
+                assign sp_color = 'CREAM / WHITE'
+              when 'the-signature-heavyweight-terry-tee-black'
+                assign sp_color = 'BLACK / OFF-WHITE'
+              when 'white-full-sleeve-crop-top'
+                assign sp_color = 'WHITE / GREY'
+              else
+                assign sp_color = sp.metafields.custom.color | default: 'BLACK' | upcase
+            endcase
+            if sp.tags contains 'pre-order'
+              assign sp_tag = 'DROPS 01.01'
+            else
+              assign sp_tag = 'IN STOCK'
+            endif
+          -%}
+          {
+            "isTemporary": false,
+            "name": {{ sp.title | upcase | json }},
+            "color": {{ sp_color | json }},
+            "price": {{ sp.price | money | strip_html | json }},
+            "url": {{ sp.url | json }},
+            "img": {% if sp.handle == 'white-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit' %}{{ 'grphx-look02-collection-3x4.png' | asset_url | json }}{% elsif sp.handle == 'black-oversized-cotton-lower-330-gsm-heavyweight-comfort-fit' %}{{ 'grphx-look01-collection-3x4.png' | asset_url | json }}{% elsif sp.handle == 'minimal-black-relaxed-fit-track-pants' %}{{ 'grphx-look03-collection-editorial.png' | asset_url | json }}{% elsif sp.handle == 'the-signature-heavyweight-terry-tee-black' %}{{ 'https://cdn.shopify.com/s/files/1/0671/8360/7867/files/grphx-black-tee-reset-3x4.png?v=1795920807' | json }}{% elsif sp.handle == 'grphx-artisan-premium-heavyweight-oversized-tee-dual-tone-urban-essential-white' %}{{ 'https://cdn.shopify.com/s/files/1/0671/8360/7867/files/0d0da49fc737_contemplative_editorial_portrait_in_cream_and_denim_3.png?v=1796215551' | json }}{% elsif sp.handle == 'double-strap-crop-top' %}{{ 'grphx-tank-grey-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'balloon-cargo-trackpant' %}{{ 'grphx-cargo-grey-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == '4-pocket-utility-shirt' %}{{ 'grphx-utility-white-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'sculptural-barrel-jeans-washed-black' %}{{ 'grphx-barrel-jeans-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'double-waist-stripe-cutout-jeans-ice-blue' %}{{ 'grphx-stripe-jeans-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'mock-neck-half-zip-top' %}{{ 'grphx-mockzip-charcoal-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'cropped-bomber-shrug-black' %}{{ 'grphx-bomber-shrug-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'front-zip-racerback-sports-bra' %}{{ 'grphx-zipbra-black-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'asymmetric-zip-tank-black' %}{{ 'grphx-diagzip-tank-display-3x4.jpg' | asset_url | json }}{% elsif sp.handle == 'distressed-cotton-cap' %}{{ 'grphx-distressed-cap-black-display-3x4.jpg' | asset_url | json }}{% elsif sp.metafields.custom.display_image.value != blank %}{{ sp.metafields.custom.display_image.value | image_url: width: 900 | json }}{% elsif sp.featured_image != blank %}{{ sp.featured_image | image_url: width: 700 | json }}{% else %}{{ 'grphx-aw27-product-06.jpeg' | asset_url | json }}{% endif %},
+            "tag": {{ sp_tag | json }},
+            "variants": [
+              {% for v in sp.variants %}
+                {
+                  "id": {{ v.id | json }},
+                  "title": {% if v.title == 'Default Title' %}"ONE SIZE"{% else %}{{ v.title | json }}{% endif %},
+                  "available": {{ v.available | json }}
+                }{% unless forloop.last %},{% endunless %}
+              {% endfor %}
+            ]
+          }
+        {%- endif -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}

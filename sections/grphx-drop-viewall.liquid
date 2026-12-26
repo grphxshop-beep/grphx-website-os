@@ -1,0 +1,33 @@
+<div class="grphx-drop-viewall">
+  <a class="grphx-drop-viewall__btn" href="/collections/the-unseen-frequency">View all</a>
+</div>
+<style>
+  .grphx-drop-viewall {
+    display: flex;
+    justify-content: center;
+    padding: 0 1.25rem 2.75rem;
+  }
+  .grphx-drop-viewall__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.7rem;
+    padding: .8rem 1.5rem;
+    border: 1px solid #111;
+    color: #111;
+    text-decoration: none;
+    font-size: .88rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .grphx-drop-viewall__btn:hover { background: #111; color: #fff; }
+</style>
+{% schema %}
+{
+  "name": "GRPHX Drop view all",
+  "tag": "section",
+  "class": "grphx-drop-viewall-section",
+  "presets": [{ "name": "GRPHX Drop view all" }]
+}
+{% endschema %}
