@@ -72,7 +72,7 @@ EXCHANGE_RETURN_RE = re.compile(
 
 ORDER_TRACK_RE = re.compile(
     r"\b("
-    r"track|tracking|where\s+is\s+my\s+order|order\s+status|my\s+order|when\s+will\s+my\s+order|"
+    r"track\s+(?:my\s+)?(?:order|package|shipment|parcel)|tracking|where\s+is\s+my\s+order|order\s+status|my\s+order|when\s+will\s+my\s+order|"
     r"has\s+my\s+order|awb|courier|delhivery|shiprocket\s+tracking|not\s+delivered|delayed\s+order"
     r")\b|#(?:gx[\-]?)?\d{3,6}\b",
     re.I,

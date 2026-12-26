@@ -1075,7 +1075,12 @@ def load_sender_context(sender_id: str, max_age_seconds: int = 3600) -> dict | N
     if not row:
         return None
     d = dict(row)
-    if time.time() - float(d.get("updated_at") or 0) > max_age_seconds:
+    raw_ts = d.get("updated_at")
+    try:
+        ts_val = float(raw_ts or 0)
+    except (TypeError, ValueError):
+        ts_val = time.time()
+    if time.time() - ts_val > max_age_seconds:
         return None
     try:
         d["matched_handles"] = json.loads(d.get("matched_handles_json") or "[]")
