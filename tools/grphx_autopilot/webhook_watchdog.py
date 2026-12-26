@@ -139,11 +139,11 @@ def run_watchdog() -> dict:
         time.sleep(2.5)
         local_ok, local_body, local_err = http_health("http://127.0.0.1:8791/health", timeout=6)
 
-    # 2. Public HTTPS tunnel health (ONLY restart tunnel if local server IS healthy so we never rotate URL during a local restart!)
-    perm_mode = bool(env.get("GRPHX_PERMANENT_WEBHOOK_URL", "").strip())
+    # 2. Public HTTPS endpoint health (permanent Render/domain URL OR temporary trycloudflare tunnel)
     tunnel_url = read_active_tunnel_url(env)
+    perm_mode = bool(tunnel_url and tunnel_url.startswith("https://") and "trycloudflare.com" not in tunnel_url)
     public_ok, public_err = False, "NO_TUNNEL_URL"
-    if tunnel_url and local_ok:
+    if tunnel_url and (perm_mode or local_ok):
         public_ok, _, public_err = http_health(f"{tunnel_url}/health", timeout=10)
 
     if local_ok and not public_ok and not perm_mode:
