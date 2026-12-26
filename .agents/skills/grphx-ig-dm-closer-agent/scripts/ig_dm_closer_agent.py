@@ -426,7 +426,7 @@ def now_ist() -> str:
 
 
 def load_env() -> dict:
-    env = dict(os.environ)
+    env = {k: str(v).strip().strip('"').strip("'") for k, v in os.environ.items()}
     for fn in (".env.meta", ".env.llm", ".env.shopify"):
         p = WORKSPACE / fn
         if p.exists():

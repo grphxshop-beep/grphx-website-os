@@ -66,7 +66,7 @@ def now_ist():
 
 
 def load_env():
-    env = dict(os.environ)
+    env = {k: str(v).strip().strip('"').strip("'") for k, v in os.environ.items()}
     for fname in [".env.meta", ".env.shopify", ".env.delhivery", ".env.llm", ".env.social"]:
         p = os.path.join(ROOT, fname)
         if not os.path.exists(p):
