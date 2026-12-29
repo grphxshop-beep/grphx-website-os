@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: grphx-e07-storage-qualification
+    runtime: python
+    region: singapore
+    plan: starter
+    branch: e07-storage-qualification
+    buildCommand: python -m py_compile storage_probe.py
+    startCommand: python -B storage_probe.py
+    autoDeployTrigger: 'off'
+    healthCheckPath: /health
+    numInstances: 1
+    disk:
+      name: qualification-data
+      mountPath: /var/data
+      sizeGB: 1
