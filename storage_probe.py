@@ -3,7 +3,9 @@ import hashlib
 import json
 import os
 import secrets
+from grphx_external_witness import WitnessLedger
 import sqlite3
+import threading
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -11,6 +13,8 @@ from pathlib import Path
 MOUNT = Path("/var/data")
 FIXTURE = "synthetic-only-storage-qualification-v1"
 FIXTURE_HASH = hashlib.sha256(FIXTURE.encode()).hexdigest()
+WITNESS_ROOT = MOUNT / "external-witness-qualification"
+WITNESS_SCOPE = "studio-fixture"
 
 
 def actual_mount(path):
@@ -40,6 +44,14 @@ def main():
         raise SystemExit("FATAL: expected separate persistent mount missing; no fallback")
     proof = boot(MOUNT)
     proof.update({"boot_id": secrets.token_hex(16), "halt": True, "customer_data": False, "provider_sends": 0, "mount": "verified"})
+    witness_lock = threading.Lock()
+    ledger = None
+    def get_ledger():
+        nonlocal ledger
+        with witness_lock:
+            if ledger is None:
+                ledger = WitnessLedger(WITNESS_ROOT, WITNESS_SCOPE)
+            return ledger
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             if self.path == "/health":
@@ -50,6 +62,43 @@ def main():
                 self.send_error(404)
                 return
             body = json.dumps(payload, separators=(",", ":")).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        def do_POST(self):
+            if self.path != "/v1/witness":
+                self.send_error(404)
+                return
+            self.connection.settimeout(5)
+            try:
+                if (len(self.headers.get_all("Content-Length", [])) != 1
+                        or len(self.headers.get_all("Authorization", [])) != 1
+                        or self.headers.get("Transfer-Encoding") is not None
+                        or self.headers.get("Content-Type") != "application/json"):
+                    raise ValueError
+                size = int(self.headers["Content-Length"])
+                authorization = self.headers["Authorization"]
+                if not 0 < size <= 4096 or not authorization.startswith("Bearer ") or len(authorization) > 256:
+                    raise ValueError
+                def unique(pairs):
+                    output = {}
+                    for key, value in pairs:
+                        if key in output:
+                            raise ValueError
+                        output[key] = value
+                    return output
+                request = json.loads(self.rfile.read(size), object_pairs_hook=unique)
+                result = get_ledger().handle(request, authorization[7:])
+                body = json.dumps(result, separators=(",", ":"), allow_nan=False).encode()
+                if len(body) > 4096:
+                    raise ValueError
+            except Exception:
+                self.close_connection = True
+                self.send_error(403)
+                return
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Cache-Control", "no-store")
