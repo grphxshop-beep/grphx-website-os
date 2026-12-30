@@ -153,10 +153,5 @@ class Held(http.server.BaseHTTPRequestHandler):
         self.answer(200,b'{"status":"held"}')
 
 if __name__=="__main__":
-    class Maintenance(Held):
-        def do_GET(self):
-            if self.path=="/health": return self.answer(200,b'{"mode":"maintenance","live_reply":false,"kill_switch_active":true}')
-            self.answer(503)
-        def do_POST(self): self.answer(503)
-    Held=Maintenance
+    setup()
     http.server.ThreadingHTTPServer(("0.0.0.0",int(os.getenv("PORT","8791"))),Held).serve_forever()
