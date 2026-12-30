@@ -50,7 +50,7 @@ def main():
         nonlocal ledger
         with witness_lock:
             if ledger is None:
-                ledger = WitnessLedger(WITNESS_ROOT, WITNESS_SCOPE)
+                ledger = WitnessLedger(WITNESS_ROOT, WITNESS_SCOPE, minimum_credential_generation=1, minimum_credential_pin=(1, "abafa1ae61a0e2d62f91cf27378726359d1138fb25b9bfd1d884e3db85e11ddb"))
             return ledger
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
