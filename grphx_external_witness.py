@@ -185,9 +185,11 @@ def http_witness_client(url, scope, public_key_hex, token, timeout=5):
 class WitnessLedger:
     """Append-only signed history for one scope in one private directory.
 
-    Only an administrator calls bootstrap. Nothing here resets, repairs or
-    re-creates state. A rollback of the whole directory is invisible to a
-    restarted ledger; clients detect it because their own state is newer.
+    Only a local administrator calls bootstrap or rotate_token. Nothing here
+    resets, repairs or re-creates state. Credential rotation does not rewrite
+    authority history or the original config. Pin the returned credential_pin
+    independently of this directory and pass it upon restart; without that
+    pin a complete rollback to an older valid image can revive old credentials.
     """
 
     _schema = {
@@ -197,12 +199,25 @@ class WitnessLedger:
                    "previous TEXT NOT NULL, head TEXT NOT NULL, signature TEXT NOT NULL)",
     }
 
-    def __init__(self, root, scope):
-        if not _scope(scope):
+    _credential_schema = ("CREATE TABLE credential_history (generation INTEGER PRIMARY KEY, "
+                          "token_digest TEXT NOT NULL, authority_position INTEGER NOT NULL, "
+                          "authority_head TEXT NOT NULL, previous TEXT NOT NULL, "
+                          "head TEXT NOT NULL, signature TEXT NOT NULL)")
+    _max_generation = 2**31 - 1  # SQLite user_version is a signed 32-bit integer.
+
+    def __init__(self, root, scope, *, minimum_credential_generation=0, minimum_credential_pin=None):
+        if (not _scope(scope) or not self._valid_generation(minimum_credential_generation)
+                or minimum_credential_pin is not None and (
+                    type(minimum_credential_pin) is not tuple or len(minimum_credential_pin) != 2
+                    or not self._valid_generation(minimum_credential_pin[0])
+                    or not _hex(minimum_credential_pin[1]))):
             raise Denied("INVALID_WITNESS_CONFIGURATION")
         self._attach(root)
         self._files = None
         self._seen = None
+        self._credential_seen = None
+        self._minimum_credential_generation = minimum_credential_generation
+        self._minimum_credential_pin = minimum_credential_pin
         with self._sanitized():
             self._files = self._check_files()
             self.public_key_hex = self._public_key()
@@ -253,12 +268,54 @@ class WitnessLedger:
             cls._sync(parent)
         return cls(root, scope)
 
-    def handle(self, request, bearer):
-        """Authenticate, then answer one request with a signed proof of the current state."""
-        presented = hashlib.sha256(bearer.encode("ascii")).hexdigest() if _token(bearer) else ""
-        if not hmac.compare_digest(presented, self._config[1]):
+    @classmethod
+    def _valid_generation(cls, value):
+        return type(value) is int and 0 <= value <= cls._max_generation
+
+    @property
+    def credential_generation(self):
+        """Last verified generation in this instance; refresh by opening/checking the ledger."""
+        return self._credential_seen[0]
+
+    @property
+    def credential_pin(self):
+        """Public (generation, signed-head-hash) pair for independent operator custody."""
+        return self._credential_seen
+
+    def _credential_genesis(self):
+        return hashlib.sha256(_signed_bytes("credential-genesis", list(self._config))).hexdigest()
+
+    def _credential_head(self, fields):
+        return hashlib.sha256(_signed_bytes("credential-history", [*self._config, *fields])).hexdigest()
+
+    @staticmethod
+    def _bearer_digest(bearer):
+        return hashlib.sha256(bearer.encode("ascii")).hexdigest() if _token(bearer) else ""
+
+    def _authenticate(self, db, bearer):
+        # Cheap preliminary gate, *inside* the same write transaction as verification
+        # and publication. This untrusted lookup can only deny or permit verification.
+        generation = db.execute("PRAGMA user_version").fetchone()[0]
+        if not self._valid_generation(generation):
+            raise Denied("INVALID_WITNESS_LEDGER")
+        if generation == 0:
+            active = self._config[1]
+        else:
+            row = db.execute("SELECT token_digest FROM credential_history WHERE generation=?",
+                             (generation,)).fetchone()
+            if row is None or not _hex(row[0]):
+                raise Denied("INVALID_WITNESS_LEDGER")
+            active = row[0]
+        if not hmac.compare_digest(self._bearer_digest(bearer), active):
             raise Denied("WITNESS_UNAUTHORIZED")
-        before, after = self._parse(request)
+
+    def rotate_token(self, old_bearer, new_token_digest, *, expected_generation):
+        """Local admin only; atomically revoke the old bearer without touching authority history.
+
+        A lost response after commit is uncertain: reopen and inspect the signed
+        credential_pin before proceeding; never retry under another generation.
+        Store that pin independently before permitting post-rotation traffic.
+        """
         with self._sanitized(), self._lock:
             if self._check_files() != self._files:
                 raise Denied("UNSAFE_WITNESS_STORAGE")
@@ -266,7 +323,46 @@ class WitnessLedger:
                 db.execute("BEGIN IMMEDIATE")
                 if self._check_files() != self._files:
                     raise Denied("UNSAFE_WITNESS_STORAGE")
+                self._authenticate(db, old_bearer)
+                position, authority_head, _ = self._verify(db)
+                generation, previous = self.credential_pin
+                if not self._valid_generation(expected_generation) or expected_generation != generation:
+                    raise Denied("WITNESS_CREDENTIAL_STALE")
+                if generation == self._max_generation or not _hex(new_token_digest):
+                    raise Denied("INVALID_WITNESS_CREDENTIAL")
+                if hmac.compare_digest(new_token_digest, self._config[1]):
+                    raise Denied("WITNESS_CREDENTIAL_REUSE")
+                if generation:
+                    if db.execute("SELECT 1 FROM credential_history WHERE token_digest=?",
+                                  (new_token_digest,)).fetchone():
+                        raise Denied("WITNESS_CREDENTIAL_REUSE")
+                else:
+                    # Explicit, transactional legacy migration; opening v0 is read-only.
+                    db.execute(self._credential_schema)
+                next_generation = generation + 1
+                fields = (next_generation, new_token_digest, position, authority_head, previous)
+                head = self._credential_head(fields)
+                signature = self._sign("credential-head", head)
+                db.execute("INSERT INTO credential_history VALUES (?,?,?,?,?,?,?)",
+                           (*fields, head, signature))
+                db.execute(f"PRAGMA user_version={next_generation}")
+                db.execute("COMMIT")
+            self._sync(self._root)
+            self._credential_seen = next_generation, head
+            return next_generation
+
+    def handle(self, request, bearer):
+        """Authenticate, then answer one request with a signed proof of the current state."""
+        with self._sanitized(), self._lock:
+            if self._check_files() != self._files:
+                raise Denied("UNSAFE_WITNESS_STORAGE")
+            with closing(self._connect()) as db:
+                db.execute("BEGIN IMMEDIATE")
+                if self._check_files() != self._files:
+                    raise Denied("UNSAFE_WITNESS_STORAGE")
+                self._authenticate(db, bearer)
                 position, head, current = self._verify(db)
+                before, after = self._parse(request)
                 if current != before or after and not _consecutive(before[0], after[0]):
                     raise Denied("WITNESS_STALE_OR_FORKED")
                 if after:
@@ -379,11 +475,50 @@ class WitnessLedger:
         db.execute("INSERT INTO history VALUES (?,?,?,?,?,?,?,?,?,?)", (*fields, head, self._sign("head", head)))
         return head
 
+    def _verify_credentials(self, db, generation, position):
+        """Verify every signed credential record, its authority anchor and external pins."""
+        if generation < self._minimum_credential_generation:
+            raise Denied("INVALID_WITNESS_LEDGER")
+        genesis = self._credential_genesis()
+        heads = {0: genesis}
+        seen_tokens = {self._config[1]}
+        previous, previous_position, count = genesis, 0, 0
+        if generation:
+            for row in db.execute("SELECT * FROM credential_history ORDER BY generation"):
+                number, token_digest, anchor, authority_head, prior, head, signature = row
+                if (number != count + 1 or not self._valid_generation(number)
+                        or not _hex(token_digest) or token_digest in seen_tokens
+                        or type(anchor) is not int or not previous_position <= anchor <= position
+                        or not _hex(authority_head) or prior != previous
+                        or head != self._credential_head(row[:5]) or not _hex(signature, 128)):
+                    raise Denied("INVALID_WITNESS_LEDGER")
+                authority = db.execute("SELECT * FROM history WHERE position=?", (anchor,)).fetchone()
+                if (authority is None or authority[8] != authority_head
+                        or authority[8] != self._head(self._config, authority[:8])):
+                    raise Denied("INVALID_WITNESS_LEDGER")
+                if not hmac.compare_digest(self._sign("credential-head", head), signature):
+                    raise Denied("INVALID_WITNESS_LEDGER")
+                seen_tokens.add(token_digest)
+                previous, previous_position, count = head, anchor, number
+                heads[number] = head
+        if count != generation:
+            raise Denied("INVALID_WITNESS_LEDGER")
+        for pin in (self._credential_seen, self._minimum_credential_pin):
+            if pin is not None and heads.get(pin[0]) != pin[1]:
+                raise Denied("INVALID_WITNESS_LEDGER")
+        return generation, previous
+
     def _verify(self, db):
         """Check the chain from the last state this instance saw to a signed tail."""
         schema = {tuple(row) for row in db.execute("SELECT type,name,sql FROM sqlite_schema")}
-        if (schema != {("index", "sqlite_autoindex_history_1", None),
-                       *(("table", name, sql) for name, sql in self._schema.items())}
+        generation = db.execute("PRAGMA user_version").fetchone()[0]
+        if not self._valid_generation(generation):
+            raise Denied("INVALID_WITNESS_LEDGER")
+        expected = {("index", "sqlite_autoindex_history_1", None),
+                    *(("table", name, sql) for name, sql in self._schema.items())}
+        if generation:
+            expected.add(("table", "credential_history", self._credential_schema))
+        if (schema != expected
                 or db.execute("SELECT * FROM config").fetchall() != [self._config]):
             raise Denied("INVALID_WITNESS_LEDGER")
         start = self._seen[0] if self._seen else 0
@@ -402,7 +537,9 @@ class WitnessLedger:
         # Ed25519 is deterministic, so signing again verifies the stored signature.
         if row is None or not hmac.compare_digest(self._sign("head", row[8]).encode(), str(row[9]).encode()):
             raise Denied("INVALID_WITNESS_LEDGER")
+        credential = self._verify_credentials(db, generation, row[0])
         self._seen = row[0], row[8]
+        self._credential_seen = credential
         return row[0], row[8], (stamp, digest)
 
     @staticmethod
