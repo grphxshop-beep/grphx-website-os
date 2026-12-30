@@ -8,10 +8,6 @@ services:
     plan: 0.5c-512mb
     autoDeployTrigger: 'off'
     healthCheckPath: /health
-    disk:
-      name: grphx-dm-state
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: GRPHX_KILL_SWITCH
         value: "1"
