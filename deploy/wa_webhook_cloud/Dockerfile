@@ -1,7 +1,6 @@
 FROM python:3.12-slim
 WORKDIR /app
-COPY . /app
-ENV PYTHONUNBUFFERED=1
-ENV PORT=8791
+RUN pip install --no-cache-dir --only-binary=:all: cryptography==51.0.1
+COPY deploy/wa_webhook_cloud/held_ingress.py /app/held_ingress.py
 EXPOSE 8791
-CMD ["sh", "-c", "python3 .agents/skills/grphx-whatsapp-concierge-agent/scripts/wa_concierge_server.py --port ${PORT:-8791} --live-reply"]
+CMD ["python","-B","/app/held_ingress.py"]

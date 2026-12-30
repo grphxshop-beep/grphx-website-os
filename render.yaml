@@ -1,44 +1,23 @@
 services:
   - type: web
     name: grphx-wa-delhivery-webhook
-    env: docker
+    runtime: docker
+    branch: e07-dm-production
+    region: oregon
     dockerfilePath: ./deploy/wa_webhook_cloud/Dockerfile
-    plan: free
+    plan: 0.5c-512mb
+    autoDeployTrigger: 'off'
     healthCheckPath: /health
+    disk:
+      name: grphx-dm-state
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
-      - key: WHATSAPP_VERIFY_TOKEN
-        value: grphx_wa_concierge_2027
-      - key: META_APP_SECRET
-        sync: false
-      - key: WEBHOOK_REQUIRE_HMAC
+      - key: GRPHX_KILL_SWITCH
         value: "1"
       - key: ENABLE_EMBEDDED_IG_POLLER
-        value: "1"
-      - key: GRPHX_AI_PRIVACY_MODE
-        value: HYBRID_REDACTED
-      - key: META_ACCESS_TOKEN
-        sync: false
-      - key: IG_ACCESS_TOKEN
-        sync: false
-      - key: IG_USER_ID
-        value: "17841472159385447"
-      - key: FB_PAGE_ID
-        value: "637993766074627"
-      - key: META_AD_ACCOUNT_ID
-        sync: false
-      - key: WHATSAPP_PHONE_NUMBER_ID
-        value: "1531170780060043"
-      - key: WHATSAPP_WABA_ID
-        value: "1359544169389342"
-      - key: GROQ_API_KEY
-        sync: false
-      - key: OPENROUTER_API_KEY
-        sync: false
-      - key: DELHIVERY_API_TOKEN
-        sync: false
-      - key: SHOPIFY_SHOP
-        value: grphx-3.myshopify.com
-      - key: SHOPIFY_CLIENT_ID
-        sync: false
-      - key: SHOPIFY_CLIENT_SECRET
-        sync: false
+        value: "0"
+      - key: DM_STORAGE_KEY
+        generateValue: true
+      - key: DM_VERIFY_TOKEN
+        generateValue: true
