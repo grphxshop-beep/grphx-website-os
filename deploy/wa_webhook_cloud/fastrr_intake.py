@@ -15,10 +15,11 @@ def unique(items):
 def invalid(*_):
     raise ValueError()
 
-def observation_db(host):
+COD_PATHS={'/webhook/fastrr/transaction':'TRANSACTION','/webhook/fastrr/refund':'REFUND'}
+def observation_db(host,kind=None):
     if not host.mounted() or not host.DB.is_file() or host.DB.is_symlink():
         raise RuntimeError()
-    path=host.ROOT/'cart-events-v1.sqlite3'
+    path=host.ROOT/('cod-observation-v1.sqlite3' if kind else 'cart-events-v1.sqlite3')
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise RuntimeError()
     con=sqlite3.connect(path, timeout=3)
@@ -35,10 +36,12 @@ def attach(host):
     class Receiver(host.Held):
         timeout=15
         def do_POST(self):
-            if self.path.partition('?')[0]!=PATH:
+            route=self.path.partition('?')[0]
+            kind=COD_PATHS.get(route)
+            if not kind and route!=PATH:
                 return original(self)
             self.close_connection=True
-            if self.path!=PATH or host.cfg('ENABLE_FASTRR_OBSERVE')!='1':
+            if self.path!=route or host.cfg('ENABLE_COD_OBSERVE' if kind else 'ENABLE_FASTRR_OBSERVE')!='1':
                 return self.answer(404)
             try:
                 self.connection.settimeout(8)
@@ -46,10 +49,14 @@ def attach(host):
                     values=self.headers.get_all(name,[])
                     if len(values)!=1:raise ValueError()
                     return values[0]
-                verifier=host.cfg('FASTRR_CART_SHA256')
+                verifier=host.cfg('FASTRR_'+kind+'_SHA256' if kind else 'FASTRR_CART_SHA256')
+                if kind:
+                    keys=[host.cfg('FASTRR_'+k+'_SHA256') for k in ('TRANSACTION','REFUND','CART')]
+                    if len(set(keys))!=3 or not all(re.fullmatch('[a-f0-9]{64}',v) for v in keys):
+                        return self.answer(503)
                 if not re.fullmatch('[0-9a-f]{64}',verifier):
                     return self.answer(503)
-                token=single('X-GRPHX-Cart-Token')
+                token=single('x-auth-token' if kind else 'X-GRPHX-Cart-Token')
                 if not re.fullmatch('[0-9a-f]{64}',token) or not hmac.compare_digest(
                         hashlib.sha256(token.encode()).hexdigest(),verifier):
                     return self.answer(403)
@@ -75,9 +82,17 @@ def attach(host):
                 # Only retain a bit mask of known fields, never arbitrary keys or values.
                 known=('cart_id','customer_email','customer_phone','items','status','abandoned_at',
                        'checkout_id','checkout_url','payment_status','updated_at','consent','data')
+                if kind:
+                    # No payload values or identifiers are stored. Field presence is not payment proof.
+                    known=('order_id','shopify_order_id','client_order_id','transaction_id','refund_id',
+                           'amount','payment_status','status','currency','created_at','updated_at','data',
+                           'invoice_value','shipping_charges','payment_mode','paid_amount','balance_amount')
+                    index=hmac.digest(bytes.fromhex(token),b'GRPHX observation v1 '+kind.encode(),'sha256')
                 mask=sum(1<<i for i,k in enumerate(known) if k in doc)
                 tag=hmac.digest(index,b'cart-observe-v1\0'+host.encode(doc),'sha256')
-                try: connection=observation_db(host)
+                if kind:
+                    mask|=1<<(20 if kind=='TRANSACTION' else 21)
+                try: connection=observation_db(host,kind)
                 except Exception:return self.answer(503)
                 with closing(connection) as db,db:
                     db.execute("BEGIN IMMEDIATE")
