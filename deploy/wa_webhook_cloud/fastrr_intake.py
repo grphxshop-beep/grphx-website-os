@@ -31,6 +31,40 @@ def observation_db(host,kind=None):
         con.close()
         raise
 
+def observe_payment(db, doc, index, tag, now):
+    import datetime as dt
+    db.execute("CREATE TABLE IF NOT EXISTS convert_status(k BLOB PRIMARY KEY, state TEXT NOT NULL, updated INTEGER NOT NULL, seen INTEGER NOT NULL)")
+    db.execute("DELETE FROM convert_status WHERE seen<?",(now-30*86400,))
+    state='UNMAPPED'
+    stamp=0
+    k=hmac.digest(index,b'unmapped-v1\0'+tag,'sha256')
+    try:
+        data=doc.get('data',doc)
+        if type(data) is not dict or (data is not doc and any(x in doc for x in ('transaction_id','payment_status','updated_at'))):raise ValueError()
+        if any(x in scope for x in ('refund_id','test','is_test','sandbox') for scope in (doc,data)):raise ValueError()
+        ref=data['transaction_id']
+        if type(ref) not in (str,int) or not re.fullmatch('[A-Za-z0-9_-]{1,128}',str(ref)):raise ValueError()
+        raw=data['updated_at']
+        if type(raw)!=str or len(raw)>40 or 'T' not in raw:raise ValueError()
+        when=dt.datetime.fromisoformat(raw.replace('Z','+00:00'))
+        if when.tzinfo is None or not now-30*86400<=when.timestamp()<=now+60:raise ValueError()
+        candidate=data['payment_status']
+        if type(candidate)!=str:raise ValueError()
+        candidate=candidate.strip().upper()
+        state=candidate if candidate in ('SUCCESS','FAILED','PENDING') else 'UNKNOWN'
+        stamp=int(when.timestamp()*1000000)
+        k=hmac.digest(index,b'convert-payment-v1\0'+str(ref).encode(),'sha256')
+    except (ValueError,KeyError,OverflowError,OSError):
+        pass
+    old=db.execute("SELECT state,updated FROM convert_status WHERE k=?",(k,)).fetchone()
+    if old:
+        if stamp<old[1] or (stamp==old[1] and old[0]==state):return
+        if stamp==old[1] or (old[0] in ('SUCCESS','FAILED','CONFLICT') and old[0]!=state):
+            state='CONFLICT'
+    elif db.execute("SELECT count(*) FROM convert_status").fetchone()[0]>=10000:
+        raise RuntimeError()
+    db.execute("INSERT OR REPLACE INTO convert_status VALUES(?,?,?,?)",(k,state,stamp,now))
+
 def attach(host):
     original=host.Held.do_POST
     class Receiver(host.Held):
@@ -100,6 +134,7 @@ def attach(host):
                     # Expire only transient keyed notification digests. Never prune send claims.
                     now=int(host.time.time())
                     db.execute("DELETE FROM cart_observation WHERE received<?",(now-7*86400,))
+                    if kind=="TRANSACTION":observe_payment(db,doc,index,tag,now)
                     if not db.execute("SELECT 1 FROM cart_observation WHERE tag=?",(tag,)).fetchone():
                         if db.execute("SELECT COUNT(*) FROM cart_observation").fetchone()[0]>=10000:
                             raise RuntimeError()
